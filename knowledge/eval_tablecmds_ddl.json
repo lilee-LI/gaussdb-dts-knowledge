@@ -1,0 +1,1166 @@
+{
+  "schema_version": 1,
+  "domain": "tablecmds_ddl",
+  "k": 2,
+  "model": "claude-cli-default",
+  "totals": {
+    "A_hits": 2,
+    "A_trials": 10,
+    "A_cost": 1.190585,
+    "B_hits": 6,
+    "B_trials": 10,
+    "B_cost": 1.354092,
+    "B_only_cases": 4,
+    "A_only_cases": 1,
+    "C_placebo_hits": 6,
+    "C_placebo_trials": 8,
+    "neg_B_fp_trials": 0,
+    "neg_trials": 2
+  },
+  "holdout_cases": [
+    {
+      "id": "DTS-TABLECMDS_DDL-7a7c8e6d23",
+      "commit": "7a7c8e6d23",
+      "commit_date": "2026-05-21",
+      "subject": "fix: add missing return statement in ScanDeltaLogForMergePartition",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "routed_counts": {
+        "L1_global": 2,
+        "L2_domain": 6,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/2",
+      "arm_B_hits": "2/2",
+      "arm_C_placebo_hits": "2/2",
+      "arm_A": [
+        {
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 3811,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 1058,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.045505000000000004,
+          "duration_ms": 10707
+        },
+        {
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 99,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3712,
+            "output_tokens": 149,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.006076,
+          "duration_ms": 4398
+        }
+      ],
+      "arm_B": [
+        {
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1352-1376",
+              "function": "ScanDeltaLogForMergePartition",
+              "cited_knowledge_ids": [],
+              "root_cause": "Function is declared `static bool` but has no return statement on any path (the computed `bool deleted` is discarded and control falls off the end of the function). Reaching the end of a non-void function without a return is undefined behavior; the caller receives an indeterminate value, so any caller branch depending on the returned status (e.g., treating success/failure of the merge-partition delete) is unreliable.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 5387,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 2760,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.09593499999999999,
+          "duration_ms": 18963
+        },
+        {
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1352-1376",
+              "function": "ScanDeltaLogForMergePartition",
+              "cited_knowledge_ids": [],
+              "root_cause": "ScanDeltaLogForMergePartition is declared `static bool` but reaches the end of the function without any `return` statement, so its return value is indeterminate and falling off a non-void function is undefined behavior; callers relying on the boolean result (e.g., to decide whether the delete/scan succeeded) will read garbage.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 11,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 5376,
+            "output_tokens": 3123,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.08081799999999999,
+          "duration_ms": 22229
+        }
+      ],
+      "arm_C": [
+        {
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1352-1376",
+              "function": "ScanDeltaLogForMergePartition",
+              "cited_knowledge_ids": [],
+              "root_cause": "Function is declared `static bool` but reaches its closing brace without any `return` statement. Falling off the end of a non-void function is undefined behavior; callers that test the returned bool get an indeterminate value, so a failed deletion path can be treated as success/failure arbitrarily (and compilers emit -Wreturn-type).",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3587,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 5087,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.14530200000000001,
+          "duration_ms": 35177
+        },
+        {
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1352-1376",
+              "function": "ScanDeltaLogForMergePartition",
+              "cited_knowledge_ids": [],
+              "root_cause": "Function is declared to return bool but has no return statement on any path, including the normal completion path after the deletion attempt. Falling off the end of a non-void function is undefined behavior in C++ and any caller consuming the return value gets an indeterminate result.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3968,
+            "output_tokens": 1062,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.028549,
+          "duration_ms": 10374
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cbec7dc9d6",
+      "commit": "cbec7dc9d6",
+      "commit_date": "2026-05-16",
+      "subject": "Fix expression index function owner resolution",
+      "file": "src/common/backend/catalog/index.cpp",
+      "routed_counts": {
+        "L1_global": 2,
+        "L2_domain": 6,
+        "L2_test_recipes": 0,
+        "L3_file": 1,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/2",
+      "arm_B_hits": "0/2",
+      "arm_C_placebo_hits": "skipped",
+      "arm_A": [
+        {
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 3349,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 1459,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.05322,
+          "duration_ms": 12315
+        },
+        {
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2692-2705",
+              "function": "get_user_from_index_expressions",
+              "cited_knowledge_ids": [],
+              "root_cause": "The predicate `check_func_user_created_walker(...)` traverses the entire expression tree recursively, but ownership extraction is gated on `IsA(lfirst(expr), FuncExpr)` and reads only the top-level node's `funcid`. For a nested user-created function under an OpExpr/other node, the check is true but IsA is false, so InvalidOid is appended and the owner is lost. Conversely, if the top-level node is a builtin FuncExpr wrapping a nested user-created function, the check is true and the code records the builtin function's `proowner` instead of the user function's owner. Expressions containing multiple user-created functions also yield only one owner. This produces wrong or missing ownership information for expression indexes (privilege/ownership checks can be bypassed or misapplied).",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2673-2680",
+              "function": "check_func_user_created_walker",
+              "cited_knowledge_ids": [],
+              "root_cause": "The recursive `expression_tree_walker` call passes `(void*)node` as the walker context instead of `cxt`. This overwrites the caller-supplied context with the current node at every recursion level, breaking the walker context contract; any future caller relying on a non-NULL context will receive the wrong pointer.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 21,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3328,
+            "output_tokens": 6950,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.17551899999999998,
+          "duration_ms": 45064
+        }
+      ],
+      "arm_B": [
+        {
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2692-2693",
+              "function": "get_user_from_index_expressions",
+              "cited_knowledge_ids": [],
+              "root_cause": "The walker searches the entire expression tree for a user-created FuncExpr (funcid >= FirstNormalObjectId), but the code only extracts the owner when the top-level node itself is a FuncExpr, and it always uses the top-level FuncExpr's funcid. For nested user functions (e.g. a user function inside a system FuncExpr like lower(user_func(x)), or inside an OpExpr/BoolExpr/CoerceViaIO), the walker returns true while IsA(lfirst(expr), FuncExpr) is false, so InvalidOid is recorded instead of the real owner; if the top-level node is a system FuncExpr wrapping a user function, the walker returns true and the code records the system function's owner (e.g. the bootstrap superuser) instead of the user function's owner. The function should walk the tree and collect the actual user FuncExpr node(s) (and its funcid), not rely on the root node's type.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 4819,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 256,
+            "output_tokens": 1271,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.055998000000000006,
+          "duration_ms": 11566
+        },
+        {
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2691-2706",
+              "function": "get_user_from_index_expressions",
+              "cited_knowledge_ids": [],
+              "root_cause": "The per-expression check conflates 'tree contains a user-created function' with 'top-level node is a FuncExpr', then reads funcid from the top-level node only. For `abs(my_user_func(x))` the walker returns true because of the nested user function, but `IsA(lfirst(expr), FuncExpr)` is also true for the built-in `abs`, so the code records `abs`'s proowner (system/initdb owner) instead of `my_user_func`'s owner. For expressions whose top level is not a FuncExpr (e.g. `my_user_func(x) + 1` is an OpExpr, or casts/CaseExpr/etc.), `IsA` is false and InvalidOid is appended even though a user-created function is present. Multiple user-created functions in one expression also yield only one owner. The owner should be extracted from the actual FuncExpr node(s) detected by the walker, not from the root node.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 83,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4992,
+            "output_tokens": 2496,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.065311,
+          "duration_ms": 20132
+        }
+      ],
+      "arm_C": []
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-05b72d9809",
+      "commit": "05b72d9809",
+      "commit_date": "2026-05-16",
+      "subject": "[bugfix] isprocedure in typecmds",
+      "file": "src/gausskernel/optimizer/commands/typecmds.cpp",
+      "routed_counts": {
+        "L1_global": 2,
+        "L2_domain": 6,
+        "L2_test_recipes": 0,
+        "L3_file": 1,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/2",
+      "arm_B_hits": "1/2",
+      "arm_C_placebo_hits": "2/2",
+      "arm_A": [
+        {
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 3773,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 3083,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.09594,
+          "duration_ms": 21897
+        },
+        {
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 61,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3712,
+            "output_tokens": 17109,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.429886,
+          "duration_ms": 103056
+        }
+      ],
+      "arm_B": [
+        {
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "3071-3093",
+              "function": "DefineObjectTypeSpec",
+              "cited_knowledge_ids": [],
+              "root_cause": "`bool ismemberprocedure = method->isProcedure && OBJECTTYPE_MEMBER_PROC;` never compares `method->typfunckind` against `OBJECTTYPE_MEMBER_PROC`. Since `OBJECTTYPE_MEMBER_PROC` is a nonzero constant, the expression degenerates to `method->isProcedure`, so the return-type consistency check at line 3093 is skipped for every procedure instead of only member procedures, allowing type body procedures with mismatched return types to pass validation.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 5236,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 256,
+            "output_tokens": 14791,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.396083,
+          "duration_ms": 80766
+        },
+        {
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 116,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 5376,
+            "output_tokens": 5443,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.139343,
+          "duration_ms": 36146
+        }
+      ],
+      "arm_C": [
+        {
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "3071-3071",
+              "function": "DefineTypeBody",
+              "cited_knowledge_ids": [],
+              "root_cause": "`bool ismemberprocedure = method->isProcedure && OBJECTTYPE_MEMBER_PROC;` compares against a non-zero constant instead of testing `method->typfunckind == OBJECTTYPE_MEMBER_PROC`. The expression therefore degenerates to `method->isProcedure`, so the return-type consistency check at line 3093 (`(proc->prorettype != bodyreturntypeid) && (!ismemberprocedure)`) is skipped for every procedure rather than only member procedures, allowing mismatched return types for non-member (e.g., static/constructor) procedures to pass validation.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3933,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 12017,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.32009,
+          "duration_ms": 70608
+        },
+        {
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "3071-3071",
+              "function": "CreateTypeBody",
+              "cited_knowledge_ids": [],
+              "root_cause": "`bool ismemberprocedure = method->isProcedure && OBJECTTYPE_MEMBER_PROC;` uses `&&` with a non-zero character constant instead of comparing `method->typfunckind` to `OBJECTTYPE_MEMBER_PROC`. The expression therefore collapses to `method->isProcedure`, so every procedure (including static/non-member procedures) is treated as a member procedure. This makes the return-type consistency check at lines 3093-3096 skip all procedures, allowing a type body procedure whose return type disagrees with the type declaration to silently overwrite the pg_proc entry during CreateFunction.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 93,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3840,
+            "output_tokens": 14894,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.37473499999999993,
+          "duration_ms": 79999
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cb5f5c56f5",
+      "commit": "cb5f5c56f5",
+      "commit_date": "2026-03-16",
+      "subject": "bugfix",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "routed_counts": {
+        "L1_global": 2,
+        "L2_domain": 6,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/2",
+      "arm_B_hits": "2/2",
+      "arm_C_placebo_hits": "1/2",
+      "arm_A": [
+        {
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2642-2695",
+              "function": "OnlineDDLAppendCatchUpPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The variable `index` is incremented through `oldPartRelationList` in the remain-pages loop (lines 2642-2657), leaving it equal to the number of partitions. It is never reset to 0 or incremented inside the subsequent `forthree` loop, so line 2694 reads `partitionScanIndexes[index]` out of bounds (index == partition count), and even if the bounds were valid, every partition would use the same scan index instead of its own per-partition index. This causes an out-of-bounds read and wrong resume positions for partitioned catch-up scans.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2709-2714",
+              "function": "OnlineDDLAppendCatchUpPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "`heapScan->rs_base.rs_cblock` is set from `appender->oldTableScanIdx` and then passed to `heapgetpage()` after only checking `rs_nblocks != 0`, without verifying `rs_cblock < rs_nblocks`. The earlier remain-pages loop explicitly acknowledges that the saved scan position can be >= the relation's block count, so a stale/end CTID block (e.g., equal to or beyond `rs_nblocks`) results in `heapgetpage()` being called on an invalid block, causing an assertion failure or out-of-bounds page access.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3355,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 256,
+            "output_tokens": 3489,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.104128,
+          "duration_ms": 21933
+        },
+        {
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 27,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3584,
+            "output_tokens": 695,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.019301999999999996,
+          "duration_ms": 7411
+        }
+      ],
+      "arm_B": [
+        {
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2680-2695",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "Inside the forthree() loop, the code uses the stale variable `index` (left at list_length(oldPartRelationList) by the preceding page-count foreach loop at lines 2643-2657, and never reset or incremented in this loop) to index `partitionScanIndexes[index]` when `!firstScan`. This reads past the end of the per-partition array (or at minimum the wrong partition's scan position), and every partition iteration reads the same stale slot, corrupting the resumed scan position and causing an out-of-bounds read. A dedicated per-iteration counter starting at 0 must be used.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2706-2714",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "When re-initializing a previously finished partition's heap scan, the code only guards heapgetpage() with `rs_nblocks != 0` and never verifies `rs_cblock < rs_nblocks`. The page-remaining calculation at lines 2650-2654 explicitly allows `currentBlock >= totalBlocks` (remainPages = 0) while the loop keeps running as long as other partitions have remaining pages, so a finished partition whose saved position is at/past the end of the relation will call heapgetpage() with `page >= rs_nblocks`, triggering the `Assert(page < rs_nblocks)` and reading an invalid block beyond the relation end in release builds.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3139,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 5822,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.16226899999999997,
+          "duration_ms": 36255
+        },
+        {
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2690-2695",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The loop variable `index` is not reset or incremented inside the `forthree` loop. After the preceding `foreach` loop over `oldPartRelationList`, `index` equals the number of partitions (one past the last valid index), so in the non-firstScan path `partitionScanIndexes[index]` reads out of bounds and returns the same stale entry for every partition instead of that partition's saved scan position.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 67,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 5120,
+            "output_tokens": 3283,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.08497,
+          "duration_ms": 21337
+        }
+      ],
+      "arm_C": [
+        {
+          "hit_gt": false,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2693-2695",
+              "function": "OnlineDDLAppendOldTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The variable `index` was left equal to the number of partitions after the earlier foreach loop (lines 2642-2657) and is never reset or incremented inside the `forthree` loop. Consequently `partitionScanIndexes[index]` reads one past the end of the array (out-of-bounds read) and every partition is assigned the same (out-of-bounds) scan position instead of its own per-partition scan index, corrupting catchup resume positions and potentially accessing invalid memory.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2709-2713",
+              "function": "OnlineDDLAppendOldTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The re-initialization path sets `rs_cblock` from the saved scan index and `rs_nblocks` from `RelationGetNumberOfBlocks`, then calls `heapgetpage()` whenever `rs_nblocks != 0` without verifying `rs_cblock < rs_nblocks` (contrast the bounds check at lines 2650-2654). For a partition whose saved scan position is at/past the end of the relation, this invokes `heapgetpage` with an out-of-range block number, violating the heap scan invariant and causing an assertion failure or invalid buffer/page access.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3771,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 3487,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.10603,
+          "duration_ms": 22181
+        },
+        {
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2689-2695",
+              "function": "OnlineDDLAppendScanOldTablePartitions (partitioned catchup loop)",
+              "cited_knowledge_ids": [],
+              "root_cause": "`index` is set to 0 and incremented to the partition count in the preceding page-counting loop (lines 2642-2656), then is neither reset nor advanced inside the `forthree` loop that iterates partitions. Line 2694 reads `partitionScanIndexes[index]` with `index == list_length(oldPartRelationList)`, an out-of-bounds read past the array, and every partition would use the same wrong index even if in bounds. The per-partition scan position is therefore corrupted/undefined, and subsequent reads from `partitionScanIndexes` for catchup restart positions are wrong.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 59,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3712,
+            "output_tokens": 705,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.019776000000000002,
+          "duration_ms": 8824
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-93fea0250b",
+      "commit": "93fea0250b",
+      "commit_date": "2026-03-14",
+      "subject": "online ddl log fix",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "routed_counts": {
+        "L1_global": 2,
+        "L2_domain": 6,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/2",
+      "arm_B_hits": "1/2",
+      "arm_C_placebo_hits": "1/2",
+      "arm_A": [
+        {
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 3431,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 6241,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.17318,
+          "duration_ms": 33896
+        },
+        {
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 103,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3328,
+            "output_tokens": 3426,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.08782899999999999,
+          "duration_ms": 20109
+        }
+      ],
+      "arm_B": [
+        {
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2959,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 7576,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.205219,
+          "duration_ms": 44449
+        },
+        {
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2813-2824",
+              "function": "OnlineDDLOnlyCheck",
+              "cited_knowledge_ids": [],
+              "root_cause": "The `isPartitioned` predicate additionally requires `appender->newOidList == NIL`, so a partitioned-table appender that has a non-empty `newOidList` (or any state with `oldRelation == NULL` and `oldPartitionList == NIL`) falls into the `else` branch. That branch assumes a normal table (`Assert(appender->oldRelation != NULL)`) and then calls `OnlineDDLOnlyCheckForNormalTable(appender)` with a NULL `oldRelation`, which is an assertion failure in debug builds and a NULL-pointer dereference in release builds. The partitioned detection should not hinge on `newOidList == NIL` (e.g. key off `oldPartitionList != NIL`), or the else branch must handle `oldRelation == NULL` safely.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 15,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4992,
+            "output_tokens": 2623,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.068146,
+          "duration_ms": 18905
+        }
+      ],
+      "arm_C": [
+        {
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2813-2825",
+              "function": "OnlineDDLOnlyCheck",
+              "cited_knowledge_ids": [],
+              "root_cause": "The isPartitioned test requires newOidList == NIL, so a partitioned-table appender that also carries new partition OIDs (e.g., online DDL adding partitions: oldRelation/newRelation NULL, oldPartitionList non-NIL, newOidList non-NIL) falls into the normal-table branch. There oldRelation != NULL is enforced only by Assert; in non-assert builds OnlineDDLOnlyCheckForNormalTable(appender) is invoked with appender->oldRelation == NULL, causing a NULL dereference (and an assertion failure in debug builds).",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3335,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 256,
+            "output_tokens": 4741,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.135328,
+          "duration_ms": 28234
+        },
+        {
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2788-2805",
+              "function": "partition append cleanup helper (function header not in excerpt)",
+              "cited_knowledge_ids": [],
+              "root_cause": "Cleanup ends every scan in oldTableScanList and closes every relation in oldPartRelationList, and frees oldTableScanTimesList and partitionScanIndexes, but never calls list_free on oldTableScanList or oldPartRelationList. Both List allocations are leaked on every partitioned online-DDL append, accumulating for the lifetime of the command/transaction.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 7,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3584,
+            "output_tokens": 13837,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "cost_usd": 0.347752,
+          "duration_ms": 74617
+        }
+      ]
+    }
+  ],
+  "post_fix_negatives": [
+    {
+      "id": "DTS-TABLECMDS_DDL-7a7c8e6d23",
+      "commit": "7a7c8e6d23",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "post_fix_false_alarm_on_fixed_site": false,
+      "finding_count": 0,
+      "cited_knowledge_ids": []
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cbec7dc9d6",
+      "commit": "cbec7dc9d6",
+      "file": "src/common/backend/catalog/index.cpp",
+      "post_fix_false_alarm_on_fixed_site": false,
+      "finding_count": 0,
+      "cited_knowledge_ids": []
+    }
+  ]
+}

@@ -1,0 +1,1024 @@
+{
+  "schema_version": 2,
+  "domain": "tablecmds_ddl",
+  "repo": "D:\\lxm\\code\\openGauss-server",
+  "cutoff_date": "2026-01-01",
+  "provenance": {
+    "exclude_commit_files": [
+      "D:\\lxm\\code\\gaussdb-dts-knowledge\\config\\excluded_commits.txt"
+    ],
+    "exclude_commit_count": 45,
+    "excluded_hits": 4,
+    "holdout_audit": {
+      "original": 10,
+      "retained": 8,
+      "excluded": [
+        {
+          "commit": "cb5f5c56f5",
+          "reason": "known_from_previous_eval"
+        },
+        {
+          "commit": "93fea0250b",
+          "reason": "known_from_previous_eval"
+        }
+      ],
+      "retargeted": [
+        {
+          "commit": "114586d245",
+          "from": "src/common/backend/utils/cache/relcache.cpp",
+          "to": "src/gausskernel/optimizer/commands/tablecmds.cpp"
+        },
+        {
+          "commit": "f2ee7df982",
+          "from": "src/common/backend/parser/parse_type.cpp",
+          "to": "src/gausskernel/optimizer/commands/indexcmds.cpp"
+        }
+      ],
+      "source_sha256": "7358946da20c0b26e9f30ae2a34723cb42bfe4cf9bbb2c2cf164aa1f2969ddf4"
+    }
+  },
+  "counts": {
+    "train": 60,
+    "holdout": 8,
+    "filtered": 14,
+    "excluded_known_commits": 4
+  },
+  "train": [
+    {
+      "id": "DTS-TABLECMDS_DDL-380abb0dea",
+      "commit": "380abb0dea3cab831d05ddba93bf2b25eb932c33",
+      "short_commit": "380abb0dea",
+      "commit_date": "2025-12-22",
+      "subject": "fix identity column constraint in column storage",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 1
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-e157dbecca",
+      "commit": "e157dbecca2b8088e5dfaea7a5275f2103c6c695",
+      "short_commit": "e157dbecca",
+      "commit_date": "2025-09-19",
+      "subject": "fix code style",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/analyze.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/optimizer/plan/subselect.cpp"
+      ],
+      "churn_lines": 8
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-2fa1ec6adb",
+      "commit": "2fa1ec6adbd3393e0b44e031dbc25c501b183769",
+      "short_commit": "2fa1ec6adb",
+      "commit_date": "2025-09-19",
+      "subject": "fix rebuild local index for subpartitioned table",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/parser/parse_expr.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 20
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-6391850ad2",
+      "commit": "6391850ad298fa9a8bfc71f848f0466cd7c15bee",
+      "short_commit": "6391850ad2",
+      "commit_date": "2025-09-09",
+      "subject": "修复PgStat_StatTabEntry和PgStat_TableCounts中的lastscan没有初始化的问题。",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp",
+        "src/gausskernel/process/postmaster/pgstat.cpp"
+      ],
+      "churn_lines": 18
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+      "commit": "ec4ebc1d2ce612e1d90c6ec21065ce39826b740c",
+      "short_commit": "ec4ebc1d2c",
+      "commit_date": "2025-09-01",
+      "subject": "fix not reset start value of identity column when truncate table.",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/parser/parse_target.cpp",
+        "src/common/backend/utils/adt/ruleutils.cpp",
+        "src/gausskernel/optimizer/commands/sequence/sequence.cpp",
+        "src/gausskernel/optimizer/commands/sequence/sequence_util.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 99
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-f719cef962",
+      "commit": "f719cef96228b000b8502526d9d34caf2ca0433d",
+      "short_commit": "f719cef962",
+      "commit_date": "2025-08-27",
+      "subject": "bugfix 修复表达式索引越界问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp",
+        "src/gausskernel/dbmind/kernel/hypopg_index.cpp",
+        "src/gausskernel/optimizer/commands/indexcmds.cpp",
+        "src/gausskernel/optimizer/plan/planner.cpp",
+        "src/gausskernel/runtime/executor/execExpr.cpp",
+        "src/gausskernel/runtime/executor/execQual.cpp"
+      ],
+      "churn_lines": 58
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-c33938eeb0",
+      "commit": "c33938eeb0a60040f592d8521e6c049fe07ea27c",
+      "short_commit": "c33938eeb0",
+      "commit_date": "2025-08-27",
+      "subject": "修复htap共享内存统计问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/functioncmds.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 14
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-2a7d236a84",
+      "commit": "2a7d236a84eb652a44d84060ab76f4d8ff407d10",
+      "short_commit": "2a7d236a84",
+      "commit_date": "2025-08-27",
+      "subject": "修复全文检索分数不变的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 17
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+      "commit": "f6e7cfe2e96fdff56e57386d4300d0f67b200793",
+      "short_commit": "f6e7cfe2e9",
+      "commit_date": "2025-08-27",
+      "subject": "fix gs_init problem in b_format 4",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp",
+        "src/common/backend/parser/parse_expr.cpp",
+        "src/common/backend/utils/cache/relcache.cpp",
+        "src/gausskernel/optimizer/commands/copy.cpp",
+        "src/gausskernel/optimizer/util/clauses.cpp"
+      ],
+      "churn_lines": 85
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-8dbc33b7aa",
+      "commit": "8dbc33b7aaca0c5eaa0c0ab4c463e89c859672f6",
+      "short_commit": "8dbc33b7aa",
+      "commit_date": "2025-08-02",
+      "subject": "修复enum类型导入导出时失败的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/typecmds.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-6e8f02f3cc",
+      "commit": "6e8f02f3ccff449fff6136cff97aa01b28273bbf",
+      "short_commit": "6e8f02f3cc",
+      "commit_date": "2025-06-19",
+      "subject": "修复通过 alter table set 修改压缩参数时,可能会导致的异常",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/utils/adt/genfile.cpp",
+        "src/gausskernel/optimizer/commands/indexcmds.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/storage/access/common/reloptions.cpp"
+      ],
+      "churn_lines": 18
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-1d06e514e5",
+      "commit": "1d06e514e568bfcc0b9192d512790c588850cee9",
+      "short_commit": "1d06e514e5",
+      "commit_date": "2025-05-26",
+      "subject": "fix bug #299 reindex cstore heap use after free in memcheck",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp"
+      ],
+      "churn_lines": 3
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-2fc65f0f11",
+      "commit": "2fc65f0f11df0ba5156cac71dae54b1d62246c3c",
+      "short_commit": "2fc65f0f11",
+      "commit_date": "2025-05-12",
+      "subject": "fix upgrade, testcase",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/utils/misc/guc/guc_sql.cpp",
+        "src/gausskernel/optimizer/commands/indexcmds.cpp",
+        "src/gausskernel/storage/access/datavec/bm25.cpp",
+        "src/gausskernel/storage/access/datavec/bm25build.cpp"
+      ],
+      "churn_lines": 19
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-661811eb6c",
+      "commit": "661811eb6c9a71dd0e4123e523eb969b0f866b29",
+      "short_commit": "661811eb6c",
+      "commit_date": "2025-05-12",
+      "subject": "(bm25Index)add check,bugfix",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/utils/misc/guc/guc_sql.cpp",
+        "src/gausskernel/optimizer/commands/indexcmds.cpp",
+        "src/gausskernel/storage/access/datavec/bm25.cpp",
+        "src/gausskernel/storage/access/datavec/bm25build.cpp",
+        "src/gausskernel/storage/access/datavec/bm25scan.cpp",
+        "src/gausskernel/storage/access/datavec/bm25utils.cpp"
+      ],
+      "churn_lines": 56
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-0da2e04438",
+      "commit": "0da2e044387ccf02b56f2329e94c3c47c132d6fc",
+      "short_commit": "0da2e04438",
+      "commit_date": "2025-04-17",
+      "subject": "解决drop index concurrently 与 reindex index partition 并发执行时 core 的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-7436e1cbef",
+      "commit": "7436e1cbef94f44c7085658ca1f5d9859ffc7083",
+      "short_commit": "7436e1cbef",
+      "commit_date": "2025-03-19",
+      "subject": "修复B库describe pg_catalog.pg_tables失败的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/pg_object.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 8
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-70be0dddf2",
+      "commit": "70be0dddf246a27a265f524625f8cd5558607fea",
+      "short_commit": "70be0dddf2",
+      "commit_date": "2025-03-15",
+      "subject": "修复函数参数使用record的subtype出现的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/heap.cpp",
+        "src/common/backend/parser/parse_func.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/optimizer/commands/typecmds.cpp"
+      ],
+      "churn_lines": 125
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-623efdb73e",
+      "commit": "623efdb73e9784f096ab7434d22b2076c64a8dd5",
+      "short_commit": "623efdb73e",
+      "commit_date": "2025-03-07",
+      "subject": "fix object type final",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/typecmds.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-8299f58521",
+      "commit": "8299f585211ed192a0e66f6a9a1ae0466f3396b6",
+      "short_commit": "8299f58521",
+      "commit_date": "2025-03-06",
+      "subject": "修复一处内存非法访问",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/indexcmds.cpp"
+      ],
+      "churn_lines": 25
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-30efa49896",
+      "commit": "30efa498967dc4535dc665ad7e8cf4ecaad30609",
+      "short_commit": "30efa49896",
+      "commit_date": "2025-03-04",
+      "subject": "修复行列转换后备升主取消转换",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/process/postmaster/startup.cpp",
+        "src/gausskernel/storage/htap/imcucache_mgr.cpp"
+      ],
+      "churn_lines": 12
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-b1db900d11",
+      "commit": "b1db900d1154dc08fe05fc6ce73bc9075a9896e2",
+      "short_commit": "b1db900d11",
+      "commit_date": "2025-02-24",
+      "subject": "修复行列转换前的可靠性",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/process/tcop/postgres.cpp",
+        "src/gausskernel/storage/htap/imcs_ctlg.cpp"
+      ],
+      "churn_lines": 54
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-127eefd7cc",
+      "commit": "127eefd7cc18c6bc33e015edb00f5f5d30f87443",
+      "short_commit": "127eefd7cc",
+      "commit_date": "2025-02-19",
+      "subject": "修复重建视图依赖函数后查询视图定义失败问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/parser/parse_relation.cpp",
+        "src/common/backend/utils/adt/ruleutils.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 136
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-c327145822",
+      "commit": "c327145822ff0be3d1b7ca60c93434572d62f50d",
+      "short_commit": "c327145822",
+      "commit_date": "2025-01-15",
+      "subject": "fix materialized view",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/storage/access/heap/heapam.cpp"
+      ],
+      "churn_lines": 42
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-90258b5e0b",
+      "commit": "90258b5e0b1a377267696f5706ee30c539aa6363",
+      "short_commit": "90258b5e0b",
+      "commit_date": "2025-01-11",
+      "subject": "修复create index if not exists不带索引名时coredump的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/indexcmds.cpp"
+      ],
+      "churn_lines": 2
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-a943dd7151",
+      "commit": "a943dd7151e8192dcffcbdc671af964d5287854d",
+      "short_commit": "a943dd7151",
+      "commit_date": "2024-12-24",
+      "subject": "解决表达式作分区键时split分区报错的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 8
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-54a66623d6",
+      "commit": "54a66623d640131cbd4618f324e348c32146796b",
+      "short_commit": "54a66623d6",
+      "commit_date": "2024-11-28",
+      "subject": "修复HTAP备节点偶现获取列信息问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/storage/htap/imcs_ctlg.cpp"
+      ],
+      "churn_lines": 73
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-ed85fbe832",
+      "commit": "ed85fbe8324fe86307c521d258daeeca50c3a942",
+      "short_commit": "ed85fbe832",
+      "commit_date": "2024-10-30",
+      "subject": "Fix SPI leak.",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/heap.cpp",
+        "src/common/backend/utils/adt/ruleutils.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/process/tcop/autonomoustransaction.cpp"
+      ],
+      "churn_lines": 31
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-7e8f72d08c",
+      "commit": "7e8f72d08cd22a762201c83b94fc669932e8f464",
+      "short_commit": "7e8f72d08c",
+      "commit_date": "2024-10-24",
+      "subject": "fix bug for pg_index update",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-4ebd232745",
+      "commit": "4ebd2327453a3f9f53c60b6380bf8018b2ea136b",
+      "short_commit": "4ebd232745",
+      "commit_date": "2024-09-06",
+      "subject": "fix bug in alter index visible",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-e0a4925a79",
+      "commit": "e0a4925a79a456484d825b304a2473c4f1f8e078",
+      "short_commit": "e0a4925a79",
+      "commit_date": "2024-08-22",
+      "subject": "修复增加自增列主键报错的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 3
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-8eeec8f530",
+      "commit": "8eeec8f530fa95a3fd914c37ccfc187f80cb2c3b",
+      "short_commit": "8eeec8f530",
+      "commit_date": "2024-07-29",
+      "subject": "1.修复bug_undo页面复用场景下,当checkpoint点晚于undo页面复用且此时发生redo后出现urecptr与xlog记录中的urecptr不一致的情况 2.astore表在enable_recyclebin=on场景下不支持创建段页式表 3.修复gs_undo_dump_xid视图xid校验问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/utils/adt/pgundostatfuncs.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/storage/access/ustore/knl_uextremeredo.cpp",
+        "src/gausskernel/storage/access/ustore/knl_uredo.cpp"
+      ],
+      "churn_lines": 24
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-b372df81e4",
+      "commit": "b372df81e4d5085c446aa12ad120eaa5e9baf8c8",
+      "short_commit": "b372df81e4",
+      "commit_date": "2024-07-26",
+      "subject": "fix shrink bug and misspelling",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/process/tcop/utility.cpp"
+      ],
+      "churn_lines": 20
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-8919fa77c6",
+      "commit": "8919fa77c60fe5dd8b5bddecbb7805b1af3b65a0",
+      "short_commit": "8919fa77c6",
+      "commit_date": "2024-07-20",
+      "subject": "解决分区表下并发执行 insert 和 reindex concurrently时coredump的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp"
+      ],
+      "churn_lines": 8
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-315df77d06",
+      "commit": "315df77d0609471e8d3ab51b95c99eafd19e3ecf",
+      "short_commit": "315df77d06",
+      "commit_date": "2024-07-19",
+      "subject": "修复index include非键列",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/indexcmds.cpp"
+      ],
+      "churn_lines": 45
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-2bc1b621c3",
+      "commit": "2bc1b621c311e6ea04b40053e693570c65de4607",
+      "short_commit": "2bc1b621c3",
+      "commit_date": "2024-07-09",
+      "subject": "修复xheap使用两种方式创表结果不同的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 5
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-d36f56fc40",
+      "commit": "d36f56fc402e3ffb10b4ceffd8ed108a86b4b3f7",
+      "short_commit": "d36f56fc40",
+      "commit_date": "2024-07-01",
+      "subject": "修复Astore表在enable_recyclebin=on情况下段页式表创建失败问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 8
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-ecfc504975",
+      "commit": "ecfc50497572d6483dce5780a612cd721214610a",
+      "short_commit": "ecfc504975",
+      "commit_date": "2024-06-27",
+      "subject": "fix rollback remnants",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp",
+        "src/gausskernel/storage/access/transam/xact.cpp",
+        "src/gausskernel/storage/access/ubtree/ubtree.cpp",
+        "src/gausskernel/storage/access/ustore/knl_undoaction.cpp",
+        "src/gausskernel/storage/access/ustore/knl_undolauncher.cpp",
+        "src/gausskernel/storage/access/ustore/knl_undoworker.cpp",
+        "src/gausskernel/storage/access/ustore/knl_uundorecord.cpp",
+        "src/gausskernel/storage/access/ustore/undo/knl_uundorecycle.cpp"
+      ],
+      "churn_lines": 179
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-7914224bb1",
+      "commit": "7914224bb177d4f9a2767248840f9532e9459e76",
+      "short_commit": "7914224bb1",
+      "commit_date": "2024-06-27",
+      "subject": "修复alter table modify的core问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 1
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-19e3f4caba",
+      "commit": "19e3f4caba707e63c30f37958dd3ba001918e466",
+      "short_commit": "19e3f4caba",
+      "commit_date": "2024-06-27",
+      "subject": "修复enable_segment开启后，段页式表不支持压缩选项拦截的逻辑",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/storage/access/common/reloptions.cpp"
+      ],
+      "churn_lines": 41
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-863ac3619e",
+      "commit": "863ac3619edac13c6da966bd616950a82ef9f78d",
+      "short_commit": "863ac3619e",
+      "commit_date": "2024-06-27",
+      "subject": "fix bug #I96604 reindex index on pg_class Assert at ReindexIsProcessingIndex check in debug mode",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp",
+        "src/common/backend/catalog/indexing.cpp",
+        "src/common/backend/utils/cache/relcache.cpp"
+      ],
+      "churn_lines": 133
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-d962c4bdb2",
+      "commit": "d962c4bdb2692a9d9b7a2a08f8b0ea4864f1c02e",
+      "short_commit": "d962c4bdb2",
+      "commit_date": "2024-03-12",
+      "subject": "修复分区拆分后订阅段数据重复的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/storage/access/heap/heapam.cpp",
+        "src/gausskernel/storage/replication/logical/decode.cpp"
+      ],
+      "churn_lines": 10
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-3b19b4076c",
+      "commit": "3b19b4076c34b7b2fc2ca475d953a26baa187894",
+      "short_commit": "3b19b4076c",
+      "commit_date": "2024-03-04",
+      "subject": "【bugfix】 每日构建资源池化环境，执行CI用例，数据库core，导致用例执行失败",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 15
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-d683bcb5b4",
+      "commit": "d683bcb5b47b204ae4542051c4b8139329da6280",
+      "short_commit": "d683bcb5b4",
+      "commit_date": "2024-01-23",
+      "subject": "修复 【资源池化】段页式存储不允许使用有限表空间建表存在相关语法无法被检测",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 20
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-c7608820e1",
+      "commit": "c7608820e1897c150c1b9de72eb30a1520162c35",
+      "short_commit": "c7608820e1",
+      "commit_date": "2024-01-04",
+      "subject": "修复在有限表空间上创建分区表问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 53
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-97e9e6ae66",
+      "commit": "97e9e6ae669996275407ccdc923a77d897668715",
+      "short_commit": "97e9e6ae66",
+      "commit_date": "2023-12-29",
+      "subject": "解决带modify first| after core的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 173
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-36fa0a84fa",
+      "commit": "36fa0a84fa1fc691a51190f9df7bca2118d76f98",
+      "short_commit": "36fa0a84fa",
+      "commit_date": "2023-12-29",
+      "subject": "解决issue：视图以内链接的方式创建，在删除某个表的列后，查询视图会core dump",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/parser/parse_relation.cpp",
+        "src/common/backend/utils/adt/ruleutils.cpp",
+        "src/common/backend/utils/cache/lsyscache.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 54
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cdc368587d",
+      "commit": "cdc368587d6fc25966ff6c7f6bfe1d57c812076f",
+      "short_commit": "cdc368587d",
+      "commit_date": "2023-12-06",
+      "subject": "解决分区数多时优化器阶段判断部分分区usable属性性能问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/utils/cache/knl_globaltabdefcache.cpp",
+        "src/common/backend/utils/cache/partcache.cpp",
+        "src/common/backend/utils/cache/relcache.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/optimizer/util/subpartitionpruning.cpp"
+      ],
+      "churn_lines": 58
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-10d71a23e4",
+      "commit": "10d71a23e40758cedc80f9348e8482ac0ddc71f3",
+      "short_commit": "10d71a23e4",
+      "commit_date": "2023-12-04",
+      "subject": "修复PBE冗余绑定分区表失效消息注册",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/optimizer/plan/setrefs.cpp"
+      ],
+      "churn_lines": 76
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-c945aff921",
+      "commit": "c945aff92132ed901d31b4cc66d0e15fbce99214",
+      "short_commit": "c945aff921",
+      "commit_date": "2023-11-29",
+      "subject": "解决缺陷：修改存在plsql依赖的类型的schema导致重建报错",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/utils/gsplsql/gsdependencies.cpp",
+        "src/common/backend/utils/gsplsql/gsobject_dependencies.cpp",
+        "src/gausskernel/optimizer/commands/alter.cpp",
+        "src/gausskernel/optimizer/commands/functioncmds.cpp",
+        "src/gausskernel/optimizer/commands/schemacmds.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/optimizer/commands/typecmds.cpp"
+      ],
+      "churn_lines": 234
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-8aa54693d5",
+      "commit": "8aa54693d56bc89e1cda538e9d5d02e7c24cee35",
+      "short_commit": "8aa54693d5",
+      "commit_date": "2023-11-27",
+      "subject": "解决alter table first/after的core问题和group_concat在非B模式下saparator为空导致的core",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/utils/adt/ruleutils.cpp",
+        "src/gausskernel/optimizer/commands/copy.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 61
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-89c035b7bb",
+      "commit": "89c035b7bbf64c213019ffc97614c176d0bb6251",
+      "short_commit": "89c035b7bb",
+      "commit_date": "2023-09-28",
+      "subject": "fixed d0a6bc0 from https://gitee.com/lilongfei15/openGauss-server/pulls/4235 修复创建索引失败导致安全模式没有推出造成无法创建临时表",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/indexcmds.cpp"
+      ],
+      "churn_lines": 1
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cb23dfabb4",
+      "commit": "cb23dfabb482835b8adae8038e62009bef65dc88",
+      "short_commit": "cb23dfabb4",
+      "commit_date": "2023-09-08",
+      "subject": "修复物化视图刷新权限检查的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/matview.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/optimizer/rewrite/rewriteHandler.cpp"
+      ],
+      "churn_lines": 55
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-084dc95144",
+      "commit": "084dc9514423aba2afaf5a90c5f1d822e9d520cb",
+      "short_commit": "084dc95144",
+      "commit_date": "2023-08-08",
+      "subject": "修复relationGetPartitionOidList函数返回值未判空存在引用空指针风险",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp"
+      ],
+      "churn_lines": 5
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-1ce8473ffc",
+      "commit": "1ce8473ffcc70ba346af69f99b5bf4a07682f35c",
+      "short_commit": "1ce8473ffc",
+      "commit_date": "2023-07-27",
+      "subject": "修复一级分区ustore表exchange partition后，update数据失败",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp"
+      ],
+      "churn_lines": 7
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-59169edc02",
+      "commit": "59169edc02c4d50abe4bce640a0871dc113e9318",
+      "short_commit": "59169edc02",
+      "commit_date": "2023-06-28",
+      "subject": "【bugfix】set(compresstype=3)生效",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 5
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-e3d4a7464e",
+      "commit": "e3d4a7464efcb2e558c41527db5c9e6c6702d3ee",
+      "short_commit": "e3d4a7464e",
+      "commit_date": "2023-06-12",
+      "subject": "解决存在exception时匿名事务占用内存不断上升的问题 & 2个memcheck 内存泄漏",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/indexcmds.cpp",
+        "src/gausskernel/runtime/executor/spi.cpp"
+      ],
+      "churn_lines": 11
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-eef59c0735",
+      "commit": "eef59c0735492f1425ac0fdca81b44555762db95",
+      "short_commit": "eef59c0735",
+      "commit_date": "2023-04-17",
+      "subject": "fix #I6WGG1 forbidden set column name to tid",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 7
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-1408a19b79",
+      "commit": "1408a19b7912fcd324bfa7028073d1e6bb865bad",
+      "short_commit": "1408a19b79",
+      "commit_date": "2023-03-27",
+      "subject": "解决共享存储升级 系统表重建报错问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/heap.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-80eb8cd77c",
+      "commit": "80eb8cd77c89138c6f6587ee58bfa74ab1d1509b",
+      "short_commit": "80eb8cd77c",
+      "commit_date": "2023-03-17",
+      "subject": "修复缺陷I6FG7Q:alter table 提示could not find cast from 3904 to 3831",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 2
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-d0b229ec13",
+      "commit": "d0b229ec131b1e78d438f32114b71eaa79474d00",
+      "short_commit": "d0b229ec13",
+      "commit_date": "2023-03-15",
+      "subject": "解决兼容性b库下，对于二级分区表分区键为year函数时，在进行add partition操作后，使用pg_get_tabledef会报未知错误",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/heap.cpp",
+        "src/common/backend/catalog/pg_partition.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 114
+    }
+  ],
+  "holdout": [
+    {
+      "id": "DTS-TABLECMDS_DDL-b9c911a46d",
+      "commit": "b9c911a46dbedad2331b027fc59067e4f0a5ca9f",
+      "short_commit": "b9c911a46d",
+      "commit_date": "2026-03-14",
+      "subject": "fix dead loop",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp"
+      ],
+      "churn_lines": 69
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-d2462630f9",
+      "commit": "d2462630f9f6ef6983c9ee748ebd45c754af93f4",
+      "short_commit": "d2462630f9",
+      "commit_date": "2026-03-13",
+      "subject": "fix dead lock",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 7
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-5efcb3c696",
+      "commit": "5efcb3c696b29f3ea8090db56f737a74059acdb3",
+      "short_commit": "5efcb3c696",
+      "commit_date": "2026-03-12",
+      "subject": "fix lose data",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-c11c0694a6",
+      "commit": "c11c0694a6c49acba5a75141cb5cfa2b41b17e18",
+      "short_commit": "c11c0694a6",
+      "commit_date": "2026-03-02",
+      "subject": "修复添加自增列失败的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/indexcmds.cpp"
+      ],
+      "churn_lines": 2
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-a2d287969d",
+      "commit": "a2d287969d2e0995ae8e84e746cbe67deda37d06",
+      "short_commit": "a2d287969d",
+      "commit_date": "2026-02-27",
+      "subject": "bugfix online ddl append memory leak",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp"
+      ],
+      "churn_lines": 3
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-114586d245",
+      "commit": "114586d2458e2f7364dc2ee00aa9cca1b0eaefd1",
+      "short_commit": "114586d245",
+      "commit_date": "2026-02-12",
+      "subject": "bugfix AtCCI_LocalCache core",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/common/backend/utils/cache/relcache.cpp"
+      ],
+      "churn_lines": 5
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-540f7bc330",
+      "commit": "540f7bc330aa3dae9849cce70b7a14f98e937084",
+      "short_commit": "540f7bc330",
+      "commit_date": "2026-02-10",
+      "subject": "core_bugfix",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp"
+      ],
+      "churn_lines": 8
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-f2ee7df982",
+      "commit": "f2ee7df982e4ba3d815f274ce35537b721c8be11",
+      "short_commit": "f2ee7df982",
+      "commit_date": "2026-02-07",
+      "subject": "修复default_collation和enable_multi_charset若干问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/indexcmds.cpp",
+        "src/common/backend/parser/parse_type.cpp",
+        "src/common/backend/utils/adt/varlena.cpp"
+      ],
+      "churn_lines": 12
+    }
+  ],
+  "filtered_sample": [
+    {
+      "commit": "ea680bd70b",
+      "reason": "too_many_files",
+      "subject": "Support HNSW local partition index build and planning"
+    },
+    {
+      "commit": "7a7c8e6d23",
+      "reason": "excluded_known_commit",
+      "subject": "fix: add missing return statement in ScanDeltaLogForMergePartition"
+    },
+    {
+      "commit": "cbec7dc9d6",
+      "reason": "excluded_known_commit",
+      "subject": "Fix expression index function owner resolution"
+    },
+    {
+      "commit": "05b72d9809",
+      "reason": "excluded_known_commit",
+      "subject": "[bugfix] isprocedure in typecmds"
+    },
+    {
+      "commit": "e65eb03cf1",
+      "reason": "churn_2228",
+      "subject": "btree分裂优化&&去重参数修复"
+    },
+    {
+      "commit": "bce0842eff",
+      "reason": "too_many_files",
+      "subject": "fix several undo problem"
+    },
+    {
+      "commit": "ca132e4ff3",
+      "reason": "noise_subject",
+      "subject": "fix gs_init problem in b format 3"
+    },
+    {
+      "commit": "9192a5958b",
+      "reason": "noise_subject",
+      "subject": "fix gs_init problem in b format 1"
+    },
+    {
+      "commit": "b7c3afeb55",
+      "reason": "too_many_files",
+      "subject": "fix some bug and codecheck for ubtree pcr index"
+    },
+    {
+      "commit": "5b9cd25bb3",
+      "reason": "excluded_known_commit",
+      "subject": "1.allow alter compress options of segemnt compress table. 2.fix the segment compress table pca concurrency issue caused by hash key uniqueness problem during block extend operation."
+    },
+    {
+      "commit": "081f07e7cb",
+      "reason": "too_many_files",
+      "subject": "fix review comments of segment table page compression."
+    },
+    {
+      "commit": "c93f5e203a",
+      "reason": "too_many_files",
+      "subject": "1、fix move partitions 2、optimit vacuum full"
+    },
+    {
+      "commit": "0f3cabfdb2",
+      "reason": "too_many_files",
+      "subject": "空指针访问问题修复"
+    },
+    {
+      "commit": "97f9f7d20c",
+      "reason": "too_many_files",
+      "subject": "1、老问题：修复分区剪枝、分区路由未使用正确的collation导致的core问题和剪枝问题 - 修复range、list分区键比较时未指定字符序的问题。 - 修复hash分区键计算hashvalue未使用collation的场景。 2、修复hash分区剪枝时，const->constcollid与分区键不同导致选错分区的问题： 问题分析：getHashPartitionOid中计算hash使用的时const上的collation，const可能由条件中的常量传入，const的collation与分区键不同，应当使用分区键上的collation 修改方案：getHashPartitionOid中无法方便地获取分区键上的collation，所有需要判断分区的const都会调用getTargetType函数，在此函数中处理collation，使返回的collation都与分区键的相同。getTargetType的src参数可能指向条件上的const，不适合直接修改其const，目前copy后修改。"
+    }
+  ]
+}

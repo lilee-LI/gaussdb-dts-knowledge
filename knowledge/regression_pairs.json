@@ -1,0 +1,296 @@
+{
+  "kind": "co_changed_files_only",
+  "training_commits": 175,
+  "commits_with_pairs": 30,
+  "pair_count": 33,
+  "recipes_with_sources": 5,
+  "recipe_coverage": {
+    "TR-DMS-001": {
+      "referenced_incidents": 8,
+      "incidents_with_pairs": 0
+    },
+    "TR-DMS-002": {
+      "referenced_incidents": 4,
+      "incidents_with_pairs": 0
+    },
+    "TR-DMS-003": {
+      "referenced_incidents": 7,
+      "incidents_with_pairs": 0
+    },
+    "TR-DMS-004": {
+      "referenced_incidents": 6,
+      "incidents_with_pairs": 0
+    },
+    "TR-DMS-005": {
+      "referenced_incidents": 5,
+      "incidents_with_pairs": 0
+    },
+    "TR-001": {
+      "referenced_incidents": 2,
+      "incidents_with_pairs": 2
+    },
+    "TR-002": {
+      "referenced_incidents": 2,
+      "incidents_with_pairs": 0
+    },
+    "TR-003": {
+      "referenced_incidents": 4,
+      "incidents_with_pairs": 0
+    },
+    "TR-004": {
+      "referenced_incidents": 4,
+      "incidents_with_pairs": 3
+    },
+    "TR-005": {
+      "referenced_incidents": 5,
+      "incidents_with_pairs": 1
+    },
+    "TR-THRE-001": {
+      "referenced_incidents": 5,
+      "incidents_with_pairs": 1
+    },
+    "TR-THRE-002": {
+      "referenced_incidents": 1,
+      "incidents_with_pairs": 1
+    },
+    "TR-THRE-003": {
+      "referenced_incidents": 1,
+      "incidents_with_pairs": 0
+    },
+    "TR-THRE-004": {
+      "referenced_incidents": 5,
+      "incidents_with_pairs": 0
+    },
+    "TR-THRE-005": {
+      "referenced_incidents": 4,
+      "incidents_with_pairs": 0
+    }
+  },
+  "by_incident": {
+    "DTS-DMS_ONDEMAND-211dba76b8": [
+      {
+        "sql": "src/test/regress/sql/ss_r/gsc_sync_drop_db.sql",
+        "expected": "src/test/regress/expected/ss_r/gsc_sync_drop_db.out",
+        "commit": "211dba76b821337408d4d03c836f4577716149e8"
+      },
+      {
+        "sql": "src/test/regress/sql/ss_wr/gsc_sync_drop_db.sql",
+        "expected": "src/test/regress/expected/ss_wr/gsc_sync_drop_db.out",
+        "commit": "211dba76b821337408d4d03c836f4577716149e8"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-380abb0dea": [
+      {
+        "sql": "contrib/shark/sql/identity.sql",
+        "expected": "contrib/shark/expected/identity.out",
+        "commit": "380abb0dea3cab831d05ddba93bf2b25eb932c33"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-ec4ebc1d2c": [
+      {
+        "sql": "contrib/shark/sql/identity.sql",
+        "expected": "contrib/shark/expected/identity.out",
+        "commit": "ec4ebc1d2ce612e1d90c6ec21065ce39826b740c"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-c33938eeb0": [
+      {
+        "sql": "contrib/shark/sql/test_sysviews.sql",
+        "expected": "contrib/shark/expected/test_sysviews.out",
+        "commit": "c33938eeb0a60040f592d8521e6c049fe07ea27c"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-2fc65f0f11": [
+      {
+        "sql": "src/test/regress/sql/opr_sanity_2.sql",
+        "expected": "src/test/regress/expected/opr_sanity_2.out",
+        "commit": "2fc65f0f11df0ba5156cac71dae54b1d62246c3c"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-70be0dddf2": [
+      {
+        "sql": "src/test/regress/sql/subtype.sql",
+        "expected": "src/test/regress/expected/subtype.out",
+        "commit": "70be0dddf246a27a265f524625f8cd5558607fea"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-623efdb73e": [
+      {
+        "sql": "src/test/regress/sql/pg_object_type.sql",
+        "expected": "src/test/regress/expected/pg_object_type.out",
+        "commit": "623efdb73e9784f096ab7434d22b2076c64a8dd5"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-127eefd7cc": [
+      {
+        "sql": "src/test/regress/sql/dependent_view2.sql",
+        "expected": "src/test/regress/expected/dependent_view2.out",
+        "commit": "127eefd7cc18c6bc33e015edb00f5f5d30f87443"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-c327145822": [
+      {
+        "sql": "src/test/regress/sql/matview_single.sql",
+        "expected": "src/test/regress/expected/matview_single.out",
+        "commit": "c327145822ff0be3d1b7ca60c93434572d62f50d"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-90258b5e0b": [
+      {
+        "sql": "src/test/regress/sql/test_create_index_if_not_exists.sql",
+        "expected": "src/test/regress/expected/test_create_index_if_not_exists.out",
+        "commit": "90258b5e0b1a377267696f5706ee30c539aa6363"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-ed85fbe832": [
+      {
+        "sql": "src/test/regress/sql/alter_index_disable.sql",
+        "expected": "src/test/regress/expected/alter_index_disable.out",
+        "commit": "ed85fbe8324fe86307c521d258daeeca50c3a942"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-b372df81e4": [
+      {
+        "sql": "src/test/regress/sql/row_compression/row_compress_feature.sql",
+        "expected": "src/test/regress/expected/row_compression/row_compress_feature.out",
+        "commit": "b372df81e4d5085c446aa12ad120eaa5e9baf8c8"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-315df77d06": [
+      {
+        "sql": "src/test/regress/sql/test_index_include.sql",
+        "expected": "src/test/regress/expected/test_index_include.out",
+        "commit": "315df77d0609471e8d3ab51b95c99eafd19e3ecf"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-7914224bb1": [
+      {
+        "sql": "src/test/regress/sql/alter_table_modify.sql",
+        "expected": "src/test/regress/expected/alter_table_modify.out",
+        "commit": "7914224bb177d4f9a2767248840f9532e9459e76"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-19e3f4caba": [
+      {
+        "sql": "src/test/regress/sql/create_seg_table.sql",
+        "expected": "src/test/regress/expected/create_seg_table.out",
+        "commit": "19e3f4caba707e63c30f37958dd3ba001918e466"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-97e9e6ae66": [
+      {
+        "sql": "src/test/regress/sql/alter_table_003.sql",
+        "expected": "src/test/regress/expected/alter_table_003.out",
+        "commit": "97e9e6ae669996275407ccdc923a77d897668715"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-36fa0a84fa": [
+      {
+        "sql": "src/test/regress/sql/dependent_view.sql",
+        "expected": "src/test/regress/expected/dependent_view.out",
+        "commit": "36fa0a84fa1fc691a51190f9df7bca2118d76f98"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-c945aff921": [
+      {
+        "sql": "src/test/regress/sql/plpgsql_depend/plpgsql_recompile.sql",
+        "expected": "src/test/regress/expected/plpgsql_depend/plpgsql_recompile.out",
+        "commit": "c945aff92132ed901d31b4cc66d0e15fbce99214"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-8aa54693d5": [
+      {
+        "sql": "src/test/regress/sql/aggregate_B_database.sql",
+        "expected": "src/test/regress/expected/aggregate_B_database.out",
+        "commit": "8aa54693d56bc89e1cda538e9d5d02e7c24cee35"
+      },
+      {
+        "sql": "src/test/regress/sql/alter_table_003.sql",
+        "expected": "src/test/regress/expected/alter_table_003.out",
+        "commit": "8aa54693d56bc89e1cda538e9d5d02e7c24cee35"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-cb23dfabb4": [
+      {
+        "sql": "src/test/regress/sql/matview_single.sql",
+        "expected": "src/test/regress/expected/matview_single.out",
+        "commit": "cb23dfabb482835b8adae8038e62009bef65dc88"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-59169edc02": [
+      {
+        "sql": "src/test/regress/sql/row_compression/alter_compress_params.sql",
+        "expected": "src/test/regress/expected/row_compression/alter_compress_params.out",
+        "commit": "59169edc02c4d50abe4bce640a0871dc113e9318"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-eef59c0735": [
+      {
+        "sql": "src/test/regress/sql/alter_table_000.sql",
+        "expected": "src/test/regress/expected/alter_table_000.out",
+        "commit": "eef59c0735492f1425ac0fdca81b44555762db95"
+      }
+    ],
+    "DTS-TABLECMDS_DDL-80eb8cd77c": [
+      {
+        "sql": "src/test/regress/sql/alter_table_000.sql",
+        "expected": "src/test/regress/expected/alter_table_000.out",
+        "commit": "80eb8cd77c89138c6f6587ee58bfa74ab1d1509b"
+      }
+    ],
+    "DTS-THREADPOOL-afa989e2d0": [
+      {
+        "sql": "src/test/regress/sql/single_node_errors.sql",
+        "expected": "src/test/regress/expected/single_node_errors.out",
+        "commit": "afa989e2d0c49c1a3a6adfe991bcfcb1ffc73102"
+      }
+    ],
+    "DTS-THREADPOOL-d7416402ae": [
+      {
+        "sql": "contrib/shark/sql/test_sysviews.sql",
+        "expected": "contrib/shark/expected/test_sysviews.out",
+        "commit": "d7416402ae247c7c2188f3a8326dd04aa79341b6"
+      }
+    ],
+    "DTS-THREADPOOL-38a7680cf9": [
+      {
+        "sql": "src/test/regress/sql/transactions_test.sql",
+        "expected": "src/test/regress/expected/transactions_test.out",
+        "commit": "38a7680cf988c9280abccbb40c93de76771bf3ab"
+      }
+    ],
+    "DTS-THREADPOOL-294812d0ea": [
+      {
+        "sql": "src/test/regress/sql/auto_parameterization.sql",
+        "expected": "src/test/regress/expected/auto_parameterization.out",
+        "commit": "294812d0eac15d46a504290a86d251419e3ca73c"
+      }
+    ],
+    "DTS-THREADPOOL-12f4b8ecdd": [
+      {
+        "sql": "contrib/postgres_fdw/sql/postgres_fdw.sql",
+        "expected": "contrib/postgres_fdw/expected/postgres_fdw.out",
+        "commit": "12f4b8ecdd8ec12c27f1b4692492383ca786f989"
+      },
+      {
+        "sql": "src/test/regress/sql/create_view1.sql",
+        "expected": "src/test/regress/expected/create_view1.out",
+        "commit": "12f4b8ecdd8ec12c27f1b4692492383ca786f989"
+      }
+    ],
+    "DTS-THREADPOOL-22dff78e78": [
+      {
+        "sql": "src/test/regress/sql/ss_r/ss_standby_support_write.sql",
+        "expected": "src/test/regress/expected/ss_r/ss_standby_support_write.out",
+        "commit": "22dff78e78a37aa9dc329a205f4fcdff9167d5de"
+      }
+    ],
+    "DTS-THREADPOOL-5680cf8431": [
+      {
+        "sql": "src/test/regress/sql/test_b_format_collate.sql",
+        "expected": "src/test/regress/expected/test_b_format_collate.out",
+        "commit": "5680cf8431c7a6eea0a47418770acd212dddfb5e"
+      }
+    ]
+  }
+}

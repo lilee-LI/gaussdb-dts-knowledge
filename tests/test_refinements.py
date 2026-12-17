@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Unit tests for L3 multi-domain lifecycle, batched synthesis, coverage delta, strict verify, and diff/blind routing."""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "pipeline"))
+sys.path.insert(0, str(ROOT / "runtime"))
+
+import common  # noqa: E402
+import coverage  # noqa: E402
+import okf  # noqa: E402
+import router  # noqa: E402
+import synthesize  # noqa: E402
+import verify  # noqa: E402
+
+
+def _make_mini_repo(root: Path) -> Path:
+    repo = root / "repo"
+    (repo / "src" / "common" / "backend" / "utils" / "misc").mkdir(parents=True, exist_ok=True)
+    (repo / "src" / "gausskernel" / "optimizer" / "commands").mkdir(parents=True, exist_ok=True)
+    (repo / "src" / "common" / "backend" / "utils" / "misc" / "guc.cpp").write_text(
+        "void InitializeOneGUCOption() {\n    int x = 1;\n}\n"
+        "void AssignSharedGuc() {\n    int y = 2;\n}\n",
+        encoding="utf-8",
+    )
+    (repo / "src" / "gausskernel" / "optimizer" / "commands" / "tablecmds.cpp").write_text(
+        "void ATExecAlterColumnType() {\n    return;\n}\n",
+        encoding="utf-8",
+    )
+    return repo
+
+
+def _write_evidence(kdir: Path, domain: str, ids: list[str]) -> None:
+    p = kdir / "evidence" / f"{domain}.jsonl"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    rows = [
+        {
+            "id": eid,
+            "domain": domain,
+            "commits": [f"{idx:010x}"],
+            "full_commit": f"{idx:040x}",
+            "commit_date": "2025-10-01",
+            "source_quality": "commit_only",
+            "title": f"fix {eid}",
+            "files": ["src/common/backend/utils/misc/guc.cpp"],
+            "functions": ["InitializeOneGUCOption"],
+            "symbols": ["InitializeOneGUCOption"],
+            "diff_excerpt": "+ return;",
+        }
+        for idx, eid in enumerate(ids, start=1)
+    ]
+    p.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+
+
+class RefinementTests(unittest.TestCase):
+    def test_l3_shared_file_merge_and_stale_cleanup(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            repo = _make_mini_repo(root)
+            kdir = root / "knowledge"
+            _write_evidence(kdir, "threadpool", ["DTS-THREADPOOL-1"])
+            _write_evidence(kdir, "tablecmds_ddl", ["DTS-TABLECMDS_DDL-1"])
+
+            guc_path = "src/common/backend/utils/misc/guc.cpp"
+            tbl_path = "src/gausskernel/optimizer/commands/tablecmds.cpp"
+
+            # 1. threadpool writes L3 on guc.cpp
+            synthesize.persist_synthesized_pack(
+                domain="threadpool",
+                synthesized={
+                    "L1_global": [],
+                    "L2_domain": [],
+                    "L3_files": [{
+                        "id": "FIL-THRE-001",
+                        "file": guc_path,
+                        "title": "Threadpool GUC guard",
+                        "paths": [guc_path],
+                        "symbols": ["InitializeOneGUCOption"],
+                        "invariant": "Guard g_instance writes",
+                        "negative_control": "Postmaster startup is fine",
+                        "evidence": ["DTS-THREADPOOL-1"],
+                    }],
+                    "test_recipes": [],
+                    "exclusions": [],
+                },
+                repo=repo,
+                knowledge_dir=kdir,
+                evidence_ids=["DTS-THREADPOOL-1"],
+            )
+
+            # 2. tablecmds_ddl ALSO writes L3 on guc.cpp + tablecmds.cpp (must NOT overwrite threadpool!)
+            synthesize.persist_synthesized_pack(
+                domain="tablecmds_ddl",
+                synthesized={
+                    "L1_global": [],
+                    "L2_domain": [],
+                    "L3_files": [
+                        {
+                            "id": "FIL-TABL-001",
+                            "file": guc_path,
+                            "title": "DDL GUC guard",
+                            "paths": [guc_path],
+                            "symbols": ["AssignSharedGuc"],
+                            "invariant": "Keep DDL GUC consistent",
+                            "negative_control": "Read-only query is fine",
+                            "evidence": ["DTS-TABLECMDS_DDL-1"],
+                        },
+                        {
+                            "id": "FIL-TABL-002",
+                            "file": tbl_path,
+                            "title": "Tablecmds guard",
+                            "paths": [tbl_path],
+                            "symbols": ["ATExecAlterColumnType"],
+                            "invariant": "Check phase ordering",
+                            "negative_control": "Temp table is fine",
+                            "evidence": ["DTS-TABLECMDS_DDL-1"],
+                        },
+                    ],
+                    "test_recipes": [],
+                    "exclusions": [],
+                },
+                repo=repo,
+                knowledge_dir=kdir,
+                evidence_ids=["DTS-TABLECMDS_DDL-1"],
+            )
+
+            slug_guc = common.safe_file_slug(guc_path)
+            guc_doc = okf.load_knowledge_pack(kdir / "files" / f"{slug_guc}.md")
+            self.assertEqual([it["id"] for it in guc_doc["items"]], ["FIL-THRE-001", "FIL-TABL-001"])
+            self.assertEqual(guc_doc["domains"], ["threadpool", "tablecmds_ddl"])
+            self.assertEqual(guc_doc["type"], "FileKnowledge")
+            self.assertTrue((kdir / "index.md").is_file())
+            self.assertIn('okf_version: "0.1"', (kdir / "index.md").read_text(encoding="utf-8"))
+
+            # Verify and coverage both handle multi-domain L3 cleanly
+            vrep = verify.verify_knowledge(repo=repo, knowledge_dir=kdir, require_witness=True)
+            self.assertEqual(vrep["status"], "PASS", vrep)
+            cov = coverage.build_coverage(knowledge_dir=kdir)
+            self.assertEqual(cov["domains"]["threadpool"]["L3_file_items"], 1)
+            self.assertEqual(cov["domains"]["tablecmds_ddl"]["L3_file_items"], 2)
+
+            # 3. Re-synthesize tablecmds_ddl with NO L3 items -> tablecmds.cpp removed, guc.cpp keeps threadpool item
+            rep = synthesize.persist_synthesized_pack(
+                domain="tablecmds_ddl",
+                synthesized={"L1_global": [], "L2_domain": [], "L3_files": [], "test_recipes": [], "exclusions": []},
+                repo=repo,
+                knowledge_dir=kdir,
+                evidence_ids=["DTS-TABLECMDS_DDL-1"],
+            )
+            self.assertEqual(rep["L3_files_removed"], [tbl_path])
+            self.assertFalse((kdir / "files" / f"{common.safe_file_slug(tbl_path)}.json").exists())
+            self.assertFalse((kdir / "files" / f"{common.safe_file_slug(tbl_path)}.md").exists())
+            guc_doc_after = okf.load_knowledge_pack(kdir / "files" / f"{slug_guc}.md")
+            self.assertEqual([it["id"] for it in guc_doc_after["items"]], ["FIL-THRE-001"])
+
+    def test_verify_strict_fails_on_advisory(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            repo = _make_mini_repo(root)
+            kdir = root / "knowledge"
+            _write_evidence(kdir, "threadpool", ["DTS-THREADPOOL-1"])
+            guc_path = "src/common/backend/utils/misc/guc.cpp"
+            synthesize.persist_synthesized_pack(
+                domain="threadpool",
+                synthesized={
+                    "L1_global": [],
+                    "L2_domain": [{
+                        "id": "DOM-THRE-001",
+                        "title": "Missing negative control",
+                        "paths": [guc_path],
+                        "symbols": ["InitializeOneGUCOption"],
+                        "invariant": "Some invariant",
+                        "evidence": ["DTS-THREADPOOL-1"],
+                    }],
+                    "L3_files": [],
+                    "test_recipes": [],
+                    "exclusions": [],
+                },
+                repo=repo,
+                knowledge_dir=kdir,
+                evidence_ids=["DTS-THREADPOOL-1"],
+            )
+            rc_normal = verify.main(["--repo", str(repo), "--knowledge-dir", str(kdir), "--require-witness"])
+            rc_strict = verify.main(["--repo", str(repo), "--knowledge-dir", str(kdir), "--require-witness", "--strict"])
+            self.assertEqual(rc_normal, 0)
+            self.assertEqual(rc_strict, 1)
+
+    def test_coverage_tracks_unsynthesized_evidence_delta(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            repo = _make_mini_repo(root)
+            kdir = root / "knowledge"
+            all_ids = [f"DTS-THREADPOOL-{i}" for i in range(1, 8)]
+            _write_evidence(kdir, "threadpool", all_ids)
+            synthesize.persist_synthesized_pack(
+                domain="threadpool",
+                synthesized={"L1_global": [], "L2_domain": [], "L3_files": [], "test_recipes": [], "exclusions": []},
+                repo=repo,
+                knowledge_dir=kdir,
+                evidence_ids=all_ids[:2],
+            )
+            cov = coverage.build_coverage(knowledge_dir=kdir)
+            dom = cov["domains"]["threadpool"]
+            self.assertEqual(dom["evidence_records"], 7)
+            self.assertEqual(dom["synthesized_evidence_records"], 2)
+            self.assertEqual(dom["unsynthesized_evidence_records"], 5)
+            self.assertTrue(dom["needs_resynthesis"])
+            self.assertIn("threadpool", cov["resynthesis_needed"])
+
+    def test_ticket_grouping_and_batched_synthesis(self) -> None:
+        records = [
+            {
+                "id": "DTS-TABLECMDS_DDL-1",
+                "ticket_id": "DTS20250001",
+                "source_quality": "ticket_enriched",
+                "symptom": "crash on alter",
+                "commit_date": "2025-09-01",
+                "title": "first attempt",
+                "files": ["src/gausskernel/optimizer/commands/tablecmds.cpp"],
+                "functions": ["ATExecAlterColumnType"],
+                "diff_excerpt": "+ fix1;",
+            },
+            {
+                "id": "DTS-TABLECMDS_DDL-2",
+                "ticket_id": "DTS20250001",
+                "source_quality": "ticket_enriched",
+                "symptom": "crash on alter",
+                "commit_date": "2025-09-02",
+                "title": "rework fix",
+                "files": ["src/gausskernel/optimizer/commands/tablecmds.cpp"],
+                "functions": ["ATExecAlterColumnType"],
+                "diff_excerpt": "+ fix2;",
+            },
+        ]
+        formatted = synthesize.format_evidence_for_synthesis(records)
+        self.assertIn("MULTI-MR TICKET GROUP [DTS20250001] (2 rework commits", formatted)
+        self.assertIn("DTS-TABLECMDS_DDL-1", formatted)
+        self.assertIn("DTS-TABLECMDS_DDL-2", formatted)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            repo = _make_mini_repo(root)
+            kdir = root / "knowledge"
+            _write_evidence(kdir, "threadpool", [f"DTS-THREADPOOL-{i}" for i in range(1, 6)])
+
+            calls: list[str] = []
+            def _fake_cli(prompt: str, **kwargs):
+                calls.append(prompt)
+                return {
+                    "result": json.dumps({
+                        "L1_global": [],
+                        "L2_domain": [],
+                        "L3_files": [],
+                        "test_recipes": [],
+                        "exclusions": [],
+                    }),
+                    "usage": {},
+                    "total_cost_usd": 0.01,
+                    "duration_ms": 100,
+                    "model_usage": {},
+                    "session_id": "test",
+                }
+
+            with mock.patch.object(common, "invoke_claude_cli", side_effect=_fake_cli):
+                rep = synthesize.synthesize_domain(
+                    domain="threadpool",
+                    repo=repo,
+                    knowledge_dir=kdir,
+                    max_records=0,
+                    batch_size=2,
+                )
+            # 5 records with batch_size=2 -> 3 map batches + 1 reduce merge = 4 calls
+            self.assertEqual(len(calls), 4)
+            self.assertEqual(rep["total_evidence"], 5)
+            self.assertEqual(rep["used_evidence"], 5)
+            self.assertEqual(rep["truncated_count"], 0)
+
+    def test_router_diff_extraction_and_strict_blind_mode(self) -> None:
+        diff_text = (
+            "diff --git a/src/gausskernel/optimizer/commands/tablecmds.cpp b/src/gausskernel/optimizer/commands/tablecmds.cpp\n"
+            "--- a/src/gausskernel/optimizer/commands/tablecmds.cpp\n"
+            "+++ b/src/gausskernel/optimizer/commands/tablecmds.cpp\n"
+            "@@ -1,1 +1,2 @@\n"
+            "+int x;\n"
+            "diff --git a/deleted.cpp b/deleted.cpp\n"
+            "--- a/deleted.cpp\n"
+            "+++ /dev/null\n"
+        )
+        extracted = router.extract_files_from_diff(diff_text)
+        self.assertIn("src/gausskernel/optimizer/commands/tablecmds.cpp", extracted)
+
+        # Verify strict_blind omits test recipes on real knowledge dir
+        normal = router.route_knowledge(mode="test", domain="tablecmds_ddl")
+        blind = router.route_knowledge(mode="test", domain="tablecmds_ddl", strict_blind=True)
+        self.assertGreater(normal["counts"]["L2_test_recipes"], 0)
+        self.assertEqual(blind["counts"]["L2_test_recipes"], 0)
+        self.assertEqual(blind["L2_test_recipes"], [])
+        self.assertEqual(blind["L2_domain_invariants"], normal["L2_domain_invariants"])
+
+
+if __name__ == "__main__":
+    unittest.main()

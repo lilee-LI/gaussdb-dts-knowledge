@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "domains": {
+    "tablecmds_ddl": {
+      "description": "DDL / ALTER TABLE / 表与索引命令、在线 DDL 与列存表定义约束",
+      "path_prefixes": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/optimizer/commands/online_ddl/",
+        "src/gausskernel/optimizer/commands/indexcmds.cpp",
+        "src/gausskernel/optimizer/commands/typecmds.cpp",
+        "src/common/backend/catalog/index.cpp"
+      ]
+    },
+    "threadpool": {
+      "description": "线程池会话生命周期、监听器、Worker 与会话级资源/GUC",
+      "path_prefixes": [
+        "src/gausskernel/process/threadpool/",
+        "src/common/backend/utils/misc/guc.cpp"
+      ]
+    },
+    "parser_nodes": {
+      "description": "SQL 解析器、AST Node 复制/比较/序列化与兼容模式解析",
+      "path_prefixes": [
+        "src/common/backend/parser/",
+        "src/common/backend/nodes/"
+      ]
+    },
+    "dms_ondemand": {
+      "description": "资源池化 DMS 回调、实时构建与 ondemand extreme RTO",
+      "path_prefixes": [
+        "src/gausskernel/ddes/",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/"
+      ]
+    },
+    "opfusion": {
+      "description": "OpFusion 快速执行路径与计划缓存",
+      "path_prefixes": [
+        "src/gausskernel/runtime/opfusion/",
+        "src/gausskernel/runtime/executor/lightproxy.cpp"
+      ]
+    },
+    "storage_cstore": {
+      "description": "列存/IMCS 编解码、压缩与向量化执行",
+      "path_prefixes": [
+        "src/gausskernel/storage/cstore/",
+        "src/gausskernel/runtime/vecexecutor/"
+      ]
+    },
+    "replication": {
+      "description": "主备复制协议、walsender/datasender 与 HBA 复制认证",
+      "path_prefixes": [
+        "src/gausskernel/storage/replication/",
+        "src/common/backend/libpq/hba.cpp"
+      ]
+    },
+    "job_and_priv": {
+      "description": "外部调度作业、credential 与内置函数权限边界",
+      "path_prefixes": [
+        "src/gausskernel/process/job/",
+        "src/common/backend/catalog/gs_job_attribute.cpp",
+        "src/gausskernel/process/postmaster/fencedudf.cpp"
+      ]
+    }
+  },
+  "forbidden_sole_paths": [
+    "src/common/backend/catalog/builtin_funcs.ini",
+    "src/common/backend/utils/init/globals.cpp",
+    "src/include/nodes/nodes.h"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "totals": {
+    "evidence_records": 180,
+    "unique_commits": 175,
+    "commit_only_records": 180,
+    "L2_test_recipes": 15,
+    "exclusions": 9,
+    "L1_global_items": 2,
+    "L2_domain_items": 18,
+    "L3_file_items": 15
+  },
+  "domains": {
+    "dms_ondemand": {
+      "evidence_records": 60,
+      "synthesized_evidence_records": 60,
+      "unsynthesized_evidence_records": 0,
+      "needs_resynthesis": false,
+      "L2_domain_items": 6,
+      "L2_test_recipes": 5,
+      "L3_file_items": 5
+    },
+    "job_and_priv": {
+      "evidence_records": 0,
+      "synthesized_evidence_records": 0,
+      "unsynthesized_evidence_records": 0,
+      "needs_resynthesis": false,
+      "L2_domain_items": 0,
+      "L2_test_recipes": 0,
+      "L3_file_items": 0
+    },
+    "opfusion": {
+      "evidence_records": 0,
+      "synthesized_evidence_records": 0,
+      "unsynthesized_evidence_records": 0,
+      "needs_resynthesis": false,
+      "L2_domain_items": 0,
+      "L2_test_recipes": 0,
+      "L3_file_items": 0
+    },
+    "parser_nodes": {
+      "evidence_records": 0,
+      "synthesized_evidence_records": 0,
+      "unsynthesized_evidence_records": 0,
+      "needs_resynthesis": false,
+      "L2_domain_items": 0,
+      "L2_test_recipes": 0,
+      "L3_file_items": 0
+    },
+    "replication": {
+      "evidence_records": 0,
+      "synthesized_evidence_records": 0,
+      "unsynthesized_evidence_records": 0,
+      "needs_resynthesis": false,
+      "L2_domain_items": 0,
+      "L2_test_recipes": 0,
+      "L3_file_items": 0
+    },
+    "storage_cstore": {
+      "evidence_records": 0,
+      "synthesized_evidence_records": 0,
+      "unsynthesized_evidence_records": 0,
+      "needs_resynthesis": false,
+      "L2_domain_items": 0,
+      "L2_test_recipes": 0,
+      "L3_file_items": 0
+    },
+    "tablecmds_ddl": {
+      "evidence_records": 60,
+      "synthesized_evidence_records": 60,
+      "unsynthesized_evidence_records": 0,
+      "needs_resynthesis": false,
+      "L2_domain_items": 6,
+      "L2_test_recipes": 5,
+      "L3_file_items": 5
+    },
+    "threadpool": {
+      "evidence_records": 60,
+      "synthesized_evidence_records": 60,
+      "unsynthesized_evidence_records": 0,
+      "needs_resynthesis": false,
+      "L2_domain_items": 6,
+      "L2_test_recipes": 5,
+      "L3_file_items": 5
+    }
+  },
+  "empty_domains": [
+    "job_and_priv",
+    "opfusion",
+    "parser_nodes",
+    "replication",
+    "storage_cstore"
+  ],
+  "resynthesis_needed": []
+}

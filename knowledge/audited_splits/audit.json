@@ -1,0 +1,81 @@
+{
+  "training_records": 180,
+  "training_commits": 175,
+  "domains": {
+    "dms_ondemand": {
+      "original": 2,
+      "retained": 2,
+      "excluded": [],
+      "retargeted": [
+        {
+          "commit": "d55f915694",
+          "from": "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
+          "to": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+        }
+      ],
+      "source_sha256": "f40306f09840687192233222942c6eac943711997112ecbc394357327bf1e0ea"
+    },
+    "tablecmds_ddl": {
+      "original": 10,
+      "retained": 8,
+      "excluded": [
+        {
+          "commit": "cb5f5c56f5",
+          "reason": "known_from_previous_eval"
+        },
+        {
+          "commit": "93fea0250b",
+          "reason": "known_from_previous_eval"
+        }
+      ],
+      "retargeted": [
+        {
+          "commit": "114586d245",
+          "from": "src/common/backend/utils/cache/relcache.cpp",
+          "to": "src/gausskernel/optimizer/commands/tablecmds.cpp"
+        },
+        {
+          "commit": "f2ee7df982",
+          "from": "src/common/backend/parser/parse_type.cpp",
+          "to": "src/gausskernel/optimizer/commands/indexcmds.cpp"
+        }
+      ],
+      "source_sha256": "7358946da20c0b26e9f30ae2a34723cb42bfe4cf9bbb2c2cf164aa1f2969ddf4"
+    },
+    "threadpool": {
+      "original": 7,
+      "retained": 7,
+      "excluded": [],
+      "retargeted": [
+        {
+          "commit": "db099805c3",
+          "from": "src/gausskernel/process/tcop/postgres.cpp",
+          "to": "src/gausskernel/process/threadpool/threadpool_worker.cpp"
+        },
+        {
+          "commit": "1e6be99bd7",
+          "from": "src/common/backend/parser/analyze.cpp",
+          "to": "src/gausskernel/process/threadpool/threadpool_listener.cpp"
+        },
+        {
+          "commit": "cff481224c",
+          "from": "src/common/backend/utils/cache/plancache.cpp",
+          "to": "src/gausskernel/process/threadpool/knl_session.cpp"
+        },
+        {
+          "commit": "75f03f1338",
+          "from": "src/gausskernel/cbb/workload/statctl.cpp",
+          "to": "src/gausskernel/process/threadpool/threadpool_worker.cpp"
+        }
+      ],
+      "source_sha256": "42068281ec5e7baa58c7b01869b99e1f5725b5b2e83697e45bafd50d10d37bf1"
+    }
+  },
+  "previous_reports": [
+    "eval_tablecmds_ddl.json"
+  ],
+  "known_commits": 47,
+  "identity": "First ten SHA characters. No claim of semantic or patch disjointness.",
+  "distinct_holdouts": 17,
+  "overlap_with_train_or_previous": []
+}

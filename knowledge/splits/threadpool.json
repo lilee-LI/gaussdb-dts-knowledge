@@ -1,0 +1,1091 @@
+{
+  "schema_version": 2,
+  "domain": "threadpool",
+  "repo": "D:\\lxm\\code\\openGauss-server",
+  "cutoff_date": "2026-01-01",
+  "provenance": {
+    "exclude_commit_files": [
+      "D:\\lxm\\code\\gaussdb-dts-knowledge\\config\\excluded_commits.txt"
+    ],
+    "exclude_commit_count": 45,
+    "excluded_hits": 4
+  },
+  "counts": {
+    "train": 60,
+    "holdout": 7,
+    "filtered": 47,
+    "excluded_known_commits": 4
+  },
+  "train": [
+    {
+      "id": "DTS-THREADPOOL-570ba68b98",
+      "commit": "570ba68b9882e80940c65ecc9c249fd2d86fd855",
+      "short_commit": "570ba68b98",
+      "commit_date": "2025-09-13",
+      "subject": "修复gsql反复重连内存泄露的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp",
+        "src/common/backend/utils/misc/guc/guc_sql.cpp",
+        "src/gausskernel/process/postmaster/pgaudit.cpp"
+      ],
+      "churn_lines": 88
+    },
+    {
+      "id": "DTS-THREADPOOL-afa989e2d0",
+      "commit": "afa989e2d0c49c1a3a6adfe991bcfcb1ffc73102",
+      "short_commit": "afa989e2d0",
+      "commit_date": "2025-08-29",
+      "subject": "修复线程池模式下设置max_stack_depth未生效的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/tcop/postgres.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp",
+        "src/gausskernel/process/threadpool/knl_thread.cpp"
+      ],
+      "churn_lines": 8
+    },
+    {
+      "id": "DTS-THREADPOOL-d7416402ae",
+      "commit": "d7416402ae247c7c2188f3a8326dd04aa79341b6",
+      "short_commit": "d7416402ae",
+      "commit_date": "2025-08-27",
+      "subject": "[bugfix] memory leak and repair testcase",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 37
+    },
+    {
+      "id": "DTS-THREADPOOL-ec6f1aa2d5",
+      "commit": "ec6f1aa2d5e619d6344082324b8fd1d831045f8a",
+      "short_commit": "ec6f1aa2d5",
+      "commit_date": "2025-08-04",
+      "subject": "diskann pq init bugfix",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/adt/vector.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/access/datavec/diskannbuild.cpp",
+        "src/gausskernel/storage/access/datavec/diskannutils.cpp"
+      ],
+      "churn_lines": 20
+    },
+    {
+      "id": "DTS-THREADPOOL-a90117c7ff",
+      "commit": "a90117c7ff5d7da744caa8e31ec118459be3a31c",
+      "short_commit": "a90117c7ff",
+      "commit_date": "2025-07-24",
+      "subject": "[bugfix] adding security_plugin in shared_preload_libraries",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 21
+    },
+    {
+      "id": "DTS-THREADPOOL-f2ece59e68",
+      "commit": "f2ece59e6812d12b0efb76c7a05882ebd16a672c",
+      "short_commit": "f2ece59e68",
+      "commit_date": "2025-07-21",
+      "subject": "fix mem error",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 45
+    },
+    {
+      "id": "DTS-THREADPOOL-5507d96ecd",
+      "commit": "5507d96ecdc29e509ada4f37d81bf78fc14e7139",
+      "short_commit": "5507d96ecd",
+      "commit_date": "2025-07-08",
+      "subject": "[fix]修复enable_rack_mem_cleaner不打开情况下，内存借用无法使用",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-THREADPOOL-37a0727e6e",
+      "commit": "37a0727e6ee8a82674ce4fb9aa6be4bfb5c57c41",
+      "short_commit": "37a0727e6e",
+      "commit_date": "2025-07-01",
+      "subject": "fix ss htap delta",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms.cpp",
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp",
+        "src/gausskernel/storage/cstore/cu.cpp",
+        "src/gausskernel/storage/htap/imcstore_am.cpp"
+      ],
+      "churn_lines": 199
+    },
+    {
+      "id": "DTS-THREADPOOL-88b2c2d648",
+      "commit": "88b2c2d64874335fa2d6eb89ac88ea7a4f8602bc",
+      "short_commit": "88b2c2d648",
+      "commit_date": "2025-06-12",
+      "subject": "修复设置b_format_behavior_compat_options连接B库coredump的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-THREADPOOL-46ad779db7",
+      "commit": "46ad779db78d3d702cafd65daadc4359ef8467f1",
+      "short_commit": "46ad779db7",
+      "commit_date": "2025-06-12",
+      "subject": "修复UserVar查询结果错误的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/parser/parser.cpp",
+        "src/common/backend/utils/error/elog.cpp",
+        "src/common/backend/utils/mmgr/portalmem.cpp",
+        "src/gausskernel/optimizer/plan/streamwalker.cpp",
+        "src/gausskernel/process/tcop/postgres.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp",
+        "src/gausskernel/runtime/executor/execQual.cpp",
+        "src/gausskernel/runtime/executor/nodeResult.cpp"
+      ],
+      "churn_lines": 40
+    },
+    {
+      "id": "DTS-THREADPOOL-a5957a205b",
+      "commit": "a5957a205bfa978793cabc398b289df3d24bdc26",
+      "short_commit": "a5957a205b",
+      "commit_date": "2025-05-19",
+      "subject": "fix: 修复 24.03 通过 lscpu 获取 CPU 数量有误的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/threadpool_controler.cpp"
+      ],
+      "churn_lines": 11
+    },
+    {
+      "id": "DTS-THREADPOOL-e2bf37ae56",
+      "commit": "e2bf37ae567158ea06e9c3385735dc437fcc9033",
+      "short_commit": "e2bf37ae56",
+      "commit_date": "2025-05-13",
+      "subject": "codecheck fix, add cutForSearch param",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/knl_session.cpp",
+        "src/gausskernel/storage/access/datavec/bm25build.cpp",
+        "src/gausskernel/storage/access/datavec/bm25scan.cpp",
+        "src/gausskernel/storage/access/datavec/bm25utils.cpp"
+      ],
+      "churn_lines": 229
+    },
+    {
+      "id": "DTS-THREADPOOL-d2394b6c8a",
+      "commit": "d2394b6c8aa68f784e4eb1ba0412bd220c3c67f2",
+      "short_commit": "d2394b6c8a",
+      "commit_date": "2025-05-08",
+      "subject": "修复GUC参数shared_preload_libraries设置多个值时重启core",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 2
+    },
+    {
+      "id": "DTS-THREADPOOL-38a7680cf9",
+      "commit": "38a7680cf988c9280abccbb40c93de76771bf3ab",
+      "short_commit": "38a7680cf9",
+      "commit_date": "2025-04-23",
+      "subject": "修复允许reset事务类型相关参数的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp",
+        "src/common/backend/utils/misc/guc/guc_storage.cpp"
+      ],
+      "churn_lines": 21
+    },
+    {
+      "id": "DTS-THREADPOOL-d65e447034",
+      "commit": "d65e447034e6ea2746e127341a2d3a0c8de756e0",
+      "short_commit": "d65e447034",
+      "commit_date": "2025-04-08",
+      "subject": "修复smp下cstore insert场景没有分配事务号的问题 && 修复smp下执行带userset变量语句失败的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/stream/execStream.cpp",
+        "src/gausskernel/process/threadpool/threadpool_stream.cpp",
+        "src/gausskernel/runtime/executor/execQual.cpp"
+      ],
+      "churn_lines": 7
+    },
+    {
+      "id": "DTS-THREADPOOL-c7a059f94f",
+      "commit": "c7a059f94f76090d14faccb70c0ea37895b86102",
+      "short_commit": "c7a059f94f",
+      "commit_date": "2025-03-20",
+      "subject": "修复双向复制数据失败的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/optimizer/commands/ddldeparse.cpp",
+        "src/gausskernel/optimizer/commands/ddljson.cpp",
+        "src/gausskernel/process/threadpool/knl_thread.cpp",
+        "src/gausskernel/storage/replication/logical/reorderbuffer.cpp",
+        "src/gausskernel/storage/replication/logical/worker.cpp",
+        "src/gausskernel/storage/replication/pgoutput/pgoutput.cpp"
+      ],
+      "churn_lines": 199
+    },
+    {
+      "id": "DTS-THREADPOOL-a17d25668d",
+      "commit": "a17d25668db8088639bb9ad1677dccf1eee3a93a",
+      "short_commit": "a17d25668d",
+      "commit_date": "2025-03-15",
+      "subject": "修复双集群升级",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+        "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/smgr/segment/segxlog.cpp"
+      ],
+      "churn_lines": 54
+    },
+    {
+      "id": "DTS-THREADPOOL-294812d0ea",
+      "commit": "294812d0eac15d46a504290a86d251419e3ca73c",
+      "short_commit": "294812d0ea",
+      "commit_date": "2025-02-25",
+      "subject": "参数化bugfix: 修复drop后新建同名表导致后续iud操作失败的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc/guc_sql.cpp",
+        "src/gausskernel/optimizer/commands/auto_parameterization.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp"
+      ],
+      "churn_lines": 180
+    },
+    {
+      "id": "DTS-THREADPOOL-45d580b699",
+      "commit": "45d580b699c9a97afdb18063697dd8267411be26",
+      "short_commit": "45d580b699",
+      "commit_date": "2025-02-15",
+      "subject": "修复set@自定义编译存储中内存泄漏问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/parser/parse_expr.cpp",
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 9
+    },
+    {
+      "id": "DTS-THREADPOOL-936ce37ba4",
+      "commit": "936ce37ba4fea7dbb6fe1e3408a534396ab8aebe",
+      "short_commit": "936ce37ba4",
+      "commit_date": "2025-02-08",
+      "subject": "修复CheckIdTransactionSessionTimeout()中计数变量错误",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/threadpool_sessctl.cpp"
+      ],
+      "churn_lines": 2
+    },
+    {
+      "id": "DTS-THREADPOOL-cab8b1b673",
+      "commit": "cab8b1b6736654ff7dd74c3f00dc98c4ddf51550",
+      "short_commit": "cab8b1b673",
+      "commit_date": "2025-01-21",
+      "subject": "修复用户自定义变量内存增长问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 1
+    },
+    {
+      "id": "DTS-THREADPOOL-4a73c44359",
+      "commit": "4a73c443596e3c2bc11a9ba3e87a7ddb86970ddf",
+      "short_commit": "4a73c44359",
+      "commit_date": "2024-12-16",
+      "subject": "bugfix 修复switchover时checkpoint线程有概率core的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp"
+      ],
+      "churn_lines": 31
+    },
+    {
+      "id": "DTS-THREADPOOL-b649bc8191",
+      "commit": "b649bc819119f7204bddcd02be641fe8e98ef073",
+      "short_commit": "b649bc8191",
+      "commit_date": "2024-11-08",
+      "subject": "bugfix: fix rowgroup not unlocked after ctrl-c command bugfix: fix scan error while some tpcc query rollbacked but not sync to delta",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/knl_session.cpp",
+        "src/gausskernel/storage/cstore/cstore_am.cpp",
+        "src/gausskernel/storage/htap/imcstore_am.cpp"
+      ],
+      "churn_lines": 51
+    },
+    {
+      "id": "DTS-THREADPOOL-e6fa13aeb0",
+      "commit": "e6fa13aeb06d42eab7a3664356d3ab656a2c4fcd",
+      "short_commit": "e6fa13aeb0",
+      "commit_date": "2024-10-26",
+      "subject": "修复mysql协议下多命令结果错误问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/tcop/postgres.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp"
+      ],
+      "churn_lines": 3
+    },
+    {
+      "id": "DTS-THREADPOOL-5160109b25",
+      "commit": "5160109b25ccb6754f1f8fc8bfddf96e26086ee7",
+      "short_commit": "5160109b25",
+      "commit_date": "2024-10-14",
+      "subject": "修复dms_init时连续创建线程后，两个线程同时ss_fi_set_and_init_context造成的g_instance.shared_fi_ctx两次初始化",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc/guc_storage.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp"
+      ],
+      "churn_lines": 50
+    },
+    {
+      "id": "DTS-THREADPOOL-afacd6c03a",
+      "commit": "afacd6c03a4203cd20e67d45af177150dd1ec12b",
+      "short_commit": "afacd6c03a",
+      "commit_date": "2024-09-20",
+      "subject": "修复gs_dump 导出普通用户触发器的owner被改变了的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/adt/ruleutils.cpp",
+        "src/common/backend/utils/misc/guc.cpp",
+        "src/gausskernel/optimizer/commands/trigger.cpp"
+      ],
+      "churn_lines": 29
+    },
+    {
+      "id": "DTS-THREADPOOL-12f4b8ecdd",
+      "commit": "12f4b8ecdd8ec12c27f1b4692492383ca786f989",
+      "short_commit": "12f4b8ecdd",
+      "commit_date": "2024-09-20",
+      "subject": "修复gs_dump使用sql通过视图和外表越权执行问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp",
+        "src/common/backend/utils/misc/guc/guc_sql.cpp",
+        "src/gausskernel/cbb/extension/foreign/foreign.cpp",
+        "src/gausskernel/optimizer/plan/createplan.cpp",
+        "src/gausskernel/optimizer/rewrite/rewriteHandler.cpp",
+        "src/gausskernel/optimizer/util/plancat.cpp"
+      ],
+      "churn_lines": 145
+    },
+    {
+      "id": "DTS-THREADPOOL-f2e9811864",
+      "commit": "f2e981186453be7cff0bb80bc5b2393e972f86e6",
+      "short_commit": "f2e9811864",
+      "commit_date": "2024-09-06",
+      "subject": "修复双集群首备读问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/knl_thread.cpp",
+        "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp",
+        "src/gausskernel/storage/buffer/bufmgr.cpp",
+        "src/gausskernel/storage/smgr/segment/segxlog.cpp"
+      ],
+      "churn_lines": 30
+    },
+    {
+      "id": "DTS-THREADPOOL-826fa98ecd",
+      "commit": "826fa98ecdcf4d15fc70c0c3c2354795f59f7dc0",
+      "short_commit": "826fa98ecd",
+      "commit_date": "2024-07-31",
+      "subject": "修复mysql jdbc连接openGauss失败的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 5
+    },
+    {
+      "id": "DTS-THREADPOOL-e0bf2f88f7",
+      "commit": "e0bf2f88f77a3755ca73e9fc539eaf673d2d5a2d",
+      "short_commit": "e0bf2f88f7",
+      "commit_date": "2024-06-28",
+      "subject": "【资源池化】【bugfix】1.限制switchover降备时间，10min完不成认为失败；2.增加定位手段，找出降备失败,始终处于PM_WAIT_BACKENDS的原因",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp"
+      ],
+      "churn_lines": 51
+    },
+    {
+      "id": "DTS-THREADPOOL-22dff78e78",
+      "commit": "22dff78e78a37aa9dc329a205f4fcdff9167d5de",
+      "short_commit": "22dff78e78",
+      "commit_date": "2024-06-27",
+      "subject": "修复包含ddl的存储过程在备机写转发特性中没有响应的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/optimizer/plan/planner.cpp",
+        "src/gausskernel/process/tcop/postgres.cpp",
+        "src/gausskernel/process/tcop/utility.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp",
+        "src/gausskernel/storage/replication/libpqsw.cpp"
+      ],
+      "churn_lines": 55
+    },
+    {
+      "id": "DTS-THREADPOOL-f8c51c94bd",
+      "commit": "f8c51c94bd369f6008501bd2aa77377b32d1b867",
+      "short_commit": "f8c51c94bd",
+      "commit_date": "2024-06-27",
+      "subject": "【bugfix】修复非实时构建场景，reform开始是有startup线程残留，导致数据库core的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp"
+      ],
+      "churn_lines": 18
+    },
+    {
+      "id": "DTS-THREADPOOL-65afd2923a",
+      "commit": "65afd2923aba65d36b7ea2e1165f5b005fc44918",
+      "short_commit": "65afd2923a",
+      "commit_date": "2024-06-27",
+      "subject": "【bugfix】资源池化init xlogfile 强制写0",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp"
+      ],
+      "churn_lines": 32
+    },
+    {
+      "id": "DTS-THREADPOOL-57e758a4b2",
+      "commit": "57e758a4b25f6813de46940f4a20b38a973083ee",
+      "short_commit": "57e758a4b2",
+      "commit_date": "2024-06-27",
+      "subject": "【资源池化】【bugfix】解决reform开始startup线程存在的情况",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+        "src/gausskernel/ddes/adapter/ss_init.cpp",
+        "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp"
+      ],
+      "churn_lines": 165
+    },
+    {
+      "id": "DTS-THREADPOOL-8be04df6ab",
+      "commit": "8be04df6ab2748d6338ff165d5ca75217e878eb3",
+      "short_commit": "8be04df6ab",
+      "commit_date": "2024-03-14",
+      "subject": "解决首备升主阶段无法插入xlog的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/access/transam/xloginsert.cpp",
+        "src/gausskernel/storage/replication/walsender.cpp"
+      ],
+      "churn_lines": 16
+    },
+    {
+      "id": "DTS-THREADPOOL-078cd82511",
+      "commit": "078cd825113b7b4e5b734d4739f49f6887fe0c0f",
+      "short_commit": "078cd82511",
+      "commit_date": "2024-02-21",
+      "subject": "Fix auotvacuum worker load plugin bug.",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/tcop/postgres.cpp",
+        "src/gausskernel/process/threadpool/knl_thread.cpp",
+        "src/gausskernel/storage/lmgr/proc.cpp"
+      ],
+      "churn_lines": 14
+    },
+    {
+      "id": "DTS-THREADPOOL-fef6355cec",
+      "commit": "fef6355cecf79a3eaf12ee19d5e4b9b42ad61696",
+      "short_commit": "fef6355cec",
+      "commit_date": "2024-02-01",
+      "subject": "【资源池化】SPQ修复switchover阶段产生core问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/error/elog.cpp",
+        "src/gausskernel/process/threadpool/knl_thread.cpp"
+      ],
+      "churn_lines": 7
+    },
+    {
+      "id": "DTS-THREADPOOL-d1fae9abb0",
+      "commit": "d1fae9abb0f5cc8d5af6558f55e64f868a2d27aa",
+      "short_commit": "d1fae9abb0",
+      "commit_date": "2024-01-27",
+      "subject": "修复：开启预读因段页式全表扫描产生core",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp",
+        "src/gausskernel/storage/access/heap/heapam.cpp",
+        "src/gausskernel/storage/buffer/bufmgr.cpp"
+      ],
+      "churn_lines": 9
+    },
+    {
+      "id": "DTS-THREADPOOL-85d03f7285",
+      "commit": "85d03f72859be752c873f135fc54dcad4ba81c83",
+      "short_commit": "85d03f7285",
+      "commit_date": "2024-01-25",
+      "subject": "【资源池化】【bugfix】【MES worker线程池化】解决CBGetHandle产生的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/ddes/adapter/ss_init.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/lmgr/proc.cpp"
+      ],
+      "churn_lines": 14
+    },
+    {
+      "id": "DTS-THREADPOOL-591498cde9",
+      "commit": "591498cde96c77b15356d55a5f8ee6d65402fb5f",
+      "short_commit": "591498cde9",
+      "commit_date": "2023-12-12",
+      "subject": "nls 修改: 移动 src/common/backend/po -> src/gausskernel/po, 修复线程池工作线程在还未设置 LC_CTYPE 期间认证失败打印导致翻译失败输出问号 \"????\" 问题, 增加会话级开关 enable_nls , 使用宏控制代码修改",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/adt/pg_locale.cpp",
+        "src/common/backend/utils/error/elog.cpp",
+        "src/common/backend/utils/misc/guc.cpp",
+        "src/gausskernel/process/main/main.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp"
+      ],
+      "churn_lines": 78
+    },
+    {
+      "id": "DTS-THREADPOOL-a02d3b37e2",
+      "commit": "a02d3b37e23a4f97e4cfd4dc868efeee5ecb6360",
+      "short_commit": "a02d3b37e2",
+      "commit_date": "2023-12-07",
+      "subject": "【资源池化】修复mdcache失效问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/knl_session.cpp"
+      ],
+      "churn_lines": 3
+    },
+    {
+      "id": "DTS-THREADPOOL-221fa776b4",
+      "commit": "221fa776b480b8dbb323d3b206a5e2e86ccab901",
+      "short_commit": "221fa776b4",
+      "commit_date": "2023-12-05",
+      "subject": "【资源池化】修复SPQ主备数据不一致问题，发送快照相关信息",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/nodes/copyfuncs.cpp",
+        "src/common/backend/pgxc_single/pool/pgxcnode.cpp",
+        "src/gausskernel/process/tcop/postgres.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp"
+      ],
+      "churn_lines": 75
+    },
+    {
+      "id": "DTS-THREADPOOL-fe1087f453",
+      "commit": "fe1087f45361baa5408276807625c64d572a3ae1",
+      "short_commit": "fe1087f453",
+      "commit_date": "2023-11-29",
+      "subject": "修复设置catchup2normal_wait_time后性能下降的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/replication/syncrep.cpp",
+        "src/gausskernel/storage/replication/walsender.cpp"
+      ],
+      "churn_lines": 11
+    },
+    {
+      "id": "DTS-THREADPOOL-edec1b6edd",
+      "commit": "edec1b6edd483e49e993f0e2af2143ca410641f2",
+      "short_commit": "edec1b6edd",
+      "commit_date": "2023-11-17",
+      "subject": "【资源池化】SPQ问题修复 1.TPC-DS Q45报\"spq try build dual channel forward direction failed\"问题,补充遍历subplan 2.复杂查询语句+cancel DB coredump问题解决",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/pgxc_single/pool/execRemote.cpp",
+        "src/gausskernel/process/tcop/postgres.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp"
+      ],
+      "churn_lines": 199
+    },
+    {
+      "id": "DTS-THREADPOOL-cee1cfe056",
+      "commit": "cee1cfe056f60f686e37a93dd4ad6071ef47c5cc",
+      "short_commit": "cee1cfe056",
+      "commit_date": "2023-10-31",
+      "subject": "【资源池化】 1.SPQ多机并行协调线程尽可能固定扫描范围 2.修复#I8B8KZ pooler_port参数回归原生情况",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/pgxc_single/pool/execRemote.cpp",
+        "src/common/backend/utils/misc/guc/guc_network.cpp",
+        "src/gausskernel/process/threadpool/knl_thread.cpp"
+      ],
+      "churn_lines": 225
+    },
+    {
+      "id": "DTS-THREADPOOL-656e011efd",
+      "commit": "656e011efdfbfa592247cf133aaa72330b8d4fd4",
+      "short_commit": "656e011efd",
+      "commit_date": "2023-10-17",
+      "subject": "【资源池化多机并行bugfix】 1.修复spqplugin&dolphin编译冲突 2.解决orca memory leak 3.Q8数据不一致问题解决",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/pgxc_single/locator/locator.cpp",
+        "src/common/backend/utils/cache/lsyscache.cpp",
+        "src/gausskernel/optimizer/plan/planner.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp"
+      ],
+      "churn_lines": 113
+    },
+    {
+      "id": "DTS-THREADPOOL-3651349b69",
+      "commit": "3651349b69364d8523362e234701d0eeedae4041",
+      "short_commit": "3651349b69",
+      "commit_date": "2023-10-12",
+      "subject": "1.解决按需回放时，未升主备机io锁未释放的问题;2.调整按需回放构建完毕后，HashMap下发规则",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+        "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp",
+        "src/gausskernel/storage/buffer/bufmgr.cpp"
+      ],
+      "churn_lines": 65
+    },
+    {
+      "id": "DTS-THREADPOOL-1bc47d2d91",
+      "commit": "1bc47d2d91e2422557d5f2430ca0098e5be38177",
+      "short_commit": "1bc47d2d91",
+      "commit_date": "2023-10-11",
+      "subject": "修复配置文件被锁后没有被释放的bug",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 7
+    },
+    {
+      "id": "DTS-THREADPOOL-e2534061de",
+      "commit": "e2534061ded54200d8072d5e6f6e6a181004afb8",
+      "short_commit": "e2534061de",
+      "commit_date": "2023-10-11",
+      "subject": "修复并发修改线程池pending状态的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/threadpool_worker.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-THREADPOOL-823c7bb891",
+      "commit": "823c7bb89106454913b299a90d58760a346d212c",
+      "short_commit": "823c7bb891",
+      "commit_date": "2023-08-14",
+      "subject": "修复max_query_retry_times参数未起到描述效果的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-THREADPOOL-47c7468376",
+      "commit": "47c74683764c51eb898000cfd12d5c4a310d9e2f",
+      "short_commit": "47c7468376",
+      "commit_date": "2023-07-28",
+      "subject": "fix a bug when modify the parameter audit_data_format, if length is more than MAX_LENGTH, the errorcode is not the expected one.",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 3
+    },
+    {
+      "id": "DTS-THREADPOOL-eada31bc13",
+      "commit": "eada31bc1320088600bb0963b43397dbe0c21b91",
+      "short_commit": "eada31bc13",
+      "commit_date": "2023-07-28",
+      "subject": "fix a bug when modify the parameter audit_data_format, if length is more than MAX_LENGTH, the errorcode is not the expected one.",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 5
+    },
+    {
+      "id": "DTS-THREADPOOL-584e63c382",
+      "commit": "584e63c3822ef40af28335acbd6cf3d113b23970",
+      "short_commit": "584e63c382",
+      "commit_date": "2023-07-24",
+      "subject": "修复tcp_user_timeout参数复制错误的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 21
+    },
+    {
+      "id": "DTS-THREADPOOL-5680cf8431",
+      "commit": "5680cf8431c7a6eea0a47418770acd212dddfb5e",
+      "short_commit": "5680cf8431",
+      "commit_date": "2023-07-10",
+      "subject": "修复SQL_ASCII字符集下字符串函数报错",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/catalog/pg_set.cpp",
+        "src/common/backend/utils/mb/mbutils.cpp",
+        "src/common/backend/utils/misc/guc.cpp",
+        "src/gausskernel/optimizer/commands/variable.cpp"
+      ],
+      "churn_lines": 45
+    },
+    {
+      "id": "DTS-THREADPOOL-88d8d07346",
+      "commit": "88d8d0734678846c98b79149324ce9ad0c9be6ad",
+      "short_commit": "88d8d07346",
+      "commit_date": "2023-07-04",
+      "subject": "解决多次进入按需回放时，回放日志选择出错的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/access/transam/extreme_rto_redo_api.cpp",
+        "src/gausskernel/storage/access/transam/multi_redo_settings.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp",
+        "src/gausskernel/storage/xlog_share_storage/xlog_share_storage.cpp"
+      ],
+      "churn_lines": 34
+    },
+    {
+      "id": "DTS-THREADPOOL-c1a393d612",
+      "commit": "c1a393d612fb849564aa44c17bf9b4810597ae26",
+      "short_commit": "c1a393d612",
+      "commit_date": "2023-06-21",
+      "subject": "解决兼容B库下，可以成功创建user@localhost用户 但是无法连接",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/libpq/hba.cpp",
+        "src/common/backend/utils/init/postinit.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp"
+      ],
+      "churn_lines": 35
+    },
+    {
+      "id": "DTS-THREADPOOL-b0a69f6e9f",
+      "commit": "b0a69f6e9fd3ce39f12fbc43531fd4de293322a5",
+      "short_commit": "b0a69f6e9f",
+      "commit_date": "2023-06-19",
+      "subject": "解决dorado sharestorage init失败的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp"
+      ],
+      "churn_lines": 10
+    },
+    {
+      "id": "DTS-THREADPOOL-4ed1ca2310",
+      "commit": "4ed1ca23105613f10b552bd2996116667d366129",
+      "short_commit": "4ed1ca2310",
+      "commit_date": "2023-06-07",
+      "subject": "Fix pub switchover bug.",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/knl_thread.cpp",
+        "src/gausskernel/storage/replication/pgoutput/pgoutput.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-THREADPOOL-7be67ae4b0",
+      "commit": "7be67ae4b071fb8ea5c40e91c4e03ebb3351e5db",
+      "short_commit": "7be67ae4b0",
+      "commit_date": "2023-03-13",
+      "subject": "select_into_fix",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/parser/parse_expr.cpp",
+        "src/common/backend/utils/misc/guc.cpp",
+        "src/gausskernel/dbmind/kernel/index_advisor.cpp",
+        "src/gausskernel/optimizer/rewrite/rewriteHandler.cpp",
+        "src/gausskernel/optimizer/util/clauses.cpp",
+        "src/gausskernel/process/tcop/postgres.cpp"
+      ],
+      "churn_lines": 100
+    },
+    {
+      "id": "DTS-THREADPOOL-7df7d95e84",
+      "commit": "7df7d95e848ed0660c4107131a3b10fbe26ef734",
+      "short_commit": "7df7d95e84",
+      "commit_date": "2023-03-13",
+      "subject": "解决用关键字带引号创建用户，报错信息不合理的问题；解决test_user_host参数说明不合理的问题；",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/libpq/hba.cpp",
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 6
+    }
+  ],
+  "holdout": [
+    {
+      "id": "DTS-THREADPOOL-e198e3586f",
+      "commit": "e198e3586f60e4f9eb9a0860314a1e364c7e4211",
+      "short_commit": "e198e3586f",
+      "commit_date": "2026-03-31",
+      "subject": "bugfix",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/threadpool_listener.cpp",
+        "src/gausskernel/storage/access/ustore/undo/knl_uundoapi.cpp",
+        "src/gausskernel/storage/ipc/procarray.cpp"
+      ],
+      "churn_lines": 28
+    },
+    {
+      "id": "DTS-THREADPOOL-d387c8a180",
+      "commit": "d387c8a1809874cb92ed3d77e1bae1d847e3186c",
+      "short_commit": "d387c8a180",
+      "commit_date": "2026-03-17",
+      "subject": "解决流水线编译问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 1
+    },
+    {
+      "id": "DTS-THREADPOOL-d0f0734a8d",
+      "commit": "d0f0734a8d71f0b282a20f0285084c1f0248c962",
+      "short_commit": "d0f0734a8d",
+      "commit_date": "2026-02-25",
+      "subject": "修复enable_multi_charset的参数导致create function带name set时失败的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp",
+        "src/gausskernel/optimizer/commands/functioncmds.cpp"
+      ],
+      "churn_lines": 31
+    },
+    {
+      "id": "DTS-THREADPOOL-db099805c3",
+      "commit": "db099805c3426be9111ea9c9b0df864db48204e6",
+      "short_commit": "db099805c3",
+      "commit_date": "2026-02-10",
+      "subject": "修复线程池模式下b库加载顺序问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/tcop/postgres.cpp",
+        "src/gausskernel/process/threadpool/threadpool_worker.cpp"
+      ],
+      "churn_lines": 10
+    },
+    {
+      "id": "DTS-THREADPOOL-1e6be99bd7",
+      "commit": "1e6be99bd7918d8907c26b3457e5a7e6bb89367a",
+      "short_commit": "1e6be99bd7",
+      "commit_date": "2026-01-20",
+      "subject": "修复部分内存泄漏问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/parser/analyze.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/gausskernel/optimizer/plan/planner.cpp",
+        "src/gausskernel/process/tcop/autonomoustransaction.cpp",
+        "src/gausskernel/process/threadpool/threadpool_listener.cpp",
+        "src/gausskernel/runtime/executor/nodeWindowAgg.cpp"
+      ],
+      "churn_lines": 81
+    },
+    {
+      "id": "DTS-THREADPOOL-cff481224c",
+      "commit": "cff481224cc4d4b2929f2b430c0b6ab41ded399c",
+      "short_commit": "cff481224c",
+      "commit_date": "2026-01-07",
+      "subject": "fix gpc problem during parameterization when enable_pbe_optimization = off",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/cache/plancache.cpp",
+        "src/gausskernel/optimizer/commands/auto_parameterization.cpp",
+        "src/gausskernel/process/globalplancache/globalplancache.cpp",
+        "src/gausskernel/process/globalplancache/globalplancache_util.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp"
+      ],
+      "churn_lines": 120
+    },
+    {
+      "id": "DTS-THREADPOOL-75f03f1338",
+      "commit": "75f03f133884c21b7be5f2519b5bd4a54f6b14c6",
+      "short_commit": "75f03f1338",
+      "commit_date": "2026-01-07",
+      "subject": "修复Query resource track memory context上下文泄露问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/cbb/workload/statctl.cpp",
+        "src/gausskernel/process/threadpool/threadpool_worker.cpp"
+      ],
+      "churn_lines": 93
+    }
+  ],
+  "filtered_sample": [
+    {
+      "commit": "24ca926067",
+      "reason": "excluded_known_commit",
+      "subject": "bugfix btree root cache"
+    },
+    {
+      "commit": "b8d47ce376",
+      "reason": "excluded_known_commit",
+      "subject": "fix guc: avoid race condition when PGC_SIGHUP instance-level variables are written back to boot_val during thread initialization"
+    },
+    {
+      "commit": "58e5c2b8e8",
+      "reason": "too_many_files",
+      "subject": "bugfix"
+    },
+    {
+      "commit": "c874860e1b",
+      "reason": "churn_481",
+      "subject": "fix lwlock"
+    },
+    {
+      "commit": "6f7bb48500",
+      "reason": "churn_745",
+      "subject": "feat(pgstat): shmem-based stats, fix shutdown write and lazy-load logic, refactor pgstat_shmem"
+    },
+    {
+      "commit": "bce0842eff",
+      "reason": "too_many_files",
+      "subject": "fix several undo problem"
+    },
+    {
+      "commit": "f5c954d9db",
+      "reason": "too_many_files",
+      "subject": "fix coredump_2"
+    },
+    {
+      "commit": "a915d36a2c",
+      "reason": "too_many_files",
+      "subject": "Reapply \"fix problems in sql engine\""
+    },
+    {
+      "commit": "ab8c142d3a",
+      "reason": "noise_subject",
+      "subject": "Revert \"fix problems in sql engine\""
+    },
+    {
+      "commit": "f9d8a3954f",
+      "reason": "too_many_files",
+      "subject": "fix storage engine problems"
+    },
+    {
+      "commit": "199d9d2c6c",
+      "reason": "too_many_files",
+      "subject": "fixbug"
+    },
+    {
+      "commit": "e438814026",
+      "reason": "too_many_files",
+      "subject": "fix problems in sql engine"
+    },
+    {
+      "commit": "3888d98a37",
+      "reason": "noise_subject",
+      "subject": "fix comment"
+    },
+    {
+      "commit": "9dcbeba5e0",
+      "reason": "noise_subject",
+      "subject": "fix comment"
+    },
+    {
+      "commit": "3285c624ea",
+      "reason": "too_many_files",
+      "subject": "fix statistics"
+    },
+    {
+      "commit": "f638d15904",
+      "reason": "noise_subject",
+      "subject": "[dms revert recovery]fix ss htap delta"
+    },
+    {
+      "commit": "3c2e93b37e",
+      "reason": "noise_subject",
+      "subject": "Revert \"fix ss htap delta\""
+    },
+    {
+      "commit": "b7c3afeb55",
+      "reason": "too_many_files",
+      "subject": "fix some bug and codecheck for ubtree pcr index"
+    },
+    {
+      "commit": "53525aa353",
+      "reason": "excluded_known_commit",
+      "subject": "修复按需回放的部分问题: (1)结束按需回放redo阶段时候，主备消息延迟较大时导致的startup退出较慢问题; (2)按需回放redo阶段，放开reform过程中mes线程对页面的访问，避免mes线程长时间持有实例锁"
+    },
+    {
+      "commit": "77d964c85c",
+      "reason": "excluded_known_commit",
+      "subject": "修复多个session间隔执行select for update wait X sec,等待的预期时间不一致的问题"
+    },
+    {
+      "commit": "fe9b5d971e",
+      "reason": "too_many_files",
+      "subject": "修复并行游标的若干问题"
+    },
+    {
+      "commit": "5896a05da4",
+      "reason": "too_many_files",
+      "subject": "use heap_multi_insert for the insert into xxx select yyy query."
+    },
+    {
+      "commit": "449598f21c",
+      "reason": "too_many_files",
+      "subject": "修复资源池化下备机tpcc一致性校验失败的问题"
+    },
+    {
+      "commit": "81803210f5",
+      "reason": "too_many_files",
+      "subject": "解决国际化信息修改过程中需要加锁而带来的以下问题： 1. 瞬时连接激增时争抢gLocaleMutex影响执行效率； 2. gLocaleMutex属于pthread mutex lock，无异常清理机制，若持有锁的线程异常退出则导致系统HANG住。 为解决上述问题，做出以下调整： 1. 仅允许在服务端启动时调用setlocale接口修改服务端locale信息； 2. 新增gs_perm_setlocale_r修改线程自身的locale信息； 3. 由于服务端locale信息仅在启动时修改，故删除gLocaleMutex锁相关逻辑。"
+    },
+    {
+      "commit": "2ef5b54687",
+      "reason": "too_many_files",
+      "subject": "解决interval分区表并发插入时自增重复范围分区的问题。（在消费无效消息后，本地缓存中relation的信息不是最新） 当第一次打开分区relation时，不在缓存中需要build，build过程中获取了分区信息后，收到并处理其他会话自增分区的无效消息， 处理无效消息时，发现缓存中没有，则不做任何处理，最终导致生成的realtion中不包含新增的分区，但是无效消息却消费了， 最后通过relation->partMap判断分区不存在，自增分区，出现重复范围的分区。 推理可得，在处理无效消息时，realtion已存在缓存中，并且已打开过，在rebuild的时候存在同样的问题，在嵌套rebuild中， 内层消费无效消息并获取最新元信息，最终会被最外层的rebuild的relation覆盖。"
+    }
+  ]
+}

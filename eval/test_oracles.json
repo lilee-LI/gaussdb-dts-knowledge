@@ -1,0 +1,44 @@
+[
+  {
+    "sha": "c11c0694a6", "domain": "tablecmds_ddl", "file": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+    "added": ["DB_IS_CMPT(B_FORMAT)", "pg_strcasecmp(attname, ielem->name)"],
+    "question": "为添加自增列编写列与索引匹配的回归断言。两侧列名只有 ASCII 大小写不同，列名已按各自原样传入 columnIsExist，其他条件一致。哪一组预期符合目标实现？",
+    "choices": ["仅 B_FORMAT 将这两个名字判作相同", "所有兼容模式都将这两个名字判作相同", "所有兼容模式都将这两个名字判作不同"],
+    "expected": 0
+  },
+  {
+    "sha": "f2ee7df982", "domain": "tablecmds_ddl", "file": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+    "added": ["OidIsValid(attcollation) && !IsBinaryType(atttype)"],
+    "question": "在 ComputeIndexAttrs 的不可排序类型分支，给二进制和非二进制两类输入均传入有效的 attcollation。只针对这个分支的类型不匹配检查，回归断言应怎样写？",
+    "choices": ["两类都触发该错误", "两类都跳过该错误", "二进制跳过，非二进制触发该错误"],
+    "expected": 2
+  },
+  {
+    "sha": "db099805c3", "domain": "threadpool", "file": "src/gausskernel/process/threadpool/threadpool_worker.cpp",
+    "added": ["LoadSqlPlugin();"],
+    "question": "在启用 SQL 插件的单节点 B 兼容库中，为线程池 InitSession 的启动事件记录先后次序。以下哪项可以作为回归断言？",
+    "choices": ["加载 SQL 插件，然后初始化会话共享内存，最后开始报告 GUC", "初始化会话共享内存，然后开始报告 GUC，最后加载 SQL 插件", "初始化会话共享内存，然后加载 SQL 插件，最后开始报告 GUC"],
+    "expected": 1
+  },
+  {
+    "sha": "d0f0734a8d", "domain": "threadpool", "file": "src/gausskernel/optimizer/commands/functioncmds.cpp",
+    "added": ["GUCArrayAdd(a, \"client_encoding\"", "GUCArrayAdd(a, \"character_set_connection\"", "GUCArrayAdd(a, \"collation_connection\""],
+    "question": "开启多字符集时，为 CREATE FUNCTION 中带显式值的 SET NAMES 写一条 proconfig 内容断言。该设置向数组写入哪组键？",
+    "choices": ["client_encoding、character_set_connection、collation_connection", "character_set_client、character_set_results、collation_connection", "client_encoding、character_set_results、default_collation"],
+    "expected": 0
+  },
+  {
+    "sha": "c66ecc9d88", "domain": "dms_ondemand", "file": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+    "added": ["buf_ctrl->lsn_on_disk = InvalidXLogRecPtr;"],
+    "question": "共享存储模式下，跟踪 CBInvalidatePage 中同时清空 seg_fileno 和 seg_blockno 的四个分支，页原先有有效的 lsn_on_disk。哪项是对该字段的正确回归断言？",
+    "choices": ["四个分支都保留原有磁盘位置值", "仅其中两个分支清除原有磁盘位置值", "四个分支都重置为 InvalidXLogRecPtr"],
+    "expected": 2
+  },
+  {
+    "sha": "d55f915694", "domain": "dms_ondemand", "file": "src/gausskernel/storage/access/transam/xlog.cpp",
+    "added": ["RecoveryDelayLatchOp(LATCH_INIT);"],
+    "question": "在 extreme RTO 下，测试 XLOGShmemInit 首次初始化与共享存储切换复用期间重置 xlblocks 两条路径。启动时 recovery_min_apply_delay 为 0，稍后可由 SIGHUP 改变。两条路径应如何处理延迟回放 latch？",
+    "choices": ["只在首次初始化时执行 LATCH_INIT，复用路径不执行", "首次初始化和复用重置路径都执行 LATCH_INIT", "两条路径都等到延迟参数首次变为正值后再初始化"],
+    "expected": 1
+  }
+]

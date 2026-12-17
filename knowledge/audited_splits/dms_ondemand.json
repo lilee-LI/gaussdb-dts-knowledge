@@ -1,0 +1,990 @@
+{
+  "schema_version": 2,
+  "domain": "dms_ondemand",
+  "repo": "D:\\lxm\\code\\openGauss-server",
+  "cutoff_date": "2026-01-01",
+  "provenance": {
+    "exclude_commit_files": [
+      "D:\\lxm\\code\\gaussdb-dts-knowledge\\config\\excluded_commits.txt"
+    ],
+    "exclude_commit_count": 45,
+    "excluded_hits": 4,
+    "holdout_audit": {
+      "original": 2,
+      "retained": 2,
+      "excluded": [],
+      "retargeted": [
+        {
+          "commit": "d55f915694",
+          "from": "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
+          "to": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+        }
+      ],
+      "source_sha256": "f40306f09840687192233222942c6eac943711997112ecbc394357327bf1e0ea"
+    }
+  },
+  "counts": {
+    "train": 60,
+    "holdout": 2,
+    "filtered": 25,
+    "excluded_known_commits": 4
+  },
+  "train": [
+    {
+      "id": "DTS-DMS_ONDEMAND-8e552868a4",
+      "commit": "8e552868a446bd1daadec985f539a231fb62df91",
+      "short_commit": "8e552868a4",
+      "commit_date": "2025-09-24",
+      "subject": "fix bug",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp"
+      ],
+      "churn_lines": 23
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-da29dc8618",
+      "commit": "da29dc8618dca41c28993300029066e6960f5fcd",
+      "short_commit": "da29dc8618",
+      "commit_date": "2025-09-12",
+      "subject": "bugfix 按需回放适配clean up场景",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+      ],
+      "churn_lines": 44
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-fd8849bc9e",
+      "commit": "fd8849bc9ef1d82de2c738d74f19813b131fcac7",
+      "short_commit": "fd8849bc9e",
+      "commit_date": "2025-09-12",
+      "subject": "fix double enter for lock when main thread exit",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+      ],
+      "churn_lines": 10
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-0bc08be2ea",
+      "commit": "0bc08be2ea184aced0a4f5bbcb39050e71a76800",
+      "short_commit": "0bc08be2ea",
+      "commit_date": "2025-09-06",
+      "subject": "修复池化模拟环境tpcc导仓等锁超时的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+        "src/gausskernel/storage/buffer/bufmgr.cpp",
+        "src/gausskernel/storage/lmgr/proc.cpp",
+        "src/gausskernel/storage/smgr/segment/segxlog.cpp"
+      ],
+      "churn_lines": 49
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-37a0727e6e",
+      "commit": "37a0727e6ee8a82674ce4fb9aa6be4bfb5c57c41",
+      "short_commit": "37a0727e6e",
+      "commit_date": "2025-07-01",
+      "subject": "fix ss htap delta",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms.cpp",
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+        "src/gausskernel/process/threadpool/knl_session.cpp",
+        "src/gausskernel/storage/cstore/cu.cpp",
+        "src/gausskernel/storage/htap/imcstore_am.cpp"
+      ],
+      "churn_lines": 199
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-c8dd02ac48",
+      "commit": "c8dd02ac48f05c7140ac387dbe0547ac31994ee6",
+      "short_commit": "c8dd02ac48",
+      "commit_date": "2025-05-29",
+      "subject": "修复申请大内存时DMS启动失败的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+      ],
+      "churn_lines": 11
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-8a0af607ab",
+      "commit": "8a0af607ab06c497de29c04eb878c0f90226cf0f",
+      "short_commit": "8a0af607ab",
+      "commit_date": "2025-05-23",
+      "subject": "[bugfix] 修复实时构建流控有概率出现主机收到挂掉节点的消息的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_transaction.cpp"
+      ],
+      "churn_lines": 25
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-6db85b0a50",
+      "commit": "6db85b0a502360edeae71395d46936d20d23aa90",
+      "short_commit": "6db85b0a50",
+      "commit_date": "2025-04-23",
+      "subject": "fix dss xlog core",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/extreme_rto/dispatcher.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+        "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp"
+      ],
+      "churn_lines": 44
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-00e3773aef",
+      "commit": "00e3773aef33eed96512e850564ebe657601080e",
+      "short_commit": "00e3773aef",
+      "commit_date": "2025-03-16",
+      "subject": "【bugfix】 修复主机重启场景按需回放redo阶段，备机报错new lsn is less than past lsn问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+        "src/gausskernel/storage/access/transam/xlogutils.cpp",
+        "src/gausskernel/storage/buffer/bufmgr.cpp"
+      ],
+      "churn_lines": 49
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-a17d25668d",
+      "commit": "a17d25668db8088639bb9ad1677dccf1eee3a93a",
+      "short_commit": "a17d25668d",
+      "commit_date": "2025-03-15",
+      "subject": "修复双集群升级",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+        "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/smgr/segment/segxlog.cpp"
+      ],
+      "churn_lines": 54
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-e4b4e9dc36",
+      "commit": "e4b4e9dc36964402533cac487313bba0c9ad3c90",
+      "short_commit": "e4b4e9dc36",
+      "commit_date": "2025-03-13",
+      "subject": "bugfix 修复主机重启时有概率死锁问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp"
+      ],
+      "churn_lines": 2
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-941ba20134",
+      "commit": "941ba20134a73658b1ad6ac21fa30ad8c7782f0d",
+      "short_commit": "941ba20134",
+      "commit_date": "2025-03-08",
+      "subject": "bugfix 修复pitr+lsn恢复模式+极致RTO恢复卡住的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-bcad338108",
+      "commit": "bcad338108fb1fd4953ca91827d5a2e4ced84651",
+      "short_commit": "bcad338108",
+      "commit_date": "2025-02-24",
+      "subject": "修复recovery阶段无法检测问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+      ],
+      "churn_lines": 2
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-a7ed79f63e",
+      "commit": "a7ed79f63e02a1d9b8d64bbddcf197673b651eff",
+      "short_commit": "a7ed79f63e",
+      "commit_date": "2025-02-22",
+      "subject": "【bugfix】 修复按需回放部分core问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+      ],
+      "churn_lines": 31
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-5ca19b3391",
+      "commit": "5ca19b3391323078c91d6a5ad6fdefbd2dc1605d",
+      "short_commit": "5ca19b3391",
+      "commit_date": "2025-02-07",
+      "subject": "修复页面在加载过程中走rebuild，在dms中对比校验失败的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+      ],
+      "churn_lines": 9
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-3d9ec56119",
+      "commit": "3d9ec56119b2938f7b22b9356eab862d69aad596",
+      "short_commit": "3d9ec56119",
+      "commit_date": "2025-01-20",
+      "subject": "【bugfix】 修复按需回放执行drop table时有概率卡住的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+      ],
+      "churn_lines": 59
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-41ca29ebd3",
+      "commit": "41ca29ebd31e18bff20931116feece7f2fdfc589",
+      "short_commit": "41ca29ebd3",
+      "commit_date": "2025-01-13",
+      "subject": "修复主备场景日志回放，备机core的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/common/backend/utils/adt/vector.cpp",
+        "src/gausskernel/storage/access/redo/redo_xlog.cpp",
+        "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+        "src/gausskernel/storage/access/transam/extreme_rto/dispatcher.cpp",
+        "src/gausskernel/storage/access/transam/generic_xlog.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+        "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp"
+      ],
+      "churn_lines": 120
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-ccbe80f44a",
+      "commit": "ccbe80f44acd3858ae2a5f3e3b80d189d5b58735",
+      "short_commit": "ccbe80f44a",
+      "commit_date": "2025-01-08",
+      "subject": "修复资源池化分配大内存失败",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-a50d8d4ec1",
+      "commit": "a50d8d4ec139a27846fa8d5b1830221804895d5d",
+      "short_commit": "a50d8d4ec1",
+      "commit_date": "2024-12-26",
+      "subject": "修复5.0.0升级到7.0.0RC1后元数据校验不一致的问题7",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_transaction.cpp"
+      ],
+      "churn_lines": 5
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-5c1506fe3e",
+      "commit": "5c1506fe3eb7bded562778101ee3580b97423d07",
+      "short_commit": "5c1506fe3e",
+      "commit_date": "2024-12-24",
+      "subject": "修复备机从主机获取快照时u_sess上RecentGlobalDataXmin赋值错误的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_transaction.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-4a73c44359",
+      "commit": "4a73c443596e3c2bc11a9ba3e87a7ddb86970ddf",
+      "short_commit": "4a73c44359",
+      "commit_date": "2024-12-16",
+      "subject": "bugfix 修复switchover时checkpoint线程有概率core的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp"
+      ],
+      "churn_lines": 31
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-5d03dacca1",
+      "commit": "5d03dacca1418774a5536bd76ee987cee62fc2b3",
+      "short_commit": "5d03dacca1",
+      "commit_date": "2024-12-16",
+      "subject": "修复开启实时构建特性下，内置函数query_node_reform_info部分字段无法获取有效值",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/common/backend/utils/adt/pgstatfuncs.cpp",
+        "src/common/backend/utils/init/globals.cpp",
+        "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-298f2f656c",
+      "commit": "298f2f656c2ebbb432b2bb9a75040d568846eb8a",
+      "short_commit": "298f2f656c",
+      "commit_date": "2024-12-10",
+      "subject": "修复drc回收时usecount不为0导致的drc满的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+      ],
+      "churn_lines": 3
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-3355d58398",
+      "commit": "3355d58398ff462be8241c14479af453c47a0e8b",
+      "short_commit": "3355d58398",
+      "commit_date": "2024-11-30",
+      "subject": "【bugfix】修复redo阶段大量线程pin同一个页面，导致cleanup锁饿死的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/buffer/bufmgr.cpp"
+      ],
+      "churn_lines": 28
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-2267325740",
+      "commit": "226732574014add6ec64f08503d8d192c240d16d",
+      "short_commit": "2267325740",
+      "commit_date": "2024-11-25",
+      "subject": "修复内置函数query_node_reform_info部分时间字段获取异常问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/common/backend/utils/adt/pgstatfuncs.cpp",
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+      ],
+      "churn_lines": 29
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-7ab22b602c",
+      "commit": "7ab22b602c93468e35ccded706f7919faa8a1368",
+      "short_commit": "7ab22b602c",
+      "commit_date": "2024-10-10",
+      "subject": "【bugfix】 修复实时构建请求主机做checkpoint时长时间没有完成，导致mes资源被消耗的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+      ],
+      "churn_lines": 5
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-9eb63989f1",
+      "commit": "9eb63989f1385a17b91b58d38b87d17bb840cd0a",
+      "short_commit": "9eb63989f1",
+      "commit_date": "2024-10-10",
+      "subject": "【bugfix】修复实时构建有概率出现往已经被释放的hash插入redoEntry的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-4cfcf03287",
+      "commit": "4cfcf03287eacd1cbfcf630988f15692a7cd8e7b",
+      "short_commit": "4cfcf03287",
+      "commit_date": "2024-09-27",
+      "subject": "修复未在按需回放下查询get_ondemand_recovery_status视图导致的core问题 （cherry picked commit from <gitee.com//opengauss/openGauss-server/commit/667bd6e18a1e23a1ad0fb57f3978ec4977c2ed83>",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+      ],
+      "churn_lines": 8
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-0b3c596e1e",
+      "commit": "0b3c596e1e8876f842b977494a3583edf4ed83a3",
+      "short_commit": "0b3c596e1e",
+      "commit_date": "2024-09-26",
+      "subject": "【bugfix】修复按需回放build阶段有概率卡在StartupSendMarkToBatchRedo的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/spsc_blocking_queue.cpp"
+      ],
+      "churn_lines": 21
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-c36364b1ba",
+      "commit": "c36364b1bacd84d88b87c85dfc4b88c424f7dadc",
+      "short_commit": "c36364b1ba",
+      "commit_date": "2024-09-26",
+      "subject": "【bugfix】修复按需回放redo阶段备机读业务同时触发reform，导主节点死锁，最后报错退出的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/storage/buffer/bufmgr.cpp"
+      ],
+      "churn_lines": 31
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-92970291a6",
+      "commit": "92970291a62eef639fe5c3505570241c79731a50",
+      "short_commit": "92970291a6",
+      "commit_date": "2024-09-26",
+      "subject": "【bugfix】修复极致RTO场景有概率遇到空指针的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-cbbf708358",
+      "commit": "cbbf7083583ee96dcb8d7a54f8d3e7c7a6fda02e",
+      "short_commit": "cbbf708358",
+      "commit_date": "2024-09-26",
+      "subject": "【bugfix】修复在回放正常结束时，收到shutdownrequst，导致报错StopRecoveryWorkers wait too long!!!",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/parallel_recovery/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp"
+      ],
+      "churn_lines": 26
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-4e9893f926",
+      "commit": "4e9893f926cd32dad0a34797f932c79ab3fb5e77",
+      "short_commit": "4e9893f926",
+      "commit_date": "2024-09-25",
+      "subject": "解决实时构建长稳下的内存泄漏问题;增加实时构建占用的xlog-record内存统计",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/common/backend/utils/adt/pgstatfuncs.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/batch_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp"
+      ],
+      "churn_lines": 36
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-edd95fc5bd",
+      "commit": "edd95fc5bd5c4f0fb43c87d2c5fa3c5f3f2f6598",
+      "short_commit": "edd95fc5bd",
+      "commit_date": "2024-09-25",
+      "subject": "解决事务日志队列满导致实时构建卡住的问题；调整实时构建下xlog-record内存申请步长",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp"
+      ],
+      "churn_lines": 51
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-184c1cb677",
+      "commit": "184c1cb677b228098a2acdae768abf8e91593b41",
+      "short_commit": "184c1cb677",
+      "commit_date": "2024-09-25",
+      "subject": "修复hashmap不足情况下，实时构建可能卡住的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+      ],
+      "churn_lines": 77
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-f62961f260",
+      "commit": "f62961f260b9ec61f47eccbcf081d79cd8745aea",
+      "short_commit": "f62961f260",
+      "commit_date": "2024-09-25",
+      "subject": "解决实时构建处理ddl日志时，发生failover卡住的问题；解决实时构建暂停场景下，如果发生failover，出现的日志漏回放问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp"
+      ],
+      "churn_lines": 77
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-6d30346834",
+      "commit": "6d30346834de8e0dd24d23ab0ce2994e0d3b4692",
+      "short_commit": "6d30346834",
+      "commit_date": "2024-09-25",
+      "subject": "解决按需回放实时构建内存不足时，failover阶段卡住的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+      ],
+      "churn_lines": 86
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-47dcde3ed7",
+      "commit": "47dcde3ed7ffd07b6c87bbbc51a8cb7e3adb69fb",
+      "short_commit": "47dcde3ed7",
+      "commit_date": "2024-09-25",
+      "subject": "解决按需回放实时构建下，主机redo点位发送错误的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+      ],
+      "churn_lines": 14
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-fdcb6a4089",
+      "commit": "fdcb6a40896e37422a7dcf6b3cc1f1861fe46e3a",
+      "short_commit": "fdcb6a4089",
+      "commit_date": "2024-08-13",
+      "subject": "【bugfix】修复实时构建在ss_ondemand_recovery_mem_size较小的情况下，Startup线程卡在DispatchXactRecord的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-803a046200",
+      "commit": "803a04620074b6a8bd02ac72cfccaacfb3fa43f8",
+      "short_commit": "803a046200",
+      "commit_date": "2024-08-10",
+      "subject": "【bugfix】 修复按需回放redo阶段报错 can not find target block-record",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+      ],
+      "churn_lines": 34
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-550d1dfeb2",
+      "commit": "550d1dfeb2aad37cb41c31d6ee3c48459913e726",
+      "short_commit": "550d1dfeb2",
+      "commit_date": "2024-07-20",
+      "subject": "解决实时构建关闭阶段重置hashmap内存耗时过长导致的性能及SSWaitStartupExit退出问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+      ],
+      "churn_lines": 8
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-636fd721c7",
+      "commit": "636fd721c7672718421d8267cb81ec81653198c1",
+      "short_commit": "636fd721c7",
+      "commit_date": "2024-07-20",
+      "subject": "fix reform stay PM_WAIT_BACKENDS and log style",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp"
+      ],
+      "churn_lines": 64
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-147691ea9c",
+      "commit": "147691ea9c76c4e177f3a49c36ecf1579fb51fc4",
+      "short_commit": "147691ea9c",
+      "commit_date": "2024-07-16",
+      "subject": "修复双集群switchover",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp"
+      ],
+      "churn_lines": 18
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-6f391b0d1c",
+      "commit": "6f391b0d1c665950d79f1d4b599a6eeee0f01a41",
+      "short_commit": "6f391b0d1c",
+      "commit_date": "2024-07-15",
+      "subject": "【资源池化】【bugfix】指针变量未取内容，导致打印信息错误",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-211dba76b8",
+      "commit": "211dba76b821337408d4d03c836f4577716149e8",
+      "short_commit": "211dba76b8",
+      "commit_date": "2024-07-11",
+      "subject": "修复资源池化下主机drop db，备机gsc缓存未清理的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/common/backend/utils/cache/knl_globalsysdbcache.cpp",
+        "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+        "src/gausskernel/storage/ipc/sinval.cpp"
+      ],
+      "churn_lines": 22
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-7f9df1f2e0",
+      "commit": "7f9df1f2e0d3f72552ed2de945f27086c114daaa",
+      "short_commit": "7f9df1f2e0",
+      "commit_date": "2024-06-28",
+      "subject": "【openGauss】【bugfix】【query_page_distribution_info系统函数】传参不合理，造成栈链被破坏",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+      ],
+      "churn_lines": 2
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-e0bf2f88f7",
+      "commit": "e0bf2f88f77a3755ca73e9fc539eaf673d2d5a2d",
+      "short_commit": "e0bf2f88f7",
+      "commit_date": "2024-06-28",
+      "subject": "【资源池化】【bugfix】1.限制switchover降备时间，10min完不成认为失败；2.增加定位手段，找出降备失败,始终处于PM_WAIT_BACKENDS的原因",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp"
+      ],
+      "churn_lines": 51
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-5219061b2b",
+      "commit": "5219061b2b622fbe605d4b533f91b1eec25237fc",
+      "short_commit": "5219061b2b",
+      "commit_date": "2024-06-27",
+      "subject": "【bugfix】修复按需回放redo阶段，normal reform场景集群异常的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_reform_common.cpp"
+      ],
+      "churn_lines": 11
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-07d7a0eb5b",
+      "commit": "07d7a0eb5b7147b4d6bd4bec91bc39ecc6a87d22",
+      "short_commit": "07d7a0eb5b",
+      "commit_date": "2024-06-27",
+      "subject": "【bugfix】 修复主机重启场景，两阶段事务卡住的情况",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+        "src/gausskernel/storage/access/transam/twophase.cpp"
+      ],
+      "churn_lines": 18
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-ec7c7ce04a",
+      "commit": "ec7c7ce04ae6d695e0c0eb1150605ad513d6af06",
+      "short_commit": "ec7c7ce04a",
+      "commit_date": "2024-06-27",
+      "subject": "【bugfix】修复部分按需回放实时构建内存泄漏点",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/batch_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+      ],
+      "churn_lines": 35
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-8f1e170229",
+      "commit": "8f1e170229912a16ca28279e7589dd2812e84fa2",
+      "short_commit": "8f1e170229",
+      "commit_date": "2024-06-27",
+      "subject": "Fix a linked list bug in void PageManagerMergeHashMapInRealtimeBuild()",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+      ],
+      "churn_lines": 14
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-6bcb754afd",
+      "commit": "6bcb754afd5cb532a39ed573397b853bbccd257d",
+      "short_commit": "6bcb754afd",
+      "commit_date": "2024-06-27",
+      "subject": "解决按需回放下，hashmap内存不足导致回放卡住的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+      ],
+      "churn_lines": 218
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-4800db1bcc",
+      "commit": "4800db1bcc8e59996a9305322b5bfac323954fc2",
+      "short_commit": "4800db1bcc",
+      "commit_date": "2024-06-27",
+      "subject": "【bugfix】 尝试修复failover时，两阶段事务卡住的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+        "src/gausskernel/storage/access/transam/twophase.cpp",
+        "src/gausskernel/storage/access/transam/xlogutils.cpp"
+      ],
+      "churn_lines": 26
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-7ff21cd4b0",
+      "commit": "7ff21cd4b046b61d484f293492543a6f6fbc7007",
+      "short_commit": "7ff21cd4b0",
+      "commit_date": "2024-06-27",
+      "subject": "修复拉起主备机tpcc业务 kill备机进程 主机偶现core",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_reform_common.cpp"
+      ],
+      "churn_lines": 10
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-f8c51c94bd",
+      "commit": "f8c51c94bd369f6008501bd2aa77377b32d1b867",
+      "short_commit": "f8c51c94bd",
+      "commit_date": "2024-06-27",
+      "subject": "【bugfix】修复非实时构建场景，reform开始是有startup线程残留，导致数据库core的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/process/threadpool/knl_instance.cpp"
+      ],
+      "churn_lines": 18
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-3a1bd80a5b",
+      "commit": "3a1bd80a5b03d7e53eef3b0f206b4bf01ac96cef",
+      "short_commit": "3a1bd80a5b",
+      "commit_date": "2024-06-27",
+      "subject": "解决按需回放实时构建下，段页式日志回放顺序可能不一致问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/extreme_rto/batch_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/batch_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+      ],
+      "churn_lines": 94
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-4da11ac9fb",
+      "commit": "4da11ac9fbfc53ffbd725dc0560a90d3a860a3ec",
+      "short_commit": "4da11ac9fb",
+      "commit_date": "2024-06-27",
+      "subject": "解决按需回放下，回放结束时，refcount不为0的问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/extreme_rto/batch_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+      ],
+      "churn_lines": 12
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-7119d44e32",
+      "commit": "7119d44e328965729d82083dbb80526ce5862cc6",
+      "short_commit": "7119d44e32",
+      "commit_date": "2024-06-27",
+      "subject": "修复按需回放实时构建，执行switchover时，主机coredump",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "src/gausskernel/ddes/adapter/ss_reform_common.cpp"
+      ],
+      "churn_lines": 18
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-e1212c6170",
+      "commit": "e1212c61703c61dbc64254d2dfcd4c79e930f90b",
+      "short_commit": "e1212c6170",
+      "commit_date": "2024-06-27",
+      "subject": "【bugfix】重构实时构建segworker处理段页式头页日志时，不再从主机要最新页面，而是保存到队列里",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+      ],
+      "churn_lines": 133
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-b460379918",
+      "commit": "b460379918ba9757a7be0da5943bf2a2464ede1f",
+      "short_commit": "b460379918",
+      "commit_date": "2024-06-27",
+      "subject": "修复实时构建时dw_init卡住问题",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp"
+      ],
+      "churn_lines": 8
+    }
+  ],
+  "holdout": [
+    {
+      "id": "DTS-DMS_ONDEMAND-c66ecc9d88",
+      "commit": "c66ecc9d88f8fa2e0051ac08d87189b0eea2ffe8",
+      "short_commit": "c66ecc9d88",
+      "commit_date": "2026-03-23",
+      "subject": "lsn_on_disk fix",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-d55f915694",
+      "commit": "d55f915694b3050ed06c7ba4727d806aa7e08b60",
+      "short_commit": "d55f915694",
+      "commit_date": "2026-03-13",
+      "subject": "fix statup thread break down for recoverydelaylatch",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/multi_redo_api.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp"
+      ],
+      "churn_lines": 29
+    }
+  ],
+  "filtered_sample": [
+    {
+      "commit": "bd61ee7e68",
+      "reason": "excluded_known_commit",
+      "subject": "bugfix_drop_index_failed_after_realtime_build"
+    },
+    {
+      "commit": "1b9357dadf",
+      "reason": "too_many_files",
+      "subject": "fix: 消除一批低风险编译告警（未使用变量、格式串、比较、THR_LOCAL、ConnectionPool、securec、postmaster、jsonb 等；保留 wchar NEON is_valid_ascii 原结构）"
+    },
+    {
+      "commit": "f5c954d9db",
+      "reason": "too_many_files",
+      "subject": "fix coredump_2"
+    },
+    {
+      "commit": "b6b15bfcde",
+      "reason": "churn_423",
+      "subject": "fix bug #6978 并行回放和极致RTO延迟回放功能不正确"
+    },
+    {
+      "commit": "3285c624ea",
+      "reason": "too_many_files",
+      "subject": "fix statistics"
+    },
+    {
+      "commit": "f638d15904",
+      "reason": "noise_subject",
+      "subject": "[dms revert recovery]fix ss htap delta"
+    },
+    {
+      "commit": "3c2e93b37e",
+      "reason": "noise_subject",
+      "subject": "Revert \"fix ss htap delta\""
+    },
+    {
+      "commit": "26326bb17d",
+      "reason": "too_many_files",
+      "subject": "fix codecheck"
+    },
+    {
+      "commit": "10aad9fe5d",
+      "reason": "noise_subject",
+      "subject": "Revert \"修复备机从主机获取快照时u_sess上RecentGlobalDataXmin赋值错误的问题\""
+    },
+    {
+      "commit": "529d25b1aa",
+      "reason": "no_kernel_files",
+      "subject": "sync dss:dsstbox ssrepair"
+    },
+    {
+      "commit": "53525aa353",
+      "reason": "excluded_known_commit",
+      "subject": "修复按需回放的部分问题: (1)结束按需回放redo阶段时候，主备消息延迟较大时导致的startup退出较慢问题; (2)按需回放redo阶段，放开reform过程中mes线程对页面的访问，避免mes线程长时间持有实例锁"
+    },
+    {
+      "commit": "57510d8dd3",
+      "reason": "too_many_files",
+      "subject": "1.修复段页式的fsm页面不回放导致故障恢复后fsm中的页面号可能大于实际的物理页面号的问题"
+    },
+    {
+      "commit": "d85919d82c",
+      "reason": "excluded_known_commit",
+      "subject": "【资源池化】【bugfix】rebuild场景需要考虑pin_count，从而解决并发场景存在的问题。 并发场景： T1.线程1 pin buffer，lock S T2.reform 进行rebuild，不考虑pin，就会将这个页面上的锁模式失效，drc也没有重建 T3.后续该页面在其他节点进行修改，形成最新版本 T4.后续本节点线程2，要页面，会从远端/磁盘拿到最新版本。 风险点1：线程1在读页面，线程2在IO加载页面--这个并发是危险的。一般在IO加载页面中不允许有其他线程使用页面 风险点2：如果新版本页面上，出现元组的移动，可能造成旧页面行指针出现问题"
+    },
+    {
+      "commit": "449598f21c",
+      "reason": "too_many_files",
+      "subject": "修复资源池化下备机tpcc一致性校验失败的问题"
+    },
+    {
+      "commit": "d65673e93d",
+      "reason": "excluded_known_commit",
+      "subject": "【资源池化】【bugfix】DMS线程退出，不向Postmaster线程发信号"
+    },
+    {
+      "commit": "f78687b40f",
+      "reason": "no_kernel_files",
+      "subject": "【bugfix】mes wrork线程池化问题修复"
+    },
+    {
+      "commit": "5c60de8ba4",
+      "reason": "too_many_files",
+      "subject": "解决按需回放中，未升主备机lsn校验失败的问题;删除按需回放支持升级"
+    },
+    {
+      "commit": "fedcde61f3",
+      "reason": "too_many_files",
+      "subject": "fix problems of RTO STANDBY READ Offering: openGaussDevMore detail: fix problems of RTO STANDBY READ"
+    },
+    {
+      "commit": "56f19ce8bb",
+      "reason": "too_many_files",
+      "subject": "SS standby nodes Consistent Read logic enhancement"
+    },
+    {
+      "commit": "2359fbe8f1",
+      "reason": "too_many_files",
+      "subject": "1.开启按需回放时，按需回放阶段从磁盘中读取xlog日志，降低内存消耗 2.解决按需回放内存配置较小时，HashMap构建卡住的问题 3.规范按需回放与按需回放的日志回放阶段变量命名"
+    },
+    {
+      "commit": "25d099109b",
+      "reason": "no_kernel_files",
+      "subject": "修复dms停库默认等待时间与gs_ctl stop不一致的问题"
+    },
+    {
+      "commit": "d2a62619d7",
+      "reason": "noise_subject",
+      "subject": "Revert \"0315 DB side fix: release ack msg recv failed\""
+    },
+    {
+      "commit": "247d5fe625",
+      "reason": "noise_subject",
+      "subject": "Revert \"修复备机在readbuffer->seg_read->lock seg head buffer卡住后主机reform卡的问题\""
+    },
+    {
+      "commit": "2b6568151f",
+      "reason": "too_many_files",
+      "subject": "修复备机在readbuffer->seg_read->lock seg head buffer卡住后主机reform卡的问题"
+    },
+    {
+      "commit": "5624f47847",
+      "reason": "too_many_files",
+      "subject": "1130 bugfix"
+    }
+  ]
+}

@@ -38,6 +38,7 @@ FUNC_NAME_RE = re.compile(r"([A-Za-z_~][A-Za-z0-9_:]*)\s*\(")
 REVIEW_PROMPT = """You are a senior GaussDB/openGauss C++ kernel code reviewer.
 Review ONLY the source code excerpt below from `{rel_path}` and report ONLY real, concrete kernel bugs (correctness, memory safety, concurrency, privilege/security, or broken invariants).
 Do NOT speculate or report style issues. Return an empty `findings` list if the code looks sound.
+Do NOT invoke any tools, shell commands, or emit XML/DSML tool tags; base your review strictly on the excerpt below and output ONLY the JSON object.
 If your finding relies on any item in the Repo-Specific Knowledge section below, you MUST include its exact ID (e.g. `GLB-001`, `DOM-...`, `FIL-...`) in `cited_knowledge_ids`; otherwise leave `cited_knowledge_ids` empty.
 {knowledge_section}
 === TARGET SOURCE EXCERPT (`{rel_path}`, lines {start_line}-{end_line}) ===
@@ -288,6 +289,7 @@ def run_single_arm(
     knowledge_text: str,
     stoplist: set[str],
     model: str | None = None,
+    runner: str | None = None,
 ) -> dict[str, Any]:
     ksec = f"\n{knowledge_text}\n" if knowledge_text.strip() else ""
     prompt = REVIEW_PROMPT.format(
@@ -304,8 +306,8 @@ def run_single_arm(
 
     for _attempt in range(2):
         try:
-            env = common.invoke_claude_cli(
-                prompt, model=model, timeout_sec=180, max_turns=1, disable_tools=True
+            env = common.invoke_llm(
+                prompt, runner=runner, model=model, timeout_sec=180, max_turns=1, disable_tools=True
             )
             parsed = common.extract_json_object(env["result"])
             findings = list(parsed.get("findings") or [])
@@ -423,6 +425,274 @@ def rescore_existing_report(eval_path: Path, repo: Path, out_path: Path | None =
     return doc
 
 
+def evaluate_acceptance_gate(totals: dict[str, Any]) -> dict[str, Any]:
+    checks = {
+        "B_beats_A_and_C_hits": totals["B_hits"] > max(totals["A_hits"], totals["C_hits"]),
+        "B_beats_C_cases": totals["B_gt_C_cases"] > totals["C_gt_B_cases"],
+        "B_has_verified_citations": totals["B_cited_trials"] > 0,
+        "B_no_extra_negative_fp": totals["neg_B_total_findings"] <= totals["neg_A_total_findings"],
+    }
+    return {
+        "verdict": "GO" if all(checks.values()) else "NO-GO",
+        "checks": checks,
+    }
+
+
+def prepare_blind_eval_tasks(
+    *,
+    split_path: Path,
+    repo: Path,
+    knowledge_dir: Path | None = None,
+    k: int = 2,
+    max_cases: int = 5,
+    max_negatives: int = 3,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Build leak-free blind A/B/C review tasks (0 LLM calls) for any host agent to execute.
+
+    Returns (blind_tasks_doc, ground_truth_doc). `blind_tasks_doc` intentionally omits
+    commit SHAs, subjects, and ground-truth hunks/functions so the reviewing agent cannot peek.
+    """
+    split = common.load_json(split_path)
+    domain = str(split["domain"])
+    stoplist = common.load_symbol_stoplist()
+    holdout_items = list(split.get("holdout") or [])[:max_cases]
+
+    tasks: list[dict[str, Any]] = []
+    gt_cases: list[dict[str, Any]] = []
+    gt_negatives: list[dict[str, Any]] = []
+
+    def _valid_kb_ids(routed: dict[str, Any]) -> list[str]:
+        ids: list[str] = []
+        for sec in ("L1_global", "L2_domain", "L3_file", "exclusions"):
+            for it in routed.get(sec) or []:
+                if it.get("id"):
+                    ids.append(str(it["id"]))
+        return sorted(set(ids))
+
+    for idx, item in enumerate(holdout_items, start=1):
+        sha = str(item["commit"])
+        rel = str(item["files"][0])
+        excerpt_pre = build_commit_excerpt(repo, sha, rel, pre_fix=True, stoplist=stoplist)
+        routed = router.route_knowledge(mode="dev", files=[rel], domain=domain, knowledge_dir=knowledge_dir)
+        kb_text = router.render_prompt_context(routed)
+        valid_ids = _valid_kb_ids(routed)
+
+        case_key = f"case_{idx:02d}"
+        task_ids: dict[str, list[str]] = {"A": [], "B": [], "C": []}
+        for arm_name, ktxt in (("A", ""), ("B", kb_text), ("C", PLACEBO_KNOWLEDGE)):
+            ksec = f"\n{ktxt}\n" if ktxt.strip() else ""
+            prompt = REVIEW_PROMPT.format(
+                rel_path=excerpt_pre["rel_path"],
+                knowledge_section=ksec,
+                start_line=excerpt_pre["start_line"],
+                end_line=excerpt_pre["end_line"],
+                code_excerpt=excerpt_pre["code_excerpt"],
+            )
+            for trial in range(1, k + 1):
+                tid = f"{case_key}_{arm_name}_t{trial}"
+                task_ids[arm_name].append(tid)
+                tasks.append({
+                    "task_id": tid,
+                    "blind_group": case_key,
+                    "arm": arm_name,
+                    "trial": trial,
+                    "prompt": prompt,
+                })
+
+        gt_cases.append({
+            "case_key": case_key,
+            "id": item["id"],
+            "commit": sha[:10],
+            "commit_date": item.get("commit_date", ""),
+            "subject": item.get("subject", ""),
+            "file": rel,
+            "hunks": excerpt_pre["hunks"],
+            "functions": excerpt_pre["functions"],
+            "changed_tokens": excerpt_pre["changed_tokens"],
+            "routed_counts": routed["counts"],
+            "valid_knowledge_ids": valid_ids,
+            "task_ids": task_ids,
+        })
+
+    for idx, item in enumerate(holdout_items[:max_negatives], start=1):
+        sha = str(item["commit"])
+        rel = str(item["files"][0])
+        excerpt_post = build_commit_excerpt(repo, sha, rel, pre_fix=False, stoplist=stoplist)
+        routed = router.route_knowledge(mode="dev", files=[rel], domain=domain, knowledge_dir=knowledge_dir)
+        kb_text = router.render_prompt_context(routed)
+        valid_ids = _valid_kb_ids(routed)
+
+        neg_key = f"neg_{idx:02d}"
+        neg_tids: dict[str, str] = {}
+        for arm_name, ktxt in (("neg_A", ""), ("neg_B", kb_text)):
+            ksec = f"\n{ktxt}\n" if ktxt.strip() else ""
+            prompt = REVIEW_PROMPT.format(
+                rel_path=excerpt_post["rel_path"],
+                knowledge_section=ksec,
+                start_line=excerpt_post["start_line"],
+                end_line=excerpt_post["end_line"],
+                code_excerpt=excerpt_post["code_excerpt"],
+            )
+            tid = f"{neg_key}_{arm_name}"
+            neg_tids[arm_name] = tid
+            tasks.append({
+                "task_id": tid,
+                "blind_group": neg_key,
+                "arm": arm_name,
+                "trial": 1,
+                "prompt": prompt,
+            })
+
+        gt_negatives.append({
+            "neg_key": neg_key,
+            "id": item["id"],
+            "commit": sha[:10],
+            "file": rel,
+            "hunks": excerpt_post["hunks"],
+            "functions": excerpt_post["functions"],
+            "changed_tokens": excerpt_post["changed_tokens"],
+            "valid_knowledge_ids": valid_ids,
+            "task_ids": neg_tids,
+        })
+
+    provenance = {
+        "prepared_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "domain": domain,
+        "k": k,
+        "prompt_sha256": common.sha256_text(REVIEW_PROMPT),
+        "placebo_sha256": common.sha256_text(PLACEBO_KNOWLEDGE),
+        "kb_manifest_hashes": _collect_kb_hashes(knowledge_dir, domain),
+        "split_path": str(split_path),
+    }
+    tasks_doc = {
+        "schema_version": 2,
+        "protocol": "agent_agnostic_blind_abc_v1",
+        "instructions": (
+            "Execute each task independently with NO shared context between tasks and NO access to "
+            "git history or ground truth. Save results as {\"agent\": \"<your-agent-name>\", "
+            "\"responses\": {\"<task_id>\": {\"findings\": [...]}}}."
+        ),
+        "domain": domain,
+        "task_count": len(tasks),
+        "tasks": tasks,
+    }
+    gt_doc = {
+        "schema_version": 2,
+        "domain": domain,
+        "k": k,
+        "provenance": provenance,
+        "holdout_cases": gt_cases,
+        "post_fix_negatives": gt_negatives,
+    }
+    return tasks_doc, gt_doc
+
+
+def score_blind_responses(
+    *,
+    responses_doc: dict[str, Any],
+    gt_doc: dict[str, Any],
+) -> dict[str, Any]:
+    """Deterministically score agent-produced A/B/C responses against ground truth (0 LLM calls)."""
+    stoplist = common.load_symbol_stoplist()
+    raw_map: dict[str, Any] = {}
+    if isinstance(responses_doc.get("responses"), dict):
+        raw_map = dict(responses_doc["responses"])
+    elif isinstance(responses_doc.get("responses"), list):
+        for entry in responses_doc["responses"]:
+            if isinstance(entry, dict) and entry.get("task_id"):
+                raw_map[str(entry["task_id"])] = entry
+
+    def _eval_one(tid: str, gt_entry: dict[str, Any], *, verify_citations: bool) -> dict[str, Any]:
+        payload = raw_map.get(tid)
+        if payload is None:
+            return {"task_id": tid, "parse_ok": False, "error": "missing_response", "hit_gt": False, "finding_count": 0, "cited_knowledge_ids": [], "findings": []}
+        if isinstance(payload, str):
+            try:
+                payload = common.extract_json_object(payload)
+            except Exception as exc:
+                return {"task_id": tid, "parse_ok": False, "error": str(exc), "hit_gt": False, "finding_count": 0, "cited_knowledge_ids": [], "findings": []}
+        if not isinstance(payload, dict) or not isinstance(payload.get("findings"), list):
+            return {"task_id": tid, "parse_ok": False, "error": "malformed_findings", "hit_gt": False, "finding_count": 0, "cited_knowledge_ids": [], "findings": []}
+
+        findings = list(payload["findings"])
+        hit = finding_matches_ground_truth(
+            findings,
+            hunks=gt_entry["hunks"],
+            functions=gt_entry["functions"],
+            changed_tokens=gt_entry["changed_tokens"],
+            stoplist=stoplist,
+        )
+        valid_ids = set(gt_entry.get("valid_knowledge_ids") or [])
+        raw_cited = sorted({str(cid) for f in findings for cid in (f.get("cited_knowledge_ids") or []) if cid})
+        cited = [cid for cid in raw_cited if (not verify_citations or cid in valid_ids)]
+        return {
+            "task_id": tid,
+            "parse_ok": True,
+            "error": "",
+            "hit_gt": hit,
+            "finding_count": len(findings),
+            "cited_knowledge_ids": cited,
+            "fabricated_citations": [cid for cid in raw_cited if verify_citations and cid not in valid_ids],
+            "findings": findings,
+        }
+
+    scored_cases: list[dict[str, Any]] = []
+    for gc in gt_doc.get("holdout_cases") or []:
+        arm_a = [_eval_one(tid, gc, verify_citations=False) for tid in gc["task_ids"]["A"]]
+        arm_b = [_eval_one(tid, gc, verify_citations=True) for tid in gc["task_ids"]["B"]]
+        arm_c = [_eval_one(tid, gc, verify_citations=False) for tid in gc["task_ids"]["C"]]
+
+        def _fmt(runs: list[dict[str, Any]]) -> str:
+            valid = [r for r in runs if r["parse_ok"]]
+            return f"{sum(1 for r in valid if r['hit_gt'])}/{len(valid)}"
+
+        scored_cases.append({
+            "id": gc["id"],
+            "commit": gc["commit"],
+            "commit_date": gc.get("commit_date", ""),
+            "subject": gc.get("subject", ""),
+            "file": gc["file"],
+            "gt_functions": gc["functions"],
+            "gt_hunk_count": len(gc["hunks"]),
+            "routed_counts": gc.get("routed_counts") or {},
+            "arm_A_hits": _fmt(arm_a),
+            "arm_B_hits": _fmt(arm_b),
+            "arm_C_placebo_hits": _fmt(arm_c),
+            "arm_A": arm_a,
+            "arm_B": arm_b,
+            "arm_C": arm_c,
+        })
+
+    scored_negatives: list[dict[str, Any]] = []
+    for gn in gt_doc.get("post_fix_negatives") or []:
+        ra = _eval_one(gn["task_ids"]["neg_A"], gn, verify_citations=False)
+        rb = _eval_one(gn["task_ids"]["neg_B"], gn, verify_citations=True)
+        scored_negatives.append({
+            "id": gn["id"],
+            "commit": gn["commit"],
+            "file": gn["file"],
+            "arm_A_finding_count": ra["finding_count"],
+            "arm_A_site_fp": ra["hit_gt"],
+            "arm_B_finding_count": rb["finding_count"],
+            "arm_B_site_fp": rb["hit_gt"],
+            "arm_B_cited_knowledge_ids": rb["cited_knowledge_ids"],
+        })
+
+    totals = _summarize_totals(scored_cases, scored_negatives)
+    gate = evaluate_acceptance_gate(totals)
+    return {
+        "schema_version": 2,
+        "domain": gt_doc["domain"],
+        "k": gt_doc["k"],
+        "agent": str(responses_doc.get("agent") or "unknown_agent"),
+        "provenance": dict(gt_doc.get("provenance") or {}, scored_utc=datetime.datetime.now(datetime.timezone.utc).isoformat()),
+        "gate": gate,
+        "totals": totals,
+        "holdout_cases": scored_cases,
+        "post_fix_negatives": scored_negatives,
+    }
+
+
 def evaluate_holdout(
     *,
     split_path: Path,
@@ -432,6 +702,7 @@ def evaluate_holdout(
     max_cases: int = 5,
     max_negatives: int = 3,
     model: str | None = None,
+    runner: str | None = None,
     max_workers: int = 3,
 ) -> dict[str, Any]:
     split = common.load_json(split_path)
@@ -459,7 +730,7 @@ def evaluate_holdout(
         if max_workers > 1:
             with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
                 futs = [
-                    (arm_name, pool.submit(run_single_arm, excerpt=excerpt_pre, knowledge_text=ktxt, stoplist=stoplist, model=model))
+                    (arm_name, pool.submit(run_single_arm, excerpt=excerpt_pre, knowledge_text=ktxt, stoplist=stoplist, model=model, runner=runner))
                     for arm_name, ktxt in jobs
                 ]
                 arm_map: dict[str, list[dict[str, Any]]] = {"A": [], "B": [], "C": []}
@@ -469,7 +740,7 @@ def evaluate_holdout(
             arm_map = {"A": [], "B": [], "C": []}
             for arm_name, ktxt in jobs:
                 arm_map[arm_name].append(
-                    run_single_arm(excerpt=excerpt_pre, knowledge_text=ktxt, stoplist=stoplist, model=model)
+                    run_single_arm(excerpt=excerpt_pre, knowledge_text=ktxt, stoplist=stoplist, model=model, runner=runner)
                 )
         arm_a, arm_b, arm_c = arm_map["A"], arm_map["B"], arm_map["C"]
 
@@ -515,8 +786,8 @@ def evaluate_holdout(
             mode="dev", files=[rel], domain=domain, knowledge_dir=knowledge_dir
         )
         kb_text = router.render_prompt_context(routed)
-        r_a = run_single_arm(excerpt=excerpt_post, knowledge_text="", stoplist=stoplist, model=model)
-        r_b = run_single_arm(excerpt=excerpt_post, knowledge_text=kb_text, stoplist=stoplist, model=model)
+        r_a = run_single_arm(excerpt=excerpt_post, knowledge_text="", stoplist=stoplist, model=model, runner=runner)
+        r_b = run_single_arm(excerpt=excerpt_post, knowledge_text=kb_text, stoplist=stoplist, model=model, runner=runner)
         negatives.append({
             "id": item["id"],
             "commit": sha[:10],
@@ -529,14 +800,16 @@ def evaluate_holdout(
         })
 
     totals = _summarize_totals(results, negatives)
+    gate = evaluate_acceptance_gate(totals)
     return {
         "schema_version": 2,
         "domain": domain,
         "k": k,
         "provenance": {
             "run_date_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "claude_cli_version": _get_claude_cli_version(),
-            "requested_model": model or "claude-cli-default",
+            "runner": runner or "claude_cli",
+            "claude_cli_version": _get_claude_cli_version() if not runner else "n/a",
+            "requested_model": model or "default",
             "observed_models": sorted(observed_models),
             "prompt_sha256": common.sha256_text(REVIEW_PROMPT),
             "placebo_sha256": common.sha256_text(PLACEBO_KNOWLEDGE),
@@ -544,6 +817,7 @@ def evaluate_holdout(
             "split_path": str(split_path),
             "acceptance_gate": "B_hits > max(A_hits, C_hits) AND B_gt_C_cases > C_gt_B_cases AND B_cited_trials > 0 AND neg_B_total_findings <= neg_A_total_findings",
         },
+        "gate": gate,
         "totals": totals,
         "holdout_cases": results,
         "post_fix_negatives": negatives,
@@ -551,26 +825,71 @@ def evaluate_holdout(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run paired Claude CLI A/B/C evaluation or offline rescore.")
+    parser = argparse.ArgumentParser(description="Agent-agnostic paired A/B/C evaluator (prepare/score or pluggable CLI runner).")
+    parser.add_argument("--prepare-tasks", type=Path, default=None,
+                        help="Agent-agnostic phase 1: export blind A/B/C tasks JSON (0 LLM calls)")
+    parser.add_argument("--gt-out", type=Path, default=None,
+                        help="Ground truth JSON output path for --prepare-tasks")
+    parser.add_argument("--score-responses", type=Path, default=None,
+                        help="Agent-agnostic phase 2: score responses JSON against --gt (0 LLM calls)")
+    parser.add_argument("--gt", type=Path, default=None,
+                        help="Ground truth JSON path for --score-responses")
     parser.add_argument("--rescore", type=Path, default=None, help="Offline rescore an existing eval JSON")
     parser.add_argument("--split", type=Path, default=None)
-    parser.add_argument("--repo", required=True, type=Path)
+    parser.add_argument("--repo", type=Path, default=None)
     parser.add_argument("--knowledge-dir", type=Path, default=None)
     parser.add_argument("--k", type=int, default=3)
     parser.add_argument("--max-cases", type=int, default=5)
     parser.add_argument("--max-negatives", type=int, default=3)
     parser.add_argument("--model", default=None)
+    parser.add_argument("--runner", default=None, help="Optional pluggable LLM CLI command (or set DTS_KB_LLM_CMD)")
     parser.add_argument("--max-workers", type=int, default=3)
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
 
+    if args.score_responses is not None:
+        if args.gt is None:
+            parser.error("--gt is required with --score-responses")
+        rep = score_blind_responses(
+            responses_doc=common.load_json(args.score_responses),
+            gt_doc=common.load_json(args.gt),
+        )
+        if args.out:
+            common.atomic_write_json(args.out, rep)
+        print(json.dumps({"gate": rep["gate"], "totals": rep["totals"], "out": str(args.out) if args.out else None}, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.prepare_tasks is not None:
+        if not args.split or not args.repo:
+            parser.error("--split and --repo are required with --prepare-tasks")
+        gt_path = args.gt_out or args.prepare_tasks.with_name(args.prepare_tasks.stem + "_gt.json")
+        tasks_doc, gt_doc = prepare_blind_eval_tasks(
+            split_path=args.split,
+            repo=args.repo,
+            knowledge_dir=args.knowledge_dir,
+            k=args.k,
+            max_cases=args.max_cases,
+            max_negatives=args.max_negatives,
+        )
+        common.atomic_write_json(args.prepare_tasks, tasks_doc)
+        common.atomic_write_json(gt_path, gt_doc)
+        print(json.dumps({
+            "tasks_out": str(args.prepare_tasks),
+            "gt_out": str(gt_path),
+            "domain": tasks_doc["domain"],
+            "task_count": tasks_doc["task_count"],
+        }, ensure_ascii=False, indent=2))
+        return 0
+
     if args.rescore:
+        if not args.repo:
+            parser.error("--repo is required with --rescore")
         rep = rescore_existing_report(args.rescore, args.repo, out_path=args.out)
         print(json.dumps({"rescored": str(args.rescore), "totals": rep["totals"]}, ensure_ascii=False, indent=2))
         return 0
 
-    if not args.split:
-        parser.error("--split is required unless --rescore is used")
+    if not args.split or not args.repo:
+        parser.error("--split and --repo are required")
 
     rep = evaluate_holdout(
         split_path=args.split,
@@ -580,11 +899,12 @@ def main(argv: list[str] | None = None) -> int:
         max_cases=args.max_cases,
         max_negatives=args.max_negatives,
         model=args.model,
+        runner=args.runner,
         max_workers=args.max_workers,
     )
     if args.out:
         common.atomic_write_json(args.out, rep)
-    print(json.dumps({"totals": rep["totals"], "out": str(args.out) if args.out else None}, ensure_ascii=False, indent=2))
+    print(json.dumps({"gate": rep["gate"], "totals": rep["totals"], "out": str(args.out) if args.out else None}, ensure_ascii=False, indent=2))
     return 0
 
 

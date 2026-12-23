@@ -1,0 +1,5304 @@
+{
+  "schema_version": 2,
+  "thresholds": {
+    "min_support_l2": 2,
+    "min_support_l3": 2,
+    "promote_to_l1_min_domains": 2
+  },
+  "summary": {
+    "total_incidents_scanned": 180,
+    "rejected_non_reusable": 19,
+    "incubating_clusters": 0,
+    "promoted_L1_clusters": 6,
+    "qualified_L2_clusters": 2,
+    "qualified_L3_files": 28
+  },
+  "promoted_L1": [
+    {
+      "pattern_key": "catalog_metadata_and_cache_sync",
+      "name": "系统表元组修改、元数据重排与 Relcache/GSC 失效联动",
+      "description": "修改 pg_attribute/pg_index/pg_class/pg_rewrite 等系统表元组或列顺序/可见性/可用性时，必须使用正确的 Natts_pg_* 数组、保留非目标既有字段、更新全部关联目录并主动发送 CacheInvalidateRelcache/GSC 失效通知。",
+      "support_count": 11,
+      "incident_count": 11,
+      "domains": [
+        "dms_ondemand",
+        "tablecmds_ddl"
+      ],
+      "distinct_functions": [
+        "ATExecAddColumn",
+        "ATExecAlterColumnType",
+        "ATExecAlterModifyColumn",
+        "ATExecCmd",
+        "ATExecSetIndexVisibleState",
+        "ATExecUnusableAllIndexOnPartition",
+        "ATExecUnusableIndexPartition",
+        "ATPrepAlterColumnType",
+        "AlterColumnToFirstAfter",
+        "CatalogCloseIndexes",
+        "CatalogIndexInsert",
+        "CheckFuncExpr",
+        "CheckPgRewriteWithDroppedColumn",
+        "CopyRelationData",
+        "DefineObjectTypeSpec",
+        "ExecChangeTableSpaceForCStorePartition",
+        "GetRefreshedViewQuery",
+        "NotifyGscDropDB",
+        "PartitionMetadataDisabledClean",
+        "ProcessCatchupInterrupt"
+      ],
+      "incident_ids": [
+        "DTS-TABLECMDS_DDL-10d71a23e4",
+        "DTS-TABLECMDS_DDL-cdc368587d",
+        "DTS-TABLECMDS_DDL-36fa0a84fa",
+        "DTS-TABLECMDS_DDL-97e9e6ae66",
+        "DTS-TABLECMDS_DDL-7914224bb1",
+        "DTS-TABLECMDS_DDL-863ac3619e",
+        "DTS-DMS_ONDEMAND-211dba76b8",
+        "DTS-TABLECMDS_DDL-4ebd232745",
+        "DTS-TABLECMDS_DDL-7e8f72d08c",
+        "DTS-TABLECMDS_DDL-127eefd7cc",
+        "DTS-TABLECMDS_DDL-623efdb73e"
+      ],
+      "commits": [
+        "10d71a23e4",
+        "127eefd7cc",
+        "211dba76b8",
+        "36fa0a84fa",
+        "4ebd232745",
+        "623efdb73e",
+        "7914224bb1",
+        "7e8f72d08c",
+        "863ac3619e",
+        "97e9e6ae66",
+        "cdc368587d"
+      ],
+      "members": [
+        {
+          "id": "DTS-TABLECMDS_DDL-10d71a23e4",
+          "domain": "tablecmds_ddl",
+          "commit": "10d71a23e4",
+          "commit_date": "2023-12-04",
+          "title": "修复PBE冗余绑定分区表失效消息注册",
+          "files": [
+            "src/common/backend/catalog/index.cpp",
+            "src/gausskernel/optimizer/commands/tablecmds.cpp",
+            "src/gausskernel/optimizer/plan/setrefs.cpp"
+          ],
+          "functions": [
+            "reindex_index",
+            "reindexPartition",
+            "reindexPartIndex",
+            "sqlcmd_alter_exec_convert_charset",
+            "ATExecCmd",
+            "extract_query_dependencies",
+            "extract_query_dependencies_walker"
+          ],
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "matched_signals": [
+            "CacheInvalidateRelcache",
+            "Relcache",
+            "relcache"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-cdc368587d",
+          "domain": "tablecmds_ddl",
+          "commit": "cdc368587d",
+          "commit_date": "2023-12-06",
+          "title": "解决分区数多时优化器阶段判断部分分区usable属性性能问题",
+          "files": [
+            "src/common/backend/utils/cache/knl_globaltabdefcache.cpp",
+            "src/common/backend/utils/cache/partcache.cpp",
+            "src/common/backend/utils/cache/relcache.cpp",
+            "src/gausskernel/optimizer/commands/tablecmds.cpp",
+            "src/gausskernel/optimizer/util/subpartitionpruning.cpp"
+          ],
+          "functions": [
+            "CopyRelationData",
+            "PartitionMetadataDisabledClean",
+            "RelationInitIndexAccessInfo",
+            "RelationReloadIndexInfo",
+            "ATExecUnusableIndexPartition",
+            "ATExecUnusableAllIndexOnPartition",
+            "checkPartitionIndexUnusable",
+            "eliminate_partition_index_unusable"
+          ],
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "matched_signals": [
+            "CacheInvalidateRelcache",
+            "Relcache",
+            "rd_ind_partition_all_usable",
+            "relcache"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-36fa0a84fa",
+          "domain": "tablecmds_ddl",
+          "commit": "36fa0a84fa",
+          "commit_date": "2023-12-29",
+          "title": "解决issue：视图以内链接的方式创建，在删除某个表的列后，查询视图会core dump",
+          "files": [
+            "src/common/backend/parser/parse_relation.cpp",
+            "src/common/backend/utils/adt/ruleutils.cpp",
+            "src/common/backend/utils/cache/lsyscache.cpp",
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "ValidateDependView",
+            "parserOpenTable",
+            "expandRelAttrs",
+            "get_rte_attribute_name",
+            "get_variable",
+            "get_opfamily_proc",
+            "get_kvtype",
+            "CheckPgRewriteWithDroppedColumn"
+          ],
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "matched_signals": [
+            "CheckPgRewriteWithDroppedColumn",
+            "CommandCounterIncrement",
+            "ValidateDependView",
+            "allowDropped",
+            "attnum"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-97e9e6ae66",
+          "domain": "tablecmds_ddl",
+          "commit": "97e9e6ae66",
+          "commit_date": "2023-12-29",
+          "title": "解决带modify first| after core的问题",
+          "files": [
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "ExecChangeTableSpaceForCStorePartition",
+            "UpdateVarattnoAfterAddColumn",
+            "UpdatePgIndexFirstAfter",
+            "UpdateIndexFirstAfter",
+            "UpdatePgPartitionFirstAfter",
+            "UpdatePgTriggerFirstAfter",
+            "UpdatePgRlspolicyFirstAfter",
+            "ATExecAddColumn",
+            "ATPrepAlterColumnType",
+            "AlterColumnToFirstAfter",
+            "UpdateNewvalsAttnum",
+            "ATExecAlterColumnType"
+          ],
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "matched_signals": [
+            "AlterColumnToFirstAfter",
+            "attnum",
+            "heap_modify_tuple",
+            "pg_statistic"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-7914224bb1",
+          "domain": "tablecmds_ddl",
+          "commit": "7914224bb1",
+          "commit_date": "2024-06-27",
+          "title": "修复alter table modify的core问题",
+          "files": [
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "ATExecAlterModifyColumn"
+          ],
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "matched_signals": [
+            "attkvtype"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-863ac3619e",
+          "domain": "tablecmds_ddl",
+          "commit": "863ac3619e",
+          "commit_date": "2024-06-27",
+          "title": "fix bug #I96604 reindex index on pg_class Assert at ReindexIsProcessingIndex check in debug mode",
+          "files": [
+            "src/common/backend/catalog/index.cpp",
+            "src/common/backend/catalog/indexing.cpp",
+            "src/common/backend/utils/cache/relcache.cpp"
+          ],
+          "functions": [
+            "reindex_index",
+            "ReindexRelation",
+            "CatalogCloseIndexes",
+            "CatalogIndexInsert",
+            "RelationSetNewRelfilenode"
+          ],
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "matched_signals": [
+            "CacheInvalidateRelcache",
+            "CommandCounterIncrement",
+            "Relcache",
+            "relcache"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-211dba76b8",
+          "domain": "dms_ondemand",
+          "commit": "211dba76b8",
+          "commit_date": "2024-07-11",
+          "title": "修复资源池化下主机drop db，备机gsc缓存未清理的问题",
+          "files": [
+            "src/common/backend/utils/cache/knl_globalsysdbcache.cpp",
+            "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+            "src/gausskernel/storage/ipc/sinval.cpp"
+          ],
+          "functions": [
+            "NotifyGscDropDB",
+            "SSSendSharedInvalidMessages",
+            "SSProcessSharedInvalMsg",
+            "ProcessCatchupInterrupt"
+          ],
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "matched_signals": [
+            "NotifyGscDropDB",
+            "SHAREDINVALDB_ID"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-4ebd232745",
+          "domain": "tablecmds_ddl",
+          "commit": "4ebd232745",
+          "commit_date": "2024-09-06",
+          "title": "fix bug in alter index visible",
+          "files": [
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "ATExecSetIndexVisibleState"
+          ],
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "matched_signals": [
+            "Natts_pg_class",
+            "Natts_pg_index"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-7e8f72d08c",
+          "domain": "tablecmds_ddl",
+          "commit": "7e8f72d08c",
+          "commit_date": "2024-10-24",
+          "title": "fix bug for pg_index update",
+          "files": [
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "relation_mark_replica_identity"
+          ],
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "matched_signals": [
+            "Natts_pg_class",
+            "Natts_pg_index"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-127eefd7cc",
+          "domain": "tablecmds_ddl",
+          "commit": "127eefd7cc",
+          "commit_date": "2025-02-19",
+          "title": "修复重建视图依赖函数后查询视图定义失败问题",
+          "files": [
+            "src/common/backend/parser/parse_relation.cpp",
+            "src/common/backend/utils/adt/ruleutils.cpp",
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "setRteOrientation",
+            "CheckFuncExpr",
+            "findDependentTable",
+            "ValidateDependView",
+            "make_viewdef",
+            "GetRefreshedViewQuery",
+            "UpdatePgrewriteForView",
+            "UpdateAttrAndRewriteForView"
+          ],
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "matched_signals": [
+            "CommandCounterIncrement",
+            "ValidateDependView",
+            "attnum"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-623efdb73e",
+          "domain": "tablecmds_ddl",
+          "commit": "623efdb73e",
+          "commit_date": "2025-03-07",
+          "title": "fix object type final",
+          "files": [
+            "src/gausskernel/optimizer/commands/typecmds.cpp"
+          ],
+          "functions": [
+            "DefineObjectTypeSpec"
+          ],
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "matched_signals": [
+            "pg_object"
+          ]
+        }
+      ],
+      "status": "promoted_L1",
+      "promotion_reason": "Cross-domain recurrence across 2 domains (dms_ondemand, tablecmds_ddl) with 11 independent commits"
+    },
+    {
+      "pattern_key": "compat_mode_semantic_branch",
+      "name": "A/B/D 兼容模式语义与初始化分支契约",
+      "description": "B(dolphin)/D(shark)/A 兼容模式在 DDL、索引、identity 序列、GUC 上报、视图描述与用户变量路径上存在独立语义分支，新增或修改通用逻辑时必须显式校验 DB_IS_CMPT/b_format/d_format 分支。",
+      "support_count": 10,
+      "incident_count": 10,
+      "domains": [
+        "tablecmds_ddl",
+        "threadpool"
+      ],
+      "distinct_functions": [
+        "ATExecAddColumn",
+        "AddDefaultExprNode",
+        "AddNewIntervalPartition",
+        "ApplyRetrieveRule",
+        "ApplyWorkerMain",
+        "AssignTransformNullEquals",
+        "BeginReportingGUCOptions",
+        "BuildIndexInfo",
+        "CStoreSupportConstraint",
+        "ExecSetVariableStmt",
+        "ExecuteTruncateGuts",
+        "FormIndexDatum",
+        "GetFdwRoutine",
+        "GetNewPartitionOidAndNewPartrelfileOid",
+        "GetPartTablespaceOidForSubpartition",
+        "GetPgObjectValid",
+        "HeapAddHashPartition",
+        "HeapAddIntervalPartition",
+        "HeapAddListPartition",
+        "InitSqlConfigureNamesString"
+      ],
+      "incident_ids": [
+        "DTS-TABLECMDS_DDL-d0b229ec13",
+        "DTS-THREADPOOL-5680cf8431",
+        "DTS-THREADPOOL-12f4b8ecdd",
+        "DTS-TABLECMDS_DDL-7436e1cbef",
+        "DTS-THREADPOOL-c7a059f94f",
+        "DTS-THREADPOOL-88b2c2d648",
+        "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+        "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+        "DTS-THREADPOOL-570ba68b98",
+        "DTS-TABLECMDS_DDL-380abb0dea"
+      ],
+      "commits": [
+        "12f4b8ecdd",
+        "380abb0dea",
+        "5680cf8431",
+        "570ba68b98",
+        "7436e1cbef",
+        "88b2c2d648",
+        "c7a059f94f",
+        "d0b229ec13",
+        "ec4ebc1d2c",
+        "f6e7cfe2e9"
+      ],
+      "members": [
+        {
+          "id": "DTS-TABLECMDS_DDL-d0b229ec13",
+          "domain": "tablecmds_ddl",
+          "commit": "d0b229ec13",
+          "commit_date": "2023-03-15",
+          "title": "解决兼容性b库下，对于二级分区表分区键为year函数时，在进行add partition操作后，使用pg_get_tabledef会报未知错误",
+          "files": [
+            "src/common/backend/catalog/heap.cpp",
+            "src/common/backend/catalog/pg_partition.cpp",
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "addNewPartitionTuplesForPartition",
+            "heap_create_with_catalog",
+            "GetNewPartitionOidAndNewPartrelfileOid",
+            "heapAddRangePartition",
+            "HeapAddIntervalPartition",
+            "HeapAddListPartition",
+            "AddNewIntervalPartition",
+            "HeapAddHashPartition",
+            "addNewPartitionTupleForValuePartitionedTable",
+            "addNewPartitionTupleForTable",
+            "GetPartTablespaceOidForSubpartition",
+            "insertPartitionEntry"
+          ],
+          "pattern_key": "compat_mode_semantic_branch",
+          "matched_signals": [
+            "B库"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-5680cf8431",
+          "domain": "threadpool",
+          "commit": "5680cf8431",
+          "commit_date": "2023-07-10",
+          "title": "修复SQL_ASCII字符集下字符串函数报错",
+          "files": [
+            "src/common/backend/catalog/pg_set.cpp",
+            "src/common/backend/utils/mb/mbutils.cpp",
+            "src/common/backend/utils/misc/guc.cpp",
+            "src/gausskernel/optimizer/commands/variable.cpp"
+          ],
+          "functions": [
+            "checkSetLableValue",
+            "check_duplicate_value_by_collation",
+            "SetValuesCreate",
+            "pg_any_to_client",
+            "ExecSetVariableStmt",
+            "process_set_names_collate",
+            "assign_charset_connection",
+            "assign_collation_connection"
+          ],
+          "pattern_key": "compat_mode_semantic_branch",
+          "matched_signals": [
+            "B_FORMAT",
+            "b_format",
+            "b_format_behavior_compat_options",
+            "compat_options"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-12f4b8ecdd",
+          "domain": "threadpool",
+          "commit": "12f4b8ecdd",
+          "commit_date": "2024-09-20",
+          "title": "修复gs_dump使用sql通过视图和外表越权执行问题",
+          "files": [
+            "src/common/backend/utils/misc/guc.cpp",
+            "src/common/backend/utils/misc/guc/guc_sql.cpp",
+            "src/gausskernel/cbb/extension/foreign/foreign.cpp",
+            "src/gausskernel/optimizer/plan/createplan.cpp",
+            "src/gausskernel/optimizer/rewrite/rewriteHandler.cpp",
+            "src/gausskernel/optimizer/util/plancat.cpp"
+          ],
+          "functions": [
+            "assign_sql_ignore_strategy",
+            "InitSqlConfigureNamesString",
+            "strategy_assign_vector_targetlist",
+            "GetFdwRoutine",
+            "PlanForeignModify",
+            "ApplyRetrieveRule",
+            "rewriteTargetView",
+            "get_relation_info"
+          ],
+          "pattern_key": "compat_mode_semantic_branch",
+          "matched_signals": [
+            "B_FORMAT",
+            "b_format",
+            "compat_options"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-7436e1cbef",
+          "domain": "tablecmds_ddl",
+          "commit": "7436e1cbef",
+          "commit_date": "2025-03-19",
+          "title": "修复B库describe pg_catalog.pg_tables失败的问题",
+          "files": [
+            "src/common/backend/catalog/pg_object.cpp",
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "GetPgObjectValid",
+            "ATExecAddColumn"
+          ],
+          "pattern_key": "compat_mode_semantic_branch",
+          "matched_signals": [
+            "B库"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-c7a059f94f",
+          "domain": "threadpool",
+          "commit": "c7a059f94f",
+          "commit_date": "2025-03-20",
+          "title": "修复双向复制数据失败的问题",
+          "files": [
+            "src/gausskernel/optimizer/commands/ddldeparse.cpp",
+            "src/gausskernel/optimizer/commands/ddljson.cpp",
+            "src/gausskernel/process/threadpool/knl_thread.cpp",
+            "src/gausskernel/storage/replication/logical/reorderbuffer.cpp",
+            "src/gausskernel/storage/replication/logical/worker.cpp",
+            "src/gausskernel/storage/replication/pgoutput/pgoutput.cpp"
+          ],
+          "functions": [
+            "deparse_drop_command",
+            "deparse_ddl_json_to_string",
+            "KnlTApplyWorkerInit",
+            "KnlTPublicationInit",
+            "slot_modify_data",
+            "apply_handle_commit",
+            "apply_handle_truncate",
+            "handle_create_table",
+            "apply_handle_ddl",
+            "ApplyWorkerMain",
+            "pgoutput_startup",
+            "pgoutput_ddl"
+          ],
+          "pattern_key": "compat_mode_semantic_branch",
+          "matched_signals": [
+            "identity"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-88b2c2d648",
+          "domain": "threadpool",
+          "commit": "88b2c2d648",
+          "commit_date": "2025-06-12",
+          "title": "修复设置b_format_behavior_compat_options连接B库coredump的问题",
+          "files": [
+            "src/common/backend/utils/misc/guc.cpp"
+          ],
+          "functions": [
+            "BeginReportingGUCOptions"
+          ],
+          "pattern_key": "compat_mode_semantic_branch",
+          "matched_signals": [
+            "B_FORMAT",
+            "B库",
+            "b_format",
+            "b_format_behavior_compat_options",
+            "compat_options"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+          "domain": "tablecmds_ddl",
+          "commit": "f6e7cfe2e9",
+          "commit_date": "2025-08-27",
+          "title": "fix gs_init problem in b_format 4",
+          "files": [
+            "src/common/backend/catalog/index.cpp",
+            "src/common/backend/parser/parse_expr.cpp",
+            "src/common/backend/utils/cache/relcache.cpp",
+            "src/gausskernel/optimizer/commands/copy.cpp",
+            "src/gausskernel/optimizer/util/clauses.cpp"
+          ],
+          "functions": [
+            "index_drop",
+            "get_user_from_index_expressions",
+            "BuildIndexInfo",
+            "FormIndexDatum",
+            "AddDefaultExprNode",
+            "RelationGetIndexExpressions",
+            "ProcessCopyNotAllowedOptions",
+            "ProcessCopyErrorLogSetUps",
+            "eval_const_expressions",
+            "eval_const_expressions_params",
+            "eval_const_expression_value",
+            "estimate_expression_value"
+          ],
+          "pattern_key": "compat_mode_semantic_branch",
+          "matched_signals": [
+            "B_FORMAT",
+            "b_format"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+          "domain": "tablecmds_ddl",
+          "commit": "ec4ebc1d2c",
+          "commit_date": "2025-09-01",
+          "title": "fix not reset start value of identity column when truncate table.",
+          "files": [
+            "src/common/backend/parser/parse_target.cpp",
+            "src/common/backend/utils/adt/ruleutils.cpp",
+            "src/gausskernel/optimizer/commands/sequence/sequence.cpp",
+            "src/gausskernel/optimizer/commands/sequence/sequence_util.cpp",
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "pg_get_serial_sequence_internal",
+            "ResetSequenceTuple",
+            "get_and_reset_last_value",
+            "large_sequence_rollback_node_tree",
+            "ExecuteTruncateGuts"
+          ],
+          "pattern_key": "compat_mode_semantic_branch",
+          "matched_signals": [
+            "DB_IS_CMPT",
+            "D_FORMAT",
+            "d_format",
+            "identity"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-570ba68b98",
+          "domain": "threadpool",
+          "commit": "570ba68b98",
+          "commit_date": "2025-09-13",
+          "title": "修复gsql反复重连内存泄露的问题",
+          "files": [
+            "src/common/backend/utils/misc/guc.cpp",
+            "src/common/backend/utils/misc/guc/guc_sql.cpp",
+            "src/gausskernel/process/postmaster/pgaudit.cpp"
+          ],
+          "functions": [
+            "set_config_option",
+            "check_d_format_behavior_compat_options",
+            "InitSqlConfigureNamesString",
+            "assign_behavior_compat_options",
+            "AssignTransformNullEquals",
+            "audit_report"
+          ],
+          "pattern_key": "compat_mode_semantic_branch",
+          "matched_signals": [
+            "D_FORMAT",
+            "compat_options",
+            "d_format",
+            "d_format_behavior_compat_options"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-380abb0dea",
+          "domain": "tablecmds_ddl",
+          "commit": "380abb0dea",
+          "commit_date": "2025-12-22",
+          "title": "fix identity column constraint in column storage",
+          "files": [
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "CStoreSupportConstraint"
+          ],
+          "pattern_key": "compat_mode_semantic_branch",
+          "matched_signals": [
+            "CONSTR_IDENTITY",
+            "identity"
+          ]
+        }
+      ],
+      "status": "promoted_L1",
+      "promotion_reason": "Cross-domain recurrence across 2 domains (tablecmds_ddl, threadpool) with 10 independent commits"
+    },
+    {
+      "pattern_key": "dms_reform_failover_lifecycle",
+      "name": "资源池化 DMS Reform/Failover/Switchover 状态机与早退门控",
+      "description": "ENABLE_DMS 共享存储下，Reform/Failover/Switchover/按需回放与实时构建存在严格状态机门控（reform_ckpt_status、SSNeedTerminateRequestPageInReform、回调注册与广播），必须检查状态极性、节点存活及停机早退。",
+      "support_count": 37,
+      "incident_count": 38,
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ],
+      "distinct_functions": [
+        "AddPageRedoItem",
+        "BatchRedoDistributeItems",
+        "BatchRedoSendMarkToPageRedoManager",
+        "CBDoCheckpointImmediately",
+        "CBOndemandRedoPageForStandby",
+        "CBReformDoneNotify",
+        "CBReformHealthCheck",
+        "CBReformSetDmsRole",
+        "CBReformStartNotify",
+        "CBSaveStableList",
+        "CBSwitchoverDemote",
+        "CBSwitchoverPromote",
+        "CBSwitchoverResult",
+        "ConfigRecoveryParallelism",
+        "CopyDataFromOldReader",
+        "CreateCheckPoint",
+        "DMSWaitInitStartup",
+        "DispatchRepOriginRecord",
+        "DispatchUBTree2Record",
+        "DmsReleaseBuffer"
+      ],
+      "incident_ids": [
+        "DTS-THREADPOOL-88d8d07346",
+        "DTS-DMS_ONDEMAND-07d7a0eb5b",
+        "DTS-DMS_ONDEMAND-3a1bd80a5b",
+        "DTS-DMS_ONDEMAND-4800db1bcc",
+        "DTS-DMS_ONDEMAND-4da11ac9fb",
+        "DTS-DMS_ONDEMAND-5219061b2b",
+        "DTS-DMS_ONDEMAND-6bcb754afd",
+        "DTS-DMS_ONDEMAND-7119d44e32",
+        "DTS-DMS_ONDEMAND-8f1e170229",
+        "DTS-DMS_ONDEMAND-b460379918",
+        "DTS-DMS_ONDEMAND-e1212c6170",
+        "DTS-THREADPOOL-57e758a4b2",
+        "DTS-DMS_ONDEMAND-7f9df1f2e0",
+        "DTS-DMS_ONDEMAND-6f391b0d1c",
+        "DTS-DMS_ONDEMAND-636fd721c7",
+        "DTS-DMS_ONDEMAND-fdcb6a4089",
+        "DTS-DMS_ONDEMAND-184c1cb677",
+        "DTS-DMS_ONDEMAND-47dcde3ed7",
+        "DTS-DMS_ONDEMAND-6d30346834",
+        "DTS-DMS_ONDEMAND-edd95fc5bd",
+        "DTS-DMS_ONDEMAND-f62961f260",
+        "DTS-DMS_ONDEMAND-0b3c596e1e",
+        "DTS-DMS_ONDEMAND-92970291a6",
+        "DTS-DMS_ONDEMAND-4cfcf03287",
+        "DTS-DMS_ONDEMAND-9eb63989f1",
+        "DTS-DMS_ONDEMAND-2267325740",
+        "DTS-DMS_ONDEMAND-4a73c44359",
+        "DTS-DMS_ONDEMAND-5d03dacca1",
+        "DTS-THREADPOOL-4a73c44359",
+        "DTS-DMS_ONDEMAND-3d9ec56119",
+        "DTS-DMS_ONDEMAND-5ca19b3391",
+        "DTS-DMS_ONDEMAND-a7ed79f63e",
+        "DTS-DMS_ONDEMAND-bcad338108",
+        "DTS-DMS_ONDEMAND-941ba20134",
+        "DTS-DMS_ONDEMAND-6db85b0a50",
+        "DTS-DMS_ONDEMAND-8a0af607ab",
+        "DTS-DMS_ONDEMAND-0bc08be2ea",
+        "DTS-DMS_ONDEMAND-8e552868a4"
+      ],
+      "commits": [
+        "07d7a0eb5b",
+        "0b3c596e1e",
+        "0bc08be2ea",
+        "184c1cb677",
+        "2267325740",
+        "3a1bd80a5b",
+        "3d9ec56119",
+        "47dcde3ed7",
+        "4800db1bcc",
+        "4a73c44359",
+        "4cfcf03287",
+        "4da11ac9fb",
+        "5219061b2b",
+        "57e758a4b2",
+        "5ca19b3391",
+        "5d03dacca1",
+        "636fd721c7",
+        "6bcb754afd",
+        "6d30346834",
+        "6db85b0a50",
+        "6f391b0d1c",
+        "7119d44e32",
+        "7f9df1f2e0",
+        "88d8d07346",
+        "8a0af607ab",
+        "8e552868a4",
+        "8f1e170229",
+        "92970291a6",
+        "941ba20134",
+        "9eb63989f1",
+        "a7ed79f63e",
+        "b460379918",
+        "bcad338108",
+        "e1212c6170",
+        "edd95fc5bd",
+        "f62961f260",
+        "fdcb6a4089"
+      ],
+      "members": [
+        {
+          "id": "DTS-THREADPOOL-88d8d07346",
+          "domain": "threadpool",
+          "commit": "88d8d07346",
+          "commit_date": "2023-07-04",
+          "title": "解决多次进入按需回放时，回放日志选择出错的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/access/transam/extreme_rto_redo_api.cpp",
+            "src/gausskernel/storage/access/transam/multi_redo_settings.cpp",
+            "src/gausskernel/storage/access/transam/xlog.cpp",
+            "src/gausskernel/storage/xlog_share_storage/xlog_share_storage.cpp"
+          ],
+          "functions": [
+            "SSGetRecoveryXlogPath",
+            "knl_g_dms_init",
+            "ConfigRecoveryParallelism",
+            "StartupXLOG",
+            "CreateCheckPoint",
+            "SSXLogPageRead",
+            "LocalXLogRead"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "ENABLE_DMS",
+            "Failover",
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-07d7a0eb5b",
+          "domain": "dms_ondemand",
+          "commit": "07d7a0eb5b",
+          "commit_date": "2024-06-27",
+          "title": "【bugfix】 修复主机重启场景，两阶段事务卡住的情况",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+            "src/gausskernel/storage/access/transam/twophase.cpp"
+          ],
+          "functions": [
+            "SSCanFetchLocalSnapshotTxnRelatedInfo",
+            "PrescanPreparedTransactions",
+            "RecoverPreparedTransactions",
+            "PrepareRedoAdd"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "SS_STANDBY_FAILOVER"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-3a1bd80a5b",
+          "domain": "dms_ondemand",
+          "commit": "3a1bd80a5b",
+          "commit_date": "2024-06-27",
+          "title": "解决按需回放实时构建下，段页式日志回放顺序可能不一致问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/extreme_rto/batch_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/batch_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+          ],
+          "functions": [
+            "PRTrackRemoveEntry",
+            "tryLockHashMap",
+            "RedoPageManagerDdlAction",
+            "SSReleaseRefRecordWithoutReplay",
+            "WaitNextBarrier",
+            "OnDemandSegWorkerRedoSegParseState",
+            "SegWorkerRedoAllSegBlockRecord",
+            "HashMapManagerMain"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-4800db1bcc",
+          "domain": "dms_ondemand",
+          "commit": "4800db1bcc",
+          "commit_date": "2024-06-27",
+          "title": "【bugfix】 尝试修复failover时，两阶段事务卡住的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+            "src/gausskernel/storage/access/transam/twophase.cpp",
+            "src/gausskernel/storage/access/transam/xlogutils.cpp"
+          ],
+          "functions": [
+            "SSCanFetchLocalSnapshotTxnRelatedInfo",
+            "XlogReadTwoPhaseData",
+            "XLogRead"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "ENABLE_DMS",
+            "Failover",
+            "SS_STANDBY_FAILOVER"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-4da11ac9fb",
+          "domain": "dms_ondemand",
+          "commit": "4da11ac9fb",
+          "commit_date": "2024-06-27",
+          "title": "解决按需回放下，回放结束时，refcount不为0的问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/extreme_rto/batch_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+          ],
+          "functions": [
+            "PRTrackRemoveEntry",
+            "PageManagerPruneIfRealtimeBuildFailover",
+            "GetCurrentXLogRecParseType"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-5219061b2b",
+          "domain": "dms_ondemand",
+          "commit": "5219061b2b",
+          "commit_date": "2024-06-27",
+          "title": "【bugfix】修复按需回放redo阶段，normal reform场景集群异常的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_reform_common.cpp"
+          ],
+          "functions": [
+            "SSHandleStartupWhenReformStart"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-6bcb754afd",
+          "domain": "dms_ondemand",
+          "commit": "6bcb754afd",
+          "commit_date": "2024-06-27",
+          "title": "解决按需回放下，hashmap内存不足导致回放卡住的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+          ],
+          "functions": [
+            "SSRecoveryApplyDelay",
+            "HandleStartupInterruptsForExtremeRto",
+            "PageManagerPruneIfRealtimeBuildFailover",
+            "OndemandXLogParseMemFull",
+            "BatchRedoSendMarkToPageRedoManager",
+            "BatchRedoDistributeItems",
+            "RedoPageManagerDistributeToAllOneBlock",
+            "RedoPageManagerDistributeToRedoThd",
+            "RedoPageManagerDistributeBlockRecord",
+            "WaitCurrentPipeLineRedoWorkersQueueEmpty",
+            "ReleaseReplayedInParse",
+            "WaitAndTryReleaseWorkerReplayedRec"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-7119d44e32",
+          "domain": "dms_ondemand",
+          "commit": "7119d44e32",
+          "commit_date": "2024-06-27",
+          "title": "修复按需回放实时构建，执行switchover时，主机coredump",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/ddes/adapter/ss_reform_common.cpp"
+          ],
+          "functions": [
+            "CBReformStartNotify",
+            "SSHandleStartupWhenReformStart"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "CBReform",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-8f1e170229",
+          "domain": "dms_ondemand",
+          "commit": "8f1e170229",
+          "commit_date": "2024-06-27",
+          "title": "Fix a linked list bug in void PageManagerMergeHashMapInRealtimeBuild()",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+          ],
+          "functions": [
+            "PageManagerMergeHashMapInRealtimeBuild"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "RealtimeBuild",
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-b460379918",
+          "domain": "dms_ondemand",
+          "commit": "b460379918",
+          "commit_date": "2024-06-27",
+          "title": "修复实时构建时dw_init卡住问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp"
+          ],
+          "functions": [
+            "OndemandRealtimeBuildHandleFailover"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-e1212c6170",
+          "domain": "dms_ondemand",
+          "commit": "e1212c6170",
+          "commit_date": "2024-06-27",
+          "title": "【bugfix】重构实时构建segworker处理段页式头页日志时，不再从主机要最新页面，而是保存到队列里",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+          ],
+          "functions": [
+            "DmsReleaseBuffer",
+            "RecordBlockCheck",
+            "OnDemandPageManagerProcSegFullSyncState",
+            "SSReleaseRefRecordWithoutReplay",
+            "SSProcSegPageCommonRedo",
+            "TrxnManagerAddTrxnRecord",
+            "RedoPageWorkerCheckPoint",
+            "HashMapManagerMain",
+            "AddPageRedoItem",
+            "GetRedoLocInCheckpointRecord"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "SSNeedTerminateRequestPageInReform",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-57e758a4b2",
+          "domain": "threadpool",
+          "commit": "57e758a4b2",
+          "commit_date": "2024-06-27",
+          "title": "【资源池化】【bugfix】解决reform开始startup线程存在的情况",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+            "src/gausskernel/ddes/adapter/ss_init.cpp",
+            "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+            "src/gausskernel/process/postmaster/postmaster.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/access/transam/xlog.cpp"
+          ],
+          "functions": [
+            "CBSwitchoverPromote",
+            "ReformCleanBackends",
+            "CBReformStartNotify",
+            "SSSavePrimaryInstId",
+            "DMSWaitInitStartup",
+            "SSBackendNeedExitScenario",
+            "sigusr1_handler",
+            "knl_g_dms_init",
+            "StartupXLOG"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "CBReform",
+            "CBSwitchover",
+            "ENABLE_DMS",
+            "Failover",
+            "SS_STANDBY_FAILOVER",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-7f9df1f2e0",
+          "domain": "dms_ondemand",
+          "commit": "7f9df1f2e0",
+          "commit_date": "2024-06-28",
+          "title": "【openGauss】【bugfix】【query_page_distribution_info系统函数】传参不合理，造成栈链被破坏",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+          ],
+          "functions": [
+            "CBOndemandRedoPageForStandby"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-6f391b0d1c",
+          "domain": "dms_ondemand",
+          "commit": "6f391b0d1c",
+          "commit_date": "2024-07-15",
+          "title": "【资源池化】【bugfix】指针变量未取内容，导致打印信息错误",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp"
+          ],
+          "functions": [
+            "SSPageReplayNeedSkip"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "SSPageReplayNeedSkip"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-636fd721c7",
+          "domain": "dms_ondemand",
+          "commit": "636fd721c7",
+          "commit_date": "2024-07-20",
+          "title": "fix reform stay PM_WAIT_BACKENDS and log style",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/process/postmaster/postmaster.cpp",
+            "src/gausskernel/storage/access/transam/xlog.cpp"
+          ],
+          "functions": [
+            "CBSwitchoverResult",
+            "CBSaveStableList",
+            "CBReformDoneNotify",
+            "ServerLoop",
+            "SSOndemandProcExitIfStayWaitBackends",
+            "StartupXLOG"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "CBReform",
+            "CBSwitchover",
+            "Failover",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-fdcb6a4089",
+          "domain": "dms_ondemand",
+          "commit": "fdcb6a4089",
+          "commit_date": "2024-08-13",
+          "title": "【bugfix】修复实时构建在ss_ondemand_recovery_mem_size较小的情况下，Startup线程卡在DispatchXactRecord的问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+          ],
+          "functions": [
+            "TrxnManagerDistributeItemsBeforeEnd"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-184c1cb677",
+          "domain": "dms_ondemand",
+          "commit": "184c1cb677",
+          "commit_date": "2024-09-25",
+          "title": "修复hashmap不足情况下，实时构建可能卡住的问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+          ],
+          "functions": [
+            "PageManagerProcLsnForwarder",
+            "HashMapManagerMain",
+            "OndemandGlobalXLogMemAlloc",
+            "OndemandXLogMemRelease",
+            "OndemandXLogParseBufferAllocList",
+            "RedoRelationForOndemandExtremeRTO"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-47dcde3ed7",
+          "domain": "dms_ondemand",
+          "commit": "47dcde3ed7",
+          "commit_date": "2024-09-25",
+          "title": "解决按需回放实时构建下，主机redo点位发送错误的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+          ],
+          "functions": [
+            "CBDoCheckpointImmediately",
+            "OnDemandWaitRealtimeBuildShutDown"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-6d30346834",
+          "domain": "dms_ondemand",
+          "commit": "6d30346834",
+          "commit_date": "2024-09-25",
+          "title": "解决按需回放实时构建内存不足时，failover阶段卡住的问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+          ],
+          "functions": [
+            "SetOndemandXLogParseFlagValue",
+            "BatchRedoSendMarkToPageRedoManager",
+            "WaitSegRedoWorkersQueueEmpty",
+            "OndemandMergeHashMap",
+            "PageManagerProcLsnForwarder",
+            "PageManagerPruneIfRealtimeBuildFailover",
+            "TrxnManagerDistributeItemsBeforeEnd",
+            "TrxnManagerMain",
+            "RedoPageWorkerMain",
+            "SendLsnFowarder",
+            "SegWorkerMain"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-edd95fc5bd",
+          "domain": "dms_ondemand",
+          "commit": "edd95fc5bd",
+          "commit_date": "2024-09-25",
+          "title": "解决事务日志队列满导致实时构建卡住的问题；调整实时构建下xlog-record内存申请步长",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp"
+          ],
+          "functions": [
+            "HandleStartupInterruptsForExtremeRto",
+            "StartRecoveryWorkers",
+            "CopyDataFromOldReader",
+            "TrxnManagerPruneAndDistributeIfRealtimeBuildFailover",
+            "TrxnManagerDistributeItemsBeforeEnd",
+            "TrxnManagerMain",
+            "ParallelReadRecord"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-f62961f260",
+          "domain": "dms_ondemand",
+          "commit": "f62961f260",
+          "commit_date": "2024-09-25",
+          "title": "解决实时构建处理ddl日志时，发生failover卡住的问题；解决实时构建暂停场景下，如果发生failover，出现的日志漏回放问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp"
+          ],
+          "functions": [
+            "WaitPrimaryDoCheckpointAndAllPRTrackEmpty",
+            "OnDemandPageManagerRedoSegParseState",
+            "PageManagerRedoParseState",
+            "RequestPrimaryCkptAndUpdateCkptRedoPtr",
+            "PauseStatus2Str",
+            "OndemandPauseRedoAndRequestPrimaryDoCkpt",
+            "XLogParallelReadNextRecord"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-0b3c596e1e",
+          "domain": "dms_ondemand",
+          "commit": "0b3c596e1e",
+          "commit_date": "2024-09-26",
+          "title": "【bugfix】修复按需回放build阶段有概率卡在StartupSendMarkToBatchRedo的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/spsc_blocking_queue.cpp"
+          ],
+          "functions": [
+            "CBOndemandRedoPageForStandby",
+            "StartupSendFowarder",
+            "GetRedoLocInCheckpointRecord",
+            "SPSCBlockingQueueIsEmpty"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-92970291a6",
+          "domain": "dms_ondemand",
+          "commit": "92970291a6",
+          "commit_date": "2024-09-26",
+          "title": "【bugfix】修复极致RTO场景有概率遇到空指针的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp"
+          ],
+          "functions": [
+            "SSRecoveryApplyDelay",
+            "StopRecoveryWorkers"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-4cfcf03287",
+          "domain": "dms_ondemand",
+          "commit": "4cfcf03287",
+          "commit_date": "2024-09-27",
+          "title": "修复未在按需回放下查询get_ondemand_recovery_status视图导致的core问题 （cherry picked commit from <gitee.com//opengauss/openGauss-server/commit/667bd6e18a1e23a1ad0fb57f3978ec4977c2ed83>",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+          ],
+          "functions": [
+            "GetOndemandRecoveryStatus"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "RealtimeBuild",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-9eb63989f1",
+          "domain": "dms_ondemand",
+          "commit": "9eb63989f1",
+          "commit_date": "2024-10-10",
+          "title": "【bugfix】修复实时构建有概率出现往已经被释放的hash插入redoEntry的问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+          ],
+          "functions": [
+            "OnDemandPageManagerProcSegParseState",
+            "PageManagerRedoParseState"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-2267325740",
+          "domain": "dms_ondemand",
+          "commit": "2267325740",
+          "commit_date": "2024-11-25",
+          "title": "修复内置函数query_node_reform_info部分时间字段获取异常问题",
+          "files": [
+            "src/common/backend/utils/adt/pgstatfuncs.cpp",
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+          ],
+          "functions": [
+            "query_node_reform_info",
+            "CBReformStartNotify"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "CBReform",
+            "Failover"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-4a73c44359",
+          "domain": "dms_ondemand",
+          "commit": "4a73c44359",
+          "commit_date": "2024-12-16",
+          "title": "bugfix 修复switchover时checkpoint线程有概率core的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/access/transam/xlog.cpp"
+          ],
+          "functions": [
+            "CBSwitchoverDemote",
+            "CBReformSetDmsRole",
+            "FailoverStartNotify",
+            "CBReformDoneNotify",
+            "knl_g_dms_init",
+            "StartupXLOG",
+            "RecoveryInProgress",
+            "CreateCheckPoint"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "CBReform",
+            "CBSwitchover",
+            "ENABLE_DMS",
+            "Failover",
+            "SS_STANDBY_FAILOVER",
+            "ondemand",
+            "reform_ckpt_status"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-5d03dacca1",
+          "domain": "dms_ondemand",
+          "commit": "5d03dacca1",
+          "commit_date": "2024-12-16",
+          "title": "修复开启实时构建特性下，内置函数query_node_reform_info部分字段无法获取有效值",
+          "files": [
+            "src/common/backend/utils/adt/pgstatfuncs.cpp",
+            "src/common/backend/utils/init/globals.cpp",
+            "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp"
+          ],
+          "functions": [
+            "create_query_node_reform_info_tupdesc",
+            "OndemandRealtimeBuildHandleFailover"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-4a73c44359",
+          "domain": "threadpool",
+          "commit": "4a73c44359",
+          "commit_date": "2024-12-16",
+          "title": "bugfix 修复switchover时checkpoint线程有概率core的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/access/transam/xlog.cpp"
+          ],
+          "functions": [
+            "CBSwitchoverDemote",
+            "CBReformSetDmsRole",
+            "FailoverStartNotify",
+            "CBReformDoneNotify",
+            "knl_g_dms_init",
+            "StartupXLOG",
+            "RecoveryInProgress",
+            "CreateCheckPoint"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "CBReform",
+            "CBSwitchover",
+            "ENABLE_DMS",
+            "Failover",
+            "SS_STANDBY_FAILOVER",
+            "ondemand",
+            "reform_ckpt_status"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-3d9ec56119",
+          "domain": "dms_ondemand",
+          "commit": "3d9ec56119",
+          "commit_date": "2025-01-20",
+          "title": "【bugfix】 修复按需回放执行drop table时有概率卡住的问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+          ],
+          "functions": [
+            "GetCompletedReadEndPtr",
+            "WaitSegRedoWorkersQueueEmpty",
+            "RedoPageManagerDistributeBlockRecord",
+            "TrxnManagerDistributeItemsBeforeEnd"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-5ca19b3391",
+          "domain": "dms_ondemand",
+          "commit": "5ca19b3391",
+          "commit_date": "2025-02-07",
+          "title": "修复页面在加载过程中走rebuild，在dms中对比校验失败的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+          ],
+          "functions": [
+            "SSBufRebuildOneDrcInternal"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "SSBufRebuild"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-a7ed79f63e",
+          "domain": "dms_ondemand",
+          "commit": "a7ed79f63e",
+          "commit_date": "2025-02-22",
+          "title": "【bugfix】 修复按需回放部分core问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+          ],
+          "functions": [
+            "WaitSegRedoWorkersQueueEmpty",
+            "RedoPageManagerDistributeBlockRecord",
+            "PageManagerProcLsnForwarder",
+            "PageManagerProcCheckPoint",
+            "PageManagerRedoParseState",
+            "PageManagerRedoDistributeItems",
+            "OnDemandWaitRedoFinish"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-bcad338108",
+          "domain": "dms_ondemand",
+          "commit": "bcad338108",
+          "commit_date": "2025-02-24",
+          "title": "修复recovery阶段无法检测问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+          ],
+          "functions": [
+            "CBReformHealthCheck"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "CBReform"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-941ba20134",
+          "domain": "dms_ondemand",
+          "commit": "941ba20134",
+          "commit_date": "2025-03-08",
+          "title": "bugfix 修复pitr+lsn恢复模式+极致RTO恢复卡住的问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+          ],
+          "functions": [
+            "PushToWorkerLsn"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-6db85b0a50",
+          "domain": "dms_ondemand",
+          "commit": "6db85b0a50",
+          "commit_date": "2025-04-23",
+          "title": "fix dss xlog core",
+          "files": [
+            "src/gausskernel/storage/access/transam/extreme_rto/dispatcher.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+            "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp"
+          ],
+          "functions": [
+            "DispatchRepOriginRecord",
+            "DispatchUBTree2Record"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-8a0af607ab",
+          "domain": "dms_ondemand",
+          "commit": "8a0af607ab",
+          "commit_date": "2025-05-23",
+          "title": "[bugfix] 修复实时构建流控有概率出现主机收到挂掉节点的消息的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_transaction.cpp"
+          ],
+          "functions": [
+            "SSGetOldestXminFromAllStandby",
+            "SSBroadcastRealtimeBuildLogCtrlEnable",
+            "SSGetStandbyRealtimeBuildPtr"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "RealtimeBuild",
+            "realtime_build"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-0bc08be2ea",
+          "domain": "dms_ondemand",
+          "commit": "0bc08be2ea",
+          "commit_date": "2025-09-06",
+          "title": "修复池化模拟环境tpcc导仓等锁超时的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+            "src/gausskernel/storage/buffer/bufmgr.cpp",
+            "src/gausskernel/storage/lmgr/proc.cpp",
+            "src/gausskernel/storage/smgr/segment/segxlog.cpp"
+          ],
+          "functions": [
+            "SSNeedTerminateRequestPageInReform",
+            "ReadBuffer_common",
+            "ProcCheckMyWaitStatus",
+            "redo_atomic_xlog",
+            "redo_seghead_extend"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "ENABLE_DMS",
+            "Failover",
+            "SSNeedTerminateRequestPageInReform",
+            "ondemand"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-8e552868a4",
+          "domain": "dms_ondemand",
+          "commit": "8e552868a4",
+          "commit_date": "2025-09-24",
+          "title": "fix bug",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/process/postmaster/postmaster.cpp"
+          ],
+          "functions": [
+            "FailoverCleanBackends",
+            "SSCountAndPrintChildren"
+          ],
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "matched_signals": [
+            "Failover",
+            "RealtimeBuild",
+            "ondemand",
+            "realtime_build"
+          ]
+        }
+      ],
+      "status": "promoted_L1",
+      "promotion_reason": "Cross-domain recurrence across 2 domains (dms_ondemand, threadpool) with 37 independent commits"
+    },
+    {
+      "pattern_key": "knl_context_init_and_session_isolation",
+      "name": "内核全局/线程/会话上下文初始化与复用隔离",
+      "description": "新增或使用 g_instance / t_thrd / u_sess / PgStat 字段时，必须在对应 knl_*_init 初始化并在线程池会话切换或异常退出时正确重置，防止跨会话状态残留或未初始化读。",
+      "support_count": 55,
+      "incident_count": 58,
+      "domains": [
+        "dms_ondemand",
+        "tablecmds_ddl",
+        "threadpool"
+      ],
+      "distinct_functions": [
+        "ATExecChangeOwner",
+        "ATRewriteTableInternal",
+        "AlterTypeOwnerByTbl",
+        "BM25IndexScan",
+        "BeginReportingGUCOptions",
+        "BuildIndex",
+        "CBDoCheckpointImmediately",
+        "CBGetHandle",
+        "CBMarkNeedFlush",
+        "CBProcessBroadcast",
+        "CBReformDoneNotify",
+        "CBReformStartNotify",
+        "CBSwitchoverDemote",
+        "CheckRelAutoIncrementIndex",
+        "CopyFromCompressAndInsertBatch",
+        "CreateTrigger",
+        "DMSGetProcType4RequestPage",
+        "DecodeInsert",
+        "DefineIndex",
+        "DefineRelation"
+      ],
+      "incident_ids": [
+        "DTS-THREADPOOL-7be67ae4b0",
+        "DTS-THREADPOOL-7df7d95e84",
+        "DTS-TABLECMDS_DDL-1408a19b79",
+        "DTS-THREADPOOL-4ed1ca2310",
+        "DTS-THREADPOOL-b0a69f6e9f",
+        "DTS-THREADPOOL-c1a393d612",
+        "DTS-THREADPOOL-584e63c382",
+        "DTS-THREADPOOL-823c7bb891",
+        "DTS-THREADPOOL-3651349b69",
+        "DTS-THREADPOOL-656e011efd",
+        "DTS-THREADPOOL-cee1cfe056",
+        "DTS-THREADPOOL-edec1b6edd",
+        "DTS-TABLECMDS_DDL-8aa54693d5",
+        "DTS-THREADPOOL-fe1087f453",
+        "DTS-THREADPOOL-221fa776b4",
+        "DTS-THREADPOOL-a02d3b37e2",
+        "DTS-THREADPOOL-591498cde9",
+        "DTS-THREADPOOL-85d03f7285",
+        "DTS-THREADPOOL-fef6355cec",
+        "DTS-THREADPOOL-078cd82511",
+        "DTS-TABLECMDS_DDL-d962c4bdb2",
+        "DTS-THREADPOOL-8be04df6ab",
+        "DTS-DMS_ONDEMAND-7ff21cd4b0",
+        "DTS-DMS_ONDEMAND-f8c51c94bd",
+        "DTS-THREADPOOL-22dff78e78",
+        "DTS-THREADPOOL-65afd2923a",
+        "DTS-THREADPOOL-f8c51c94bd",
+        "DTS-DMS_ONDEMAND-e0bf2f88f7",
+        "DTS-THREADPOOL-e0bf2f88f7",
+        "DTS-TABLECMDS_DDL-315df77d06",
+        "DTS-DMS_ONDEMAND-550d1dfeb2",
+        "DTS-TABLECMDS_DDL-b372df81e4",
+        "DTS-THREADPOOL-826fa98ecd",
+        "DTS-TABLECMDS_DDL-e0a4925a79",
+        "DTS-THREADPOOL-f2e9811864",
+        "DTS-THREADPOOL-afacd6c03a",
+        "DTS-DMS_ONDEMAND-cbbf708358",
+        "DTS-DMS_ONDEMAND-7ab22b602c",
+        "DTS-THREADPOOL-5160109b25",
+        "DTS-THREADPOOL-e6fa13aeb0",
+        "DTS-DMS_ONDEMAND-3355d58398",
+        "DTS-DMS_ONDEMAND-5c1506fe3e",
+        "DTS-DMS_ONDEMAND-a50d8d4ec1",
+        "DTS-THREADPOOL-936ce37ba4",
+        "DTS-THREADPOOL-294812d0ea",
+        "DTS-DMS_ONDEMAND-a17d25668d",
+        "DTS-THREADPOOL-a17d25668d",
+        "DTS-THREADPOOL-d65e447034",
+        "DTS-TABLECMDS_DDL-2fc65f0f11",
+        "DTS-TABLECMDS_DDL-661811eb6c",
+        "DTS-THREADPOOL-46ad779db7",
+        "DTS-THREADPOOL-5507d96ecd",
+        "DTS-THREADPOOL-f2ece59e68",
+        "DTS-THREADPOOL-ec6f1aa2d5",
+        "DTS-TABLECMDS_DDL-2a7d236a84",
+        "DTS-TABLECMDS_DDL-c33938eeb0",
+        "DTS-THREADPOOL-afa989e2d0",
+        "DTS-TABLECMDS_DDL-6391850ad2"
+      ],
+      "commits": [
+        "078cd82511",
+        "1408a19b79",
+        "221fa776b4",
+        "22dff78e78",
+        "294812d0ea",
+        "2a7d236a84",
+        "2fc65f0f11",
+        "315df77d06",
+        "3355d58398",
+        "3651349b69",
+        "46ad779db7",
+        "4ed1ca2310",
+        "5160109b25",
+        "5507d96ecd",
+        "550d1dfeb2",
+        "584e63c382",
+        "591498cde9",
+        "5c1506fe3e",
+        "6391850ad2",
+        "656e011efd",
+        "65afd2923a",
+        "661811eb6c",
+        "7ab22b602c",
+        "7be67ae4b0",
+        "7df7d95e84",
+        "7ff21cd4b0",
+        "823c7bb891",
+        "826fa98ecd",
+        "85d03f7285",
+        "8aa54693d5",
+        "8be04df6ab",
+        "936ce37ba4",
+        "a02d3b37e2",
+        "a17d25668d",
+        "a50d8d4ec1",
+        "afa989e2d0",
+        "afacd6c03a",
+        "b0a69f6e9f",
+        "b372df81e4",
+        "c1a393d612",
+        "c33938eeb0",
+        "cbbf708358",
+        "cee1cfe056",
+        "d65e447034",
+        "d962c4bdb2",
+        "e0a4925a79",
+        "e0bf2f88f7",
+        "e6fa13aeb0",
+        "ec6f1aa2d5",
+        "edec1b6edd",
+        "f2e9811864",
+        "f2ece59e68",
+        "f8c51c94bd",
+        "fe1087f453",
+        "fef6355cec"
+      ],
+      "members": [
+        {
+          "id": "DTS-THREADPOOL-7be67ae4b0",
+          "domain": "threadpool",
+          "commit": "7be67ae4b0",
+          "commit_date": "2023-03-13",
+          "title": "select_into_fix",
+          "files": [
+            "src/common/backend/parser/parse_expr.cpp",
+            "src/common/backend/utils/misc/guc.cpp",
+            "src/gausskernel/dbmind/kernel/index_advisor.cpp",
+            "src/gausskernel/optimizer/rewrite/rewriteHandler.cpp",
+            "src/gausskernel/optimizer/util/clauses.cpp",
+            "src/gausskernel/process/tcop/postgres.cpp"
+          ],
+          "functions": [
+            "transformSelectIntoVarList",
+            "ExecSetVariableStmt",
+            "execute_stmt",
+            "QueryRewriteNonConstant",
+            "is_exec_external_param_const",
+            "estimate_expression_value",
+            "simplify_select_into_expression",
+            "ReadCommand",
+            "pg_analyze_and_rewrite_params"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "userset"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-7df7d95e84",
+          "domain": "threadpool",
+          "commit": "7df7d95e84",
+          "commit_date": "2023-03-13",
+          "title": "解决用关键字带引号创建用户，报错信息不合理的问题；解决test_user_host参数说明不合理的问题；",
+          "files": [
+            "src/common/backend/libpq/hba.cpp",
+            "src/common/backend/utils/misc/guc.cpp"
+          ],
+          "functions": [
+            "SearchUserHostName",
+            "InitConfigureNamesBool"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess",
+            "userset"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-1408a19b79",
+          "domain": "tablecmds_ddl",
+          "commit": "1408a19b79",
+          "commit_date": "2023-03-27",
+          "title": "解决共享存储升级 系统表重建报错问题",
+          "files": [
+            "src/common/backend/catalog/heap.cpp",
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "heap_create",
+            "heap_create_with_catalog",
+            "DefineRelation"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-4ed1ca2310",
+          "domain": "threadpool",
+          "commit": "4ed1ca2310",
+          "commit_date": "2023-06-07",
+          "title": "Fix pub switchover bug.",
+          "files": [
+            "src/gausskernel/process/threadpool/knl_thread.cpp",
+            "src/gausskernel/storage/replication/pgoutput/pgoutput.cpp"
+          ],
+          "functions": [
+            "KnlTPublicationInit",
+            "pgoutput_startup",
+            "pgoutput_commit_txn"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-b0a69f6e9f",
+          "domain": "threadpool",
+          "commit": "b0a69f6e9f",
+          "commit_date": "2023-06-19",
+          "title": "解决dorado sharestorage init失败的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/access/transam/xlog.cpp"
+          ],
+          "functions": [
+            "CBMarkNeedFlush",
+            "knl_g_dms_init",
+            "ShareStorageInit"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-c1a393d612",
+          "domain": "threadpool",
+          "commit": "c1a393d612",
+          "commit_date": "2023-06-21",
+          "title": "解决兼容B库下，可以成功创建user@localhost用户 但是无法连接",
+          "files": [
+            "src/common/backend/libpq/hba.cpp",
+            "src/common/backend/utils/init/postinit.cpp",
+            "src/gausskernel/process/threadpool/knl_session.cpp"
+          ],
+          "functions": [
+            "MatchOtherUserHostName",
+            "GenUserHostName",
+            "SearchUserHostName",
+            "PostgresInitializer::InitSession",
+            "knl_u_proc_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "knl_u_",
+            "t_thrd",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-584e63c382",
+          "domain": "threadpool",
+          "commit": "584e63c382",
+          "commit_date": "2023-07-24",
+          "title": "修复tcp_user_timeout参数复制错误的问题",
+          "files": [
+            "src/common/backend/utils/misc/guc.cpp"
+          ],
+          "functions": [
+            "pg_timezone_abbrev_initialize",
+            "InitConfigureNamesInt",
+            "show_tcp_keepalives_count"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess",
+            "userset"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-823c7bb891",
+          "domain": "threadpool",
+          "commit": "823c7bb891",
+          "commit_date": "2023-08-14",
+          "title": "修复max_query_retry_times参数未起到描述效果的问题",
+          "files": [
+            "src/common/backend/utils/misc/guc.cpp"
+          ],
+          "functions": [
+            "InitConfigureNamesInt",
+            "InitSingleNodeUnsupportGuc"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess",
+            "userset"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-3651349b69",
+          "domain": "threadpool",
+          "commit": "3651349b69",
+          "commit_date": "2023-10-12",
+          "title": "1.解决按需回放时，未升主备机io锁未释放的问题;2.调整按需回放构建完毕后，HashMap下发规则",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+            "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/xlog.cpp",
+            "src/gausskernel/storage/buffer/bufmgr.cpp"
+          ],
+          "functions": [
+            "DmsReadSegPage",
+            "DmsReadPage",
+            "SSOndemandRequestPrimaryRedo",
+            "DMSGetProcType4RequestPage",
+            "knl_g_dms_init",
+            "WaitRedoFinish",
+            "PageManagerProcLsnForwarder",
+            "PageManagerRedoDistributeItems",
+            "StartupXLOG"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-656e011efd",
+          "domain": "threadpool",
+          "commit": "656e011efd",
+          "commit_date": "2023-10-17",
+          "title": "【资源池化多机并行bugfix】 1.修复spqplugin&dolphin编译冲突 2.解决orca memory leak 3.Q8数据不一致问题解决",
+          "files": [
+            "src/common/backend/pgxc_single/locator/locator.cpp",
+            "src/common/backend/utils/cache/lsyscache.cpp",
+            "src/gausskernel/optimizer/plan/planner.cpp",
+            "src/gausskernel/process/threadpool/knl_session.cpp"
+          ],
+          "functions": [
+            "GetMinDnNum",
+            "type_exists",
+            "get_check_constraint_name",
+            "adjust_plan_for_srfs",
+            "knl_u_spq_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "knl_u_"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-cee1cfe056",
+          "domain": "threadpool",
+          "commit": "cee1cfe056",
+          "commit_date": "2023-10-31",
+          "title": "【资源池化】 1.SPQ多机并行协调线程尽可能固定扫描范围 2.修复#I8B8KZ pooler_port参数回归原生情况",
+          "files": [
+            "src/common/backend/pgxc_single/pool/execRemote.cpp",
+            "src/common/backend/utils/misc/guc/guc_network.cpp",
+            "src/gausskernel/process/threadpool/knl_thread.cpp"
+          ],
+          "functions": [
+            "make_adps_state",
+            "adps_array_append",
+            "adps_get_response_block",
+            "build_connections",
+            "spq_adps_initconns",
+            "spq_adps_consumer",
+            "spq_startQcThread",
+            "InitNetworkConfigureNamesInt",
+            "KnlLscContextInit"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-edec1b6edd",
+          "domain": "threadpool",
+          "commit": "edec1b6edd",
+          "commit_date": "2023-11-17",
+          "title": "【资源池化】SPQ问题修复 1.TPC-DS Q45报\"spq try build dual channel forward direction failed\"问题,补充遍历subplan 2.复杂查询语句+cancel DB coredump问题解决",
+          "files": [
+            "src/common/backend/pgxc_single/pool/execRemote.cpp",
+            "src/gausskernel/process/tcop/postgres.cpp",
+            "src/gausskernel/process/threadpool/knl_session.cpp"
+          ],
+          "functions": [
+            "setSocketError",
+            "ExecInitPlanState",
+            "spq_adps_coordinator_thread_main",
+            "spq_release_conn",
+            "spq_get_exec_connections",
+            "spq_do_query",
+            "ExecEndSpqRemoteQuery",
+            "PreAbort_Remote",
+            "PostgresMain",
+            "knl_u_spq_init",
+            "set_is_create_plsql_type"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_u_",
+            "t_thrd",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-8aa54693d5",
+          "domain": "tablecmds_ddl",
+          "commit": "8aa54693d5",
+          "commit_date": "2023-11-27",
+          "title": "解决alter table first/after的core问题和group_concat在非B模式下saparator为空导致的core",
+          "files": [
+            "src/common/backend/utils/adt/ruleutils.cpp",
+            "src/gausskernel/optimizer/commands/copy.cpp",
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "get_rule_groupingset",
+            "get_agg_expr",
+            "CopyFromCompressAndInsertBatch",
+            "IsTypeAcceptEmptyStr",
+            "ATRewriteTableInternal"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-fe1087f453",
+          "domain": "threadpool",
+          "commit": "fe1087f453",
+          "commit_date": "2023-11-29",
+          "title": "修复设置catchup2normal_wait_time后性能下降的问题",
+          "files": [
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/replication/syncrep.cpp",
+            "src/gausskernel/storage/replication/walsender.cpp"
+          ],
+          "functions": [
+            "knl_instance_init",
+            "SynRepWaitCatchup",
+            "SyncRepGetSyncLeftTime",
+            "WalSndSetState"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_",
+            "knl_instance_init",
+            "t_thrd",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-221fa776b4",
+          "domain": "threadpool",
+          "commit": "221fa776b4",
+          "commit_date": "2023-12-05",
+          "title": "【资源池化】修复SPQ主备数据不一致问题，发送快照相关信息",
+          "files": [
+            "src/common/backend/nodes/copyfuncs.cpp",
+            "src/common/backend/pgxc_single/pool/pgxcnode.cpp",
+            "src/gausskernel/process/tcop/postgres.cpp",
+            "src/gausskernel/process/threadpool/knl_session.cpp"
+          ],
+          "functions": [
+            "copyObject",
+            "exec_simple_plan",
+            "exec_plan_with_params",
+            "PostgresMain",
+            "knl_u_spq_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "knl_u_",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-a02d3b37e2",
+          "domain": "threadpool",
+          "commit": "a02d3b37e2",
+          "commit_date": "2023-12-07",
+          "title": "【资源池化】修复mdcache失效问题",
+          "files": [
+            "src/gausskernel/process/threadpool/knl_session.cpp"
+          ],
+          "functions": [
+            "knl_u_spq_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "knl_u_"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-591498cde9",
+          "domain": "threadpool",
+          "commit": "591498cde9",
+          "commit_date": "2023-12-12",
+          "title": "nls 修改: 移动 src/common/backend/po -> src/gausskernel/po, 修复线程池工作线程在还未设置 LC_CTYPE 期间认证失败打印导致翻译失败输出问号 \"????\" 问题, 增加会话级开关 enable_nls , 使用宏控制代码修改",
+          "files": [
+            "src/common/backend/utils/adt/pg_locale.cpp",
+            "src/common/backend/utils/error/elog.cpp",
+            "src/common/backend/utils/misc/guc.cpp",
+            "src/gausskernel/process/main/main.cpp",
+            "src/gausskernel/process/postmaster/postmaster.cpp"
+          ],
+          "functions": [
+            "pg_perm_setlocale",
+            "assign_locale_messages",
+            "in_error_recursion_trouble",
+            "errstart",
+            "errcode_for_socket_access",
+            "errmsg",
+            "errdetail",
+            "errdetail_log",
+            "errcause",
+            "erraction",
+            "errhint",
+            "errquery"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "t_thrd",
+            "u_sess",
+            "userset"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-85d03f7285",
+          "domain": "threadpool",
+          "commit": "85d03f7285",
+          "commit_date": "2024-01-25",
+          "title": "【资源池化】【bugfix】【MES worker线程池化】解决CBGetHandle产生的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/ddes/adapter/ss_init.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/lmgr/proc.cpp"
+          ],
+          "functions": [
+            "CBGetHandle",
+            "SetWorkThreadpoolConfig",
+            "knl_g_dms_init",
+            "InitProcGlobal"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "fake_session",
+            "g_instance",
+            "knl_g_"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-fef6355cec",
+          "domain": "threadpool",
+          "commit": "fef6355cec",
+          "commit_date": "2024-02-01",
+          "title": "【资源池化】SPQ修复switchover阶段产生core问题",
+          "files": [
+            "src/common/backend/utils/error/elog.cpp",
+            "src/gausskernel/process/threadpool/knl_thread.cpp"
+          ],
+          "functions": [
+            "errstart",
+            "KnlLscContextInit"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-078cd82511",
+          "domain": "threadpool",
+          "commit": "078cd82511",
+          "commit_date": "2024-02-21",
+          "title": "Fix auotvacuum worker load plugin bug.",
+          "files": [
+            "src/gausskernel/process/tcop/postgres.cpp",
+            "src/gausskernel/process/threadpool/knl_thread.cpp",
+            "src/gausskernel/storage/lmgr/proc.cpp"
+          ],
+          "functions": [
+            "LoadSqlPlugin",
+            "knl_t_utils_init",
+            "ProcKill"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "t_thrd",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-d962c4bdb2",
+          "domain": "tablecmds_ddl",
+          "commit": "d962c4bdb2",
+          "commit_date": "2024-03-12",
+          "title": "修复分区拆分后订阅段数据重复的问题",
+          "files": [
+            "src/gausskernel/optimizer/commands/tablecmds.cpp",
+            "src/gausskernel/storage/access/heap/heapam.cpp",
+            "src/gausskernel/storage/replication/logical/decode.cpp"
+          ],
+          "functions": [
+            "readTuplesAndInsertInternal",
+            "heap_insert",
+            "DecodeInsert"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-8be04df6ab",
+          "domain": "threadpool",
+          "commit": "8be04df6ab",
+          "commit_date": "2024-03-14",
+          "title": "解决首备升主阶段无法插入xlog的问题",
+          "files": [
+            "src/gausskernel/process/postmaster/postmaster.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/access/transam/xloginsert.cpp",
+            "src/gausskernel/storage/replication/walsender.cpp"
+          ],
+          "functions": [
+            "reaper",
+            "handle_promote_signal",
+            "sigusr1_handler",
+            "get_local_dbstate",
+            "knl_g_dms_init",
+            "XLogBeginInsert",
+            "WalSndLoop"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_",
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-7ff21cd4b0",
+          "domain": "dms_ondemand",
+          "commit": "7ff21cd4b0",
+          "commit_date": "2024-06-27",
+          "title": "修复拉起主备机tpcc业务 kill备机进程 主机偶现core",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_reform_common.cpp"
+          ],
+          "functions": [
+            "SSWaitStartupExit"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-f8c51c94bd",
+          "domain": "dms_ondemand",
+          "commit": "f8c51c94bd",
+          "commit_date": "2024-06-27",
+          "title": "【bugfix】修复非实时构建场景，reform开始是有startup线程残留，导致数据库core的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+            "src/gausskernel/process/postmaster/postmaster.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp"
+          ],
+          "functions": [
+            "CBReformStartNotify",
+            "CBReformDoneNotify",
+            "SSWaitStartupExit",
+            "ServerLoop",
+            "knl_g_dms_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_",
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-22dff78e78",
+          "domain": "threadpool",
+          "commit": "22dff78e78",
+          "commit_date": "2024-06-27",
+          "title": "修复包含ddl的存储过程在备机写转发特性中没有响应的问题",
+          "files": [
+            "src/gausskernel/optimizer/plan/planner.cpp",
+            "src/gausskernel/process/tcop/postgres.cpp",
+            "src/gausskernel/process/tcop/utility.cpp",
+            "src/gausskernel/process/threadpool/knl_session.cpp",
+            "src/gausskernel/storage/replication/libpqsw.cpp"
+          ],
+          "functions": [
+            "queryIsReadOnly",
+            "exec_simple_query",
+            "InitGlobalNodeDefinition",
+            "PostgresMain",
+            "check_xact_readonly",
+            "knl_session_init",
+            "libpqsw_receive",
+            "libpqsw_remote_in_transaction",
+            "libpqsw_before_redirect",
+            "libpqsw_process_parse_message",
+            "libpqsw_process_query_message"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "knl_session_init",
+            "t_thrd",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-65afd2923a",
+          "domain": "threadpool",
+          "commit": "65afd2923a",
+          "commit_date": "2024-06-27",
+          "title": "【bugfix】资源池化init xlogfile 强制写0",
+          "files": [
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/access/transam/xlog.cpp"
+          ],
+          "functions": [
+            "knl_g_wal_init",
+            "XLogFileInitInternal"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-f8c51c94bd",
+          "domain": "threadpool",
+          "commit": "f8c51c94bd",
+          "commit_date": "2024-06-27",
+          "title": "【bugfix】修复非实时构建场景，reform开始是有startup线程残留，导致数据库core的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+            "src/gausskernel/process/postmaster/postmaster.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp"
+          ],
+          "functions": [
+            "CBReformStartNotify",
+            "CBReformDoneNotify",
+            "SSWaitStartupExit",
+            "ServerLoop",
+            "knl_g_dms_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_",
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-e0bf2f88f7",
+          "domain": "dms_ondemand",
+          "commit": "e0bf2f88f7",
+          "commit_date": "2024-06-28",
+          "title": "【资源池化】【bugfix】1.限制switchover降备时间，10min完不成认为失败；2.增加定位手段，找出降备失败,始终处于PM_WAIT_BACKENDS的原因",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/process/postmaster/postmaster.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp"
+          ],
+          "functions": [
+            "SSResetDemoteReqType",
+            "CBSwitchoverDemote",
+            "sigusr1_handler",
+            "SSCountAndPrintChildren",
+            "knl_g_dms_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_",
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-e0bf2f88f7",
+          "domain": "threadpool",
+          "commit": "e0bf2f88f7",
+          "commit_date": "2024-06-28",
+          "title": "【资源池化】【bugfix】1.限制switchover降备时间，10min完不成认为失败；2.增加定位手段，找出降备失败,始终处于PM_WAIT_BACKENDS的原因",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/process/postmaster/postmaster.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp"
+          ],
+          "functions": [
+            "SSResetDemoteReqType",
+            "CBSwitchoverDemote",
+            "sigusr1_handler",
+            "SSCountAndPrintChildren",
+            "knl_g_dms_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_",
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-315df77d06",
+          "domain": "tablecmds_ddl",
+          "commit": "315df77d06",
+          "commit_date": "2024-07-19",
+          "title": "修复index include非键列",
+          "files": [
+            "src/gausskernel/optimizer/commands/indexcmds.cpp"
+          ],
+          "functions": [
+            "parseVisibleStateFromOptions",
+            "DefineIndex"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-550d1dfeb2",
+          "domain": "dms_ondemand",
+          "commit": "550d1dfeb2",
+          "commit_date": "2024-07-20",
+          "title": "解决实时构建关闭阶段重置hashmap内存耗时过长导致的性能及SSWaitStartupExit退出问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+          ],
+          "functions": [
+            "OndemandXlogFileIdCacheInit",
+            "OndemandXLogMemCtlInit",
+            "OndemandXLogParseBufferInit"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-b372df81e4",
+          "domain": "tablecmds_ddl",
+          "commit": "b372df81e4",
+          "commit_date": "2024-07-26",
+          "title": "fix shrink bug and misspelling",
+          "files": [
+            "src/gausskernel/optimizer/commands/tablecmds.cpp",
+            "src/gausskernel/process/tcop/utility.cpp"
+          ],
+          "functions": [
+            "ShrinkCfsChunkRestore",
+            "ShrinkRealtionChunk",
+            "ereport",
+            "ExecShrinkRealtionChunkStmt",
+            "standard_ProcessUtility"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-826fa98ecd",
+          "domain": "threadpool",
+          "commit": "826fa98ecd",
+          "commit_date": "2024-07-31",
+          "title": "修复mysql jdbc连接openGauss失败的问题",
+          "files": [
+            "src/common/backend/utils/misc/guc.cpp"
+          ],
+          "functions": [
+            "BeginReportingGUCOptions"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-e0a4925a79",
+          "domain": "tablecmds_ddl",
+          "commit": "e0a4925a79",
+          "commit_date": "2024-08-22",
+          "title": "修复增加自增列主键报错的问题",
+          "files": [
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "CheckRelAutoIncrementIndex"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-f2e9811864",
+          "domain": "threadpool",
+          "commit": "f2e9811864",
+          "commit_date": "2024-09-06",
+          "title": "修复双集群首备读问题",
+          "files": [
+            "src/gausskernel/process/threadpool/knl_thread.cpp",
+            "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp",
+            "src/gausskernel/storage/buffer/bufmgr.cpp",
+            "src/gausskernel/storage/smgr/segment/segxlog.cpp"
+          ],
+          "functions": [
+            "knl_t_xlog_init",
+            "DispatchRepOriginRecord",
+            "ReadBuffer_common",
+            "redo_atomic_xlog",
+            "redo_seghead_extend"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-afacd6c03a",
+          "domain": "threadpool",
+          "commit": "afacd6c03a",
+          "commit_date": "2024-09-20",
+          "title": "修复gs_dump 导出普通用户触发器的owner被改变了的问题",
+          "files": [
+            "src/common/backend/utils/adt/ruleutils.cpp",
+            "src/common/backend/utils/misc/guc.cpp",
+            "src/gausskernel/optimizer/commands/trigger.cpp"
+          ],
+          "functions": [
+            "pg_get_triggerdef_worker",
+            "InitConfigureNamesBool",
+            "CreateTrigger"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess",
+            "userset"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-cbbf708358",
+          "domain": "dms_ondemand",
+          "commit": "cbbf708358",
+          "commit_date": "2024-09-26",
+          "title": "【bugfix】修复在回放正常结束时，收到shutdownrequst，导致报错StopRecoveryWorkers wait too long!!!",
+          "files": [
+            "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/parallel_recovery/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/xlog.cpp"
+          ],
+          "functions": [
+            "HandlePageRedoInterrupts",
+            "ParallelRedoThreadMain",
+            "WaitAndTryReleaseWorkerReplayedRec",
+            "PageRedoWorkerMain",
+            "ShutdownXLOG"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-7ab22b602c",
+          "domain": "dms_ondemand",
+          "commit": "7ab22b602c",
+          "commit_date": "2024-10-10",
+          "title": "【bugfix】 修复实时构建请求主机做checkpoint时长时间没有完成，导致mes资源被消耗的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+          ],
+          "functions": [
+            "CBDoCheckpointImmediately"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-5160109b25",
+          "domain": "threadpool",
+          "commit": "5160109b25",
+          "commit_date": "2024-10-14",
+          "title": "修复dms_init时连续创建线程后，两个线程同时ss_fi_set_and_init_context造成的g_instance.shared_fi_ctx两次初始化",
+          "files": [
+            "src/common/backend/utils/misc/guc/guc_storage.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp"
+          ],
+          "functions": [
+            "check_ss_fi_packet_loss_entries",
+            "check_ss_fi_net_latency_entries",
+            "check_ss_fi_cpu_latency_entries",
+            "check_ss_fi_process_fault_entries",
+            "check_ss_fi_custom_fault_entries",
+            "check_ss_fi_packet_loss_prob",
+            "check_ss_fi_net_latency_ms",
+            "check_ss_fi_cpu_latency_ms",
+            "check_ss_fi_process_fault_prob",
+            "check_ss_fi_custom_fault_param",
+            "knl_instance_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_instance_init"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-e6fa13aeb0",
+          "domain": "threadpool",
+          "commit": "e6fa13aeb0",
+          "commit_date": "2024-10-26",
+          "title": "修复mysql协议下多命令结果错误问题",
+          "files": [
+            "src/gausskernel/process/tcop/postgres.cpp",
+            "src/gausskernel/process/threadpool/knl_session.cpp"
+          ],
+          "functions": [
+            "exec_simple_query",
+            "knl_u_proc_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "knl_u_",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-3355d58398",
+          "domain": "dms_ondemand",
+          "commit": "3355d58398",
+          "commit_date": "2024-11-30",
+          "title": "【bugfix】修复redo阶段大量线程pin同一个页面，导致cleanup锁饿死的问题",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/buffer/bufmgr.cpp"
+          ],
+          "functions": [
+            "checkBlockRedoStateAndTryHashMapLock",
+            "checkBlockRedoDoneFromHashMapAndLock"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "t_thrd"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-5c1506fe3e",
+          "domain": "dms_ondemand",
+          "commit": "5c1506fe3e",
+          "commit_date": "2024-12-24",
+          "title": "修复备机从主机获取快照时u_sess上RecentGlobalDataXmin赋值错误的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_transaction.cpp"
+          ],
+          "functions": [
+            "SSGetSnapshotDataFromMaster"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "RecentGlobalDataXmin",
+            "t_thrd",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-a50d8d4ec1",
+          "domain": "dms_ondemand",
+          "commit": "a50d8d4ec1",
+          "commit_date": "2024-12-26",
+          "title": "修复5.0.0升级到7.0.0RC1后元数据校验不一致的问题7",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_transaction.cpp"
+          ],
+          "functions": [
+            "SSGetSnapshotDataFromMaster"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "RecentGlobalDataXmin",
+            "t_thrd",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-936ce37ba4",
+          "domain": "threadpool",
+          "commit": "936ce37ba4",
+          "commit_date": "2025-02-08",
+          "title": "修复CheckIdTransactionSessionTimeout()中计数变量错误",
+          "files": [
+            "src/gausskernel/process/threadpool/threadpool_sessctl.cpp"
+          ],
+          "functions": [
+            "ThreadPoolSessControl::CheckIdleInTransactionSessionTimeout"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "idle_in_transaction"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-294812d0ea",
+          "domain": "threadpool",
+          "commit": "294812d0ea",
+          "commit_date": "2025-02-25",
+          "title": "参数化bugfix: 修复drop后新建同名表导致后续iud操作失败的问题",
+          "files": [
+            "src/common/backend/utils/misc/guc/guc_sql.cpp",
+            "src/gausskernel/optimizer/commands/auto_parameterization.cpp",
+            "src/gausskernel/process/threadpool/knl_session.cpp"
+          ],
+          "functions": [
+            "check_disable_keyword_options",
+            "InitSqlConfigureNamesBool",
+            "assign_restrict_nonsystem_relation_kind",
+            "syncParams",
+            "isQualifiedIuds",
+            "execQueryParameterization",
+            "storeParamCachedPlan",
+            "execParameterization",
+            "dropAllParameterizedQueries",
+            "dropParamCachedPlan",
+            "generateParamCachedKey",
+            "cachedPlanKeyHashMatch"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-a17d25668d",
+          "domain": "dms_ondemand",
+          "commit": "a17d25668d",
+          "commit_date": "2025-03-15",
+          "title": "修复双集群升级",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+            "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+            "src/gausskernel/process/postmaster/postmaster.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/smgr/segment/segxlog.cpp"
+          ],
+          "functions": [
+            "CBProcessBroadcast",
+            "CBReformDoneNotify",
+            "SSInitReformerControlPages",
+            "SSRequestAllStandbyReloadReformCtrlPage",
+            "SSUpdateLocalConfFile",
+            "PostmasterMain",
+            "knl_g_dms_init",
+            "redo_xlog_log_alloc_seg"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-a17d25668d",
+          "domain": "threadpool",
+          "commit": "a17d25668d",
+          "commit_date": "2025-03-15",
+          "title": "修复双集群升级",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+            "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+            "src/gausskernel/process/postmaster/postmaster.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/smgr/segment/segxlog.cpp"
+          ],
+          "functions": [
+            "CBProcessBroadcast",
+            "CBReformDoneNotify",
+            "SSInitReformerControlPages",
+            "SSRequestAllStandbyReloadReformCtrlPage",
+            "SSUpdateLocalConfFile",
+            "PostmasterMain",
+            "knl_g_dms_init",
+            "redo_xlog_log_alloc_seg"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-d65e447034",
+          "domain": "threadpool",
+          "commit": "d65e447034",
+          "commit_date": "2025-04-08",
+          "title": "修复smp下cstore insert场景没有分配事务号的问题 && 修复smp下执行带userset变量语句失败的问题",
+          "files": [
+            "src/gausskernel/process/stream/execStream.cpp",
+            "src/gausskernel/process/threadpool/threadpool_stream.cpp",
+            "src/gausskernel/runtime/executor/execQual.cpp"
+          ],
+          "functions": [
+            "StartupStreamThread",
+            "ThreadPoolStream::InitStream",
+            "ExecEvalConst",
+            "ExecInitExprByRecursion"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "InitStream",
+            "ThreadPoolStream",
+            "u_sess",
+            "userset"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-2fc65f0f11",
+          "domain": "tablecmds_ddl",
+          "commit": "2fc65f0f11",
+          "commit_date": "2025-05-12",
+          "title": "fix upgrade, testcase",
+          "files": [
+            "src/common/backend/utils/misc/guc/guc_sql.cpp",
+            "src/gausskernel/optimizer/commands/indexcmds.cpp",
+            "src/gausskernel/storage/access/datavec/bm25.cpp",
+            "src/gausskernel/storage/access/datavec/bm25build.cpp"
+          ],
+          "functions": [
+            "InitSqlConfigureNamesInt",
+            "DefineIndex",
+            "bm25insert",
+            "bm25bulkdelete",
+            "bm25vacuumcleanup",
+            "InsertDocumentItem"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess",
+            "userset"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-661811eb6c",
+          "domain": "tablecmds_ddl",
+          "commit": "661811eb6c",
+          "commit_date": "2025-05-12",
+          "title": "(bm25Index)add check,bugfix",
+          "files": [
+            "src/common/backend/utils/misc/guc/guc_sql.cpp",
+            "src/gausskernel/optimizer/commands/indexcmds.cpp",
+            "src/gausskernel/storage/access/datavec/bm25.cpp",
+            "src/gausskernel/storage/access/datavec/bm25build.cpp",
+            "src/gausskernel/storage/access/datavec/bm25scan.cpp",
+            "src/gausskernel/storage/access/datavec/bm25utils.cpp"
+          ],
+          "functions": [
+            "InitSqlConfigureNamesReal",
+            "DefineIndex",
+            "bm25costestimate_internal",
+            "bm25build",
+            "bm25costestimate",
+            "bm25delete",
+            "bm25bulkdelete",
+            "InsertDocForwardItem",
+            "BuildIndex",
+            "bm25buildempty_internal",
+            "DocIdsGetHeapCtids",
+            "BM25IndexScan"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-46ad779db7",
+          "domain": "threadpool",
+          "commit": "46ad779db7",
+          "commit_date": "2025-06-12",
+          "title": "修复UserVar查询结果错误的问题",
+          "files": [
+            "src/common/backend/parser/parser.cpp",
+            "src/common/backend/utils/error/elog.cpp",
+            "src/common/backend/utils/mmgr/portalmem.cpp",
+            "src/gausskernel/optimizer/plan/streamwalker.cpp",
+            "src/gausskernel/process/tcop/postgres.cpp",
+            "src/gausskernel/process/threadpool/knl_session.cpp",
+            "src/gausskernel/runtime/executor/execQual.cpp",
+            "src/gausskernel/runtime/executor/nodeResult.cpp"
+          ],
+          "functions": [
+            "resetForbidTruncateFlag",
+            "errfinish",
+            "PortalDrop",
+            "stream_walker",
+            "stream_walker_query",
+            "PostgresMain",
+            "knl_u_executor_init",
+            "ExecInitExprByRecursion",
+            "ExecResult"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "knl_u_",
+            "u_sess",
+            "userset"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-5507d96ecd",
+          "domain": "threadpool",
+          "commit": "5507d96ecd",
+          "commit_date": "2025-07-08",
+          "title": "[fix]修复enable_rack_mem_cleaner不打开情况下，内存借用无法使用",
+          "files": [
+            "src/gausskernel/process/postmaster/postmaster.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp"
+          ],
+          "functions": [
+            "reaper",
+            "knl_g_rackmem_cleaner_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-f2ece59e68",
+          "domain": "threadpool",
+          "commit": "f2ece59e68",
+          "commit_date": "2025-07-21",
+          "title": "fix mem error",
+          "files": [
+            "src/common/backend/utils/misc/guc.cpp"
+          ],
+          "functions": [
+            "assign_tcp_keepalives_idle",
+            "assign_tcp_keepalives_interval",
+            "assign_tcp_keepalives_count",
+            "assign_tcp_user_timeout"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "t_thrd",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-ec6f1aa2d5",
+          "domain": "threadpool",
+          "commit": "ec6f1aa2d5",
+          "commit_date": "2025-08-04",
+          "title": "diskann pq init bugfix",
+          "files": [
+            "src/common/backend/utils/adt/vector.cpp",
+            "src/gausskernel/process/threadpool/knl_instance.cpp",
+            "src/gausskernel/storage/access/datavec/diskannbuild.cpp",
+            "src/gausskernel/storage/access/datavec/diskannutils.cpp"
+          ],
+          "functions": [
+            "PlanCreateIndexWorkers",
+            "knl_instance_init",
+            "InitBuildState",
+            "DiskAnnPQInit",
+            "InitDiskPQParamsOnDisk"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "knl_g_",
+            "knl_instance_init"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-2a7d236a84",
+          "domain": "tablecmds_ddl",
+          "commit": "2a7d236a84",
+          "commit_date": "2025-08-27",
+          "title": "修复全文检索分数不变的问题",
+          "files": [
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "AlterTypeOwnerByTbl",
+            "ATExecChangeOwner"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-c33938eeb0",
+          "domain": "tablecmds_ddl",
+          "commit": "c33938eeb0",
+          "commit_date": "2025-08-27",
+          "title": "修复htap共享内存统计问题",
+          "files": [
+            "src/gausskernel/optimizer/commands/functioncmds.cpp",
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "RemoveFunctionById",
+            "RemoveObjectsonMainExecCN",
+            "RangeVarCallbackForAlterRelation"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "g_instance",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-afa989e2d0",
+          "domain": "threadpool",
+          "commit": "afa989e2d0",
+          "commit_date": "2025-08-29",
+          "title": "修复线程池模式下设置max_stack_depth未生效的问题",
+          "files": [
+            "src/gausskernel/process/tcop/postgres.cpp",
+            "src/gausskernel/process/threadpool/knl_session.cpp",
+            "src/gausskernel/process/threadpool/knl_thread.cpp"
+          ],
+          "functions": [
+            "stack_is_too_deep",
+            "assign_max_stack_depth",
+            "knl_u_attr_init",
+            "knl_t_postgres_init"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "knl_u_",
+            "max_stack_depth",
+            "t_thrd",
+            "u_sess"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-6391850ad2",
+          "domain": "tablecmds_ddl",
+          "commit": "6391850ad2",
+          "commit_date": "2025-09-09",
+          "title": "修复PgStat_StatTabEntry和PgStat_TableCounts中的lastscan没有初始化的问题。",
+          "files": [
+            "src/common/backend/catalog/index.cpp",
+            "src/gausskernel/process/postmaster/pgstat.cpp"
+          ],
+          "functions": [
+            "index_concurrently_swap",
+            "index_concurrently_part_swap",
+            "pgstat_report_stat",
+            "pgstat_get_tab_entry",
+            "pgstat_recv_tabstat"
+          ],
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "matched_signals": [
+            "lastscan",
+            "t_lastscan",
+            "t_thrd"
+          ]
+        }
+      ],
+      "status": "promoted_L1",
+      "promotion_reason": "Cross-domain recurrence across 3 domains (dms_ondemand, tablecmds_ddl, threadpool) with 55 independent commits"
+    },
+    {
+      "pattern_key": "lock_and_resource_cleanup_on_exit",
+      "name": "异常退出/并发路径下的锁与内存资源释放及防重入",
+      "description": "在错误退出、Cancel/Ctrl-C、线程退出、并发 DDL/Redo 或早退分支中，必须成对释放 LWLock/CleanupLock/RowGroup 锁、OID 列表和动态内存，避免死锁、双锁重入或内存泄漏。",
+      "support_count": 21,
+      "incident_count": 22,
+      "domains": [
+        "dms_ondemand",
+        "tablecmds_ddl",
+        "threadpool"
+      ],
+      "distinct_functions": [
+        "AddDefaultOptionsIfNeed",
+        "ApplyUndoActions",
+        "CBBufCtrlRecycle",
+        "CBDMSMemFree",
+        "CBInvalidatePage",
+        "CBOndemandRedoPageForStandby",
+        "CBProcessBroadcast",
+        "CBProcessBroadcastAck",
+        "CBSwitchoverResult",
+        "CBUpdateNodeOldestXmin",
+        "CStoreAbortCU",
+        "CheckTableSupportSetCompressedOptions",
+        "CreateRestartPoint",
+        "CreateWeakPasswordDictionary",
+        "DefineIndex",
+        "DmsInitCallback",
+        "ExecuteUndoActions",
+        "ExtractSubPartitionIdf",
+        "FreeRedoItem",
+        "GetCleanupLock"
+      ],
+      "incident_ids": [
+        "DTS-TABLECMDS_DDL-e3d4a7464e",
+        "DTS-THREADPOOL-e2534061de",
+        "DTS-DMS_ONDEMAND-ec7c7ce04a",
+        "DTS-TABLECMDS_DDL-ecfc504975",
+        "DTS-DMS_ONDEMAND-147691ea9c",
+        "DTS-DMS_ONDEMAND-803a046200",
+        "DTS-DMS_ONDEMAND-4e9893f926",
+        "DTS-DMS_ONDEMAND-c36364b1ba",
+        "DTS-THREADPOOL-b649bc8191",
+        "DTS-DMS_ONDEMAND-298f2f656c",
+        "DTS-TABLECMDS_DDL-a943dd7151",
+        "DTS-DMS_ONDEMAND-ccbe80f44a",
+        "DTS-TABLECMDS_DDL-c327145822",
+        "DTS-THREADPOOL-45d580b699",
+        "DTS-DMS_ONDEMAND-e4b4e9dc36",
+        "DTS-DMS_ONDEMAND-00e3773aef",
+        "DTS-DMS_ONDEMAND-c8dd02ac48",
+        "DTS-TABLECMDS_DDL-6e8f02f3cc",
+        "DTS-DMS_ONDEMAND-37a0727e6e",
+        "DTS-THREADPOOL-37a0727e6e",
+        "DTS-DMS_ONDEMAND-da29dc8618",
+        "DTS-DMS_ONDEMAND-fd8849bc9e"
+      ],
+      "commits": [
+        "00e3773aef",
+        "147691ea9c",
+        "298f2f656c",
+        "37a0727e6e",
+        "45d580b699",
+        "4e9893f926",
+        "6e8f02f3cc",
+        "803a046200",
+        "a943dd7151",
+        "b649bc8191",
+        "c327145822",
+        "c36364b1ba",
+        "c8dd02ac48",
+        "ccbe80f44a",
+        "da29dc8618",
+        "e2534061de",
+        "e3d4a7464e",
+        "e4b4e9dc36",
+        "ec7c7ce04a",
+        "ecfc504975",
+        "fd8849bc9e"
+      ],
+      "members": [
+        {
+          "id": "DTS-TABLECMDS_DDL-e3d4a7464e",
+          "domain": "tablecmds_ddl",
+          "commit": "e3d4a7464e",
+          "commit_date": "2023-06-12",
+          "title": "解决存在exception时匿名事务占用内存不断上升的问题 & 2个memcheck 内存泄漏",
+          "files": [
+            "src/gausskernel/optimizer/commands/indexcmds.cpp",
+            "src/gausskernel/runtime/executor/spi.cpp"
+          ],
+          "functions": [
+            "ExtractSubPartitionIdf",
+            "SPI_restore_connection"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "MemoryContext",
+            "内存泄漏"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-e2534061de",
+          "domain": "threadpool",
+          "commit": "e2534061de",
+          "commit_date": "2023-10-11",
+          "title": "修复并发修改线程池pending状态的问题",
+          "files": [
+            "src/gausskernel/process/threadpool/threadpool_worker.cpp"
+          ],
+          "functions": [
+            "ThreadPoolWorker::ThreadPoolWorker",
+            "ThreadPoolWorker::WakeUpToPendingIfFree",
+            "ThreadPoolWorker::WaitNextSession"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "Unlock"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-ec7c7ce04a",
+          "domain": "dms_ondemand",
+          "commit": "ec7c7ce04a",
+          "commit_date": "2024-06-27",
+          "title": "【bugfix】修复部分按需回放实时构建内存泄漏点",
+          "files": [
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/batch_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+          ],
+          "functions": [
+            "PRRedoItemHashInitialize",
+            "PRTrackDatabaseDrop",
+            "PRTrackAddBatchBlock",
+            "PageManagerMergeHashMapInRealtimeBuild",
+            "HashMapManagerMain"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "MemoryContext",
+            "pfree",
+            "内存泄漏"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-ecfc504975",
+          "domain": "tablecmds_ddl",
+          "commit": "ecfc504975",
+          "commit_date": "2024-06-27",
+          "title": "fix rollback remnants",
+          "files": [
+            "src/common/backend/catalog/index.cpp",
+            "src/gausskernel/storage/access/transam/xact.cpp",
+            "src/gausskernel/storage/access/ubtree/ubtree.cpp",
+            "src/gausskernel/storage/access/ustore/knl_undoaction.cpp",
+            "src/gausskernel/storage/access/ustore/knl_undolauncher.cpp",
+            "src/gausskernel/storage/access/ustore/knl_undoworker.cpp",
+            "src/gausskernel/storage/access/ustore/knl_uundorecord.cpp",
+            "src/gausskernel/storage/access/ustore/undo/knl_uundorecycle.cpp"
+          ],
+          "functions": [
+            "RecheckIndexTuple",
+            "TryExecuteUndoActions",
+            "ApplyUndoActions",
+            "ResetUndoActionsInfo",
+            "IndexPagePrepareForXid",
+            "GetUndoApplySize",
+            "ExecuteUndoActions",
+            "UndoWorkerShmemInit",
+            "UndoLauncherMain",
+            "UndoPerformWork",
+            "UndoRecord::Reset",
+            "UndoShutdownHandler"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "MemoryContext",
+            "Unlock"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-147691ea9c",
+          "domain": "dms_ondemand",
+          "commit": "147691ea9c",
+          "commit_date": "2024-07-16",
+          "title": "修复双集群switchover",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/process/postmaster/postmaster.cpp",
+            "src/gausskernel/storage/access/transam/xlog.cpp"
+          ],
+          "functions": [
+            "CBSwitchoverResult",
+            "PostmasterStateMachine",
+            "XLogWaitFlush",
+            "CreateRestartPoint"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "LWLock",
+            "abort"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-803a046200",
+          "domain": "dms_ondemand",
+          "commit": "803a046200",
+          "commit_date": "2024-08-10",
+          "title": "【bugfix】 修复按需回放redo阶段报错 can not find target block-record",
+          "files": [
+            "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+          ],
+          "functions": [
+            "XLogRecSetBlockCommonState",
+            "XLogRecSetBlockDataState",
+            "IsRecParseStateHaveChildState",
+            "OndemandRedoReloadXLogRecord",
+            "OnDemandNotifyHashMapPruneIfNeed"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "LWLock"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-4e9893f926",
+          "domain": "dms_ondemand",
+          "commit": "4e9893f926",
+          "commit_date": "2024-09-25",
+          "title": "解决实时构建长稳下的内存泄漏问题;增加实时构建占用的xlog-record内存统计",
+          "files": [
+            "src/common/backend/utils/adt/pgstatfuncs.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/batch_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp"
+          ],
+          "functions": [
+            "get_ondemand_recovery_status",
+            "PRRedoItemHashInitialize",
+            "FreeRedoItem",
+            "GetOndemandRecoveryStatus",
+            "ondemand_allocate_recordbuf"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "MemoryContext",
+            "pfree",
+            "内存泄漏"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-c36364b1ba",
+          "domain": "dms_ondemand",
+          "commit": "c36364b1ba",
+          "commit_date": "2024-09-26",
+          "title": "【bugfix】修复按需回放redo阶段备机读业务同时触发reform，导主节点死锁，最后报错退出的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/storage/buffer/bufmgr.cpp"
+          ],
+          "functions": [
+            "SSOndemandRequestPrimaryRedo",
+            "CBOndemandRedoPageForStandby"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "LWLock",
+            "Unlock",
+            "死锁"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-b649bc8191",
+          "domain": "threadpool",
+          "commit": "b649bc8191",
+          "commit_date": "2024-11-08",
+          "title": "bugfix: fix rowgroup not unlocked after ctrl-c command bugfix: fix scan error while some tpcc query rollbacked but not sync to delta",
+          "files": [
+            "src/gausskernel/process/threadpool/knl_session.cpp",
+            "src/gausskernel/storage/cstore/cstore_am.cpp",
+            "src/gausskernel/storage/htap/imcstore_am.cpp"
+          ],
+          "functions": [
+            "knl_u_datavec_init",
+            "knl_session_init",
+            "CStoreAbortCU",
+            "IMCStore::InitScan",
+            "IMCStore::LoadCUDesc",
+            "IMCStore::GetCUDeleteMaskIfNeed"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "MemoryContext",
+            "Unlock",
+            "rowgroup",
+            "unlocked"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-298f2f656c",
+          "domain": "dms_ondemand",
+          "commit": "298f2f656c",
+          "commit_date": "2024-12-10",
+          "title": "修复drc回收时usecount不为0导致的drc满的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+          ],
+          "functions": [
+            "CBInvalidatePage"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "Unlock"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-a943dd7151",
+          "domain": "tablecmds_ddl",
+          "commit": "a943dd7151",
+          "commit_date": "2024-12-24",
+          "title": "解决表达式作分区键时split分区报错的问题",
+          "files": [
+            "src/gausskernel/optimizer/commands/tablecmds.cpp"
+          ],
+          "functions": [
+            "checkSplitPointForSplit",
+            "CreateWeakPasswordDictionary"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "list_free_ext"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-ccbe80f44a",
+          "domain": "dms_ondemand",
+          "commit": "ccbe80f44a",
+          "commit_date": "2025-01-08",
+          "title": "修复资源池化分配大内存失败",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+          ],
+          "functions": [
+            "CBDMSMemFree"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "CBDMSMemFree",
+            "MemoryContext"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-c327145822",
+          "domain": "tablecmds_ddl",
+          "commit": "c327145822",
+          "commit_date": "2025-01-15",
+          "title": "fix materialized view",
+          "files": [
+            "src/gausskernel/optimizer/commands/tablecmds.cpp",
+            "src/gausskernel/storage/access/heap/heapam.cpp"
+          ],
+          "functions": [
+            "RemoveRelations",
+            "heap_multi_insert"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "abort"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-45d580b699",
+          "domain": "threadpool",
+          "commit": "45d580b699",
+          "commit_date": "2025-02-15",
+          "title": "修复set@自定义编译存储中内存泄漏问题",
+          "files": [
+            "src/common/backend/parser/parse_expr.cpp",
+            "src/common/backend/utils/misc/guc.cpp"
+          ],
+          "functions": [
+            "transformUserVar",
+            "check_variable_value_info"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "内存泄漏"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-e4b4e9dc36",
+          "domain": "dms_ondemand",
+          "commit": "e4b4e9dc36",
+          "commit_date": "2025-03-13",
+          "title": "bugfix 修复主机重启时有概率死锁问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp"
+          ],
+          "functions": [
+            "SSNeedTerminateRequestPageInReform"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "死锁"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-00e3773aef",
+          "domain": "dms_ondemand",
+          "commit": "00e3773aef",
+          "commit_date": "2025-03-16",
+          "title": "【bugfix】 修复主机重启场景按需回放redo阶段，备机报错new lsn is less than past lsn问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+            "src/gausskernel/storage/access/transam/xlogutils.cpp",
+            "src/gausskernel/storage/buffer/bufmgr.cpp"
+          ],
+          "functions": [
+            "SSPageReplayNeedSkip",
+            "RedoForOndemandExtremeRTOQuery",
+            "XLogReadBufferForRedoBlockExtend",
+            "MarkBufferDirty"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "LWLock",
+            "LockBuffer",
+            "Unlock"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-c8dd02ac48",
+          "domain": "dms_ondemand",
+          "commit": "c8dd02ac48",
+          "commit_date": "2025-05-29",
+          "title": "修复申请大内存时DMS启动失败的问题",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+          ],
+          "functions": [
+            "CBDMSMemFree",
+            "DmsInitCallback"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "CBDMSMemFree",
+            "MemoryContext"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-6e8f02f3cc",
+          "domain": "tablecmds_ddl",
+          "commit": "6e8f02f3cc",
+          "commit_date": "2025-06-19",
+          "title": "修复通过 alter table set 修改压缩参数时,可能会导致的异常",
+          "files": [
+            "src/common/backend/utils/adt/genfile.cpp",
+            "src/gausskernel/optimizer/commands/indexcmds.cpp",
+            "src/gausskernel/optimizer/commands/tablecmds.cpp",
+            "src/gausskernel/storage/access/common/reloptions.cpp"
+          ],
+          "functions": [
+            "compress_ratio_info",
+            "DefineIndex",
+            "AddDefaultOptionsIfNeed",
+            "CheckTableSupportSetCompressedOptions",
+            "transfromIndexCompressedOptions",
+            "SetOneOfCompressOption"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "pfree"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-37a0727e6e",
+          "domain": "dms_ondemand",
+          "commit": "37a0727e6e",
+          "commit_date": "2025-07-01",
+          "title": "fix ss htap delta",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms.cpp",
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+            "src/gausskernel/process/threadpool/knl_session.cpp",
+            "src/gausskernel/storage/cstore/cu.cpp",
+            "src/gausskernel/storage/htap/imcstore_am.cpp"
+          ],
+          "functions": [
+            "ss_dms_func_init",
+            "dms_get_cmd_stat",
+            "CBProcessBroadcast",
+            "CBProcessBroadcastAck",
+            "CBUpdateNodeOldestXmin",
+            "DmsInitCallback",
+            "SSLoadIMCStoreVacuum",
+            "knl_u_imcstore_init",
+            "RowGroup::RowGroup",
+            "IMCStore::LoadCUDesc",
+            "IMCStore::GetCUDeleteMaskFromRemote",
+            "IMCStore::GetCUDeleteMaskIfNeed"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "MemoryContext",
+            "rowgroup"
+          ]
+        },
+        {
+          "id": "DTS-THREADPOOL-37a0727e6e",
+          "domain": "threadpool",
+          "commit": "37a0727e6e",
+          "commit_date": "2025-07-01",
+          "title": "fix ss htap delta",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms.cpp",
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+            "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+            "src/gausskernel/process/threadpool/knl_session.cpp",
+            "src/gausskernel/storage/cstore/cu.cpp",
+            "src/gausskernel/storage/htap/imcstore_am.cpp"
+          ],
+          "functions": [
+            "ss_dms_func_init",
+            "dms_get_cmd_stat",
+            "CBProcessBroadcast",
+            "CBProcessBroadcastAck",
+            "CBUpdateNodeOldestXmin",
+            "DmsInitCallback",
+            "SSLoadIMCStoreVacuum",
+            "knl_u_imcstore_init",
+            "RowGroup::RowGroup",
+            "IMCStore::LoadCUDesc",
+            "IMCStore::GetCUDeleteMaskFromRemote",
+            "IMCStore::GetCUDeleteMaskIfNeed"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "MemoryContext",
+            "rowgroup"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-da29dc8618",
+          "domain": "dms_ondemand",
+          "commit": "da29dc8618",
+          "commit_date": "2025-09-12",
+          "title": "bugfix 按需回放适配clean up场景",
+          "files": [
+            "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp"
+          ],
+          "functions": [
+            "IsBtreeVacuum",
+            "GetCleanupLock",
+            "XLogBlockGetOperatorBuffer",
+            "RedoForOndemandExtremeRTOQuery"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "CleanupLock",
+            "GetCleanupLock",
+            "LWLock",
+            "LockBuffer",
+            "Unlock"
+          ]
+        },
+        {
+          "id": "DTS-DMS_ONDEMAND-fd8849bc9e",
+          "domain": "dms_ondemand",
+          "commit": "fd8849bc9e",
+          "commit_date": "2025-09-12",
+          "title": "fix double enter for lock when main thread exit",
+          "files": [
+            "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+          ],
+          "functions": [
+            "CBBufCtrlRecycle"
+          ],
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "matched_signals": [
+            "CBBufCtrlRecycle",
+            "double enter"
+          ]
+        }
+      ],
+      "status": "promoted_L1",
+      "promotion_reason": "Cross-domain recurrence across 3 domains (dms_ondemand, tablecmds_ddl, threadpool) with 21 independent commits"
+    },
+    {
+      "pattern_key": "xlog_redo_and_expr_eval_contract",
+      "name": "XLOG/Redo 块级解析与索引表达式不可变性求值契约",
+      "description": "XLOG 合并 FPI/按需回放解析必须覆盖全部 blockid 与记录类型；索引表达式准备/求值链必须全程透传 isExprIndex 不可变校验与用户追踪上下文。",
+      "support_count": 2,
+      "incident_count": 2,
+      "domains": [
+        "dms_ondemand",
+        "tablecmds_ddl"
+      ],
+      "distinct_functions": [
+        "CheckMutability",
+        "ComputeIndexAttrs",
+        "DispatchRepSlotRecord",
+        "DispatchSpgistRecord",
+        "DispatchUBTree2Record",
+        "DoRecordCheck",
+        "ExecInitExprListByFlatten",
+        "ExecPrepareCheck",
+        "FormIndexDatum",
+        "LogNewpageRange",
+        "XLogBlockDataCommonRedo",
+        "columnIsExist",
+        "expression_planner",
+        "generic_redo",
+        "get_column_info_for_window",
+        "xlog_fpi_parse_to_block",
+        "xlog_redo"
+      ],
+      "incident_ids": [
+        "DTS-DMS_ONDEMAND-41ca29ebd3",
+        "DTS-TABLECMDS_DDL-f719cef962"
+      ],
+      "commits": [
+        "41ca29ebd3",
+        "f719cef962"
+      ],
+      "members": [
+        {
+          "id": "DTS-DMS_ONDEMAND-41ca29ebd3",
+          "domain": "dms_ondemand",
+          "commit": "41ca29ebd3",
+          "commit_date": "2025-01-13",
+          "title": "修复主备场景日志回放，备机core的问题",
+          "files": [
+            "src/common/backend/utils/adt/vector.cpp",
+            "src/gausskernel/storage/access/redo/redo_xlog.cpp",
+            "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+            "src/gausskernel/storage/access/transam/extreme_rto/dispatcher.cpp",
+            "src/gausskernel/storage/access/transam/generic_xlog.cpp",
+            "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+            "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp",
+            "src/gausskernel/storage/access/transam/xlog.cpp"
+          ],
+          "functions": [
+            "LogNewpageRange",
+            "xlog_fpi_parse_to_block",
+            "DoRecordCheck",
+            "XLogBlockDataCommonRedo",
+            "DispatchRepSlotRecord",
+            "DispatchSpgistRecord",
+            "generic_redo",
+            "DispatchUBTree2Record",
+            "xlog_redo"
+          ],
+          "pattern_key": "xlog_redo_and_expr_eval_contract",
+          "matched_signals": [
+            "DoRecordCheck",
+            "LogNewpageRange",
+            "XLOG_MERGE_RECORD",
+            "XLogBlockDataCommonRedo",
+            "xlog_fpi_parse_to_block"
+          ]
+        },
+        {
+          "id": "DTS-TABLECMDS_DDL-f719cef962",
+          "domain": "tablecmds_ddl",
+          "commit": "f719cef962",
+          "commit_date": "2025-08-27",
+          "title": "bugfix 修复表达式索引越界问题",
+          "files": [
+            "src/common/backend/catalog/index.cpp",
+            "src/gausskernel/dbmind/kernel/hypopg_index.cpp",
+            "src/gausskernel/optimizer/commands/indexcmds.cpp",
+            "src/gausskernel/optimizer/plan/planner.cpp",
+            "src/gausskernel/runtime/executor/execExpr.cpp",
+            "src/gausskernel/runtime/executor/execQual.cpp"
+          ],
+          "functions": [
+            "FormIndexDatum",
+            "columnIsExist",
+            "CheckMutability",
+            "ComputeIndexAttrs",
+            "get_column_info_for_window",
+            "expression_planner",
+            "ExecPrepareCheck",
+            "ExecInitExprListByFlatten"
+          ],
+          "pattern_key": "xlog_redo_and_expr_eval_contract",
+          "matched_signals": [
+            "CheckMutability",
+            "ComputeIndexAttrs",
+            "FormIndexDatum",
+            "expression_planner",
+            "isExprIndex"
+          ]
+        }
+      ],
+      "status": "promoted_L1",
+      "promotion_reason": "Cross-domain recurrence across 2 domains (dms_ondemand, tablecmds_ddl) with 2 independent commits"
+    }
+  ],
+  "qualified_L2": {
+    "threadpool": [
+      {
+        "pattern_key": "guc_callback_and_config_safety",
+        "name": "GUC 校验/赋值回调与配置文件更新安全",
+        "description": "GUC check/assign/show 回调在线程池与多会话下必须保证线程安全、参数长度与边界校验、事务/RESET 限制以及配置文件锁释放。",
+        "support_count": 6,
+        "incident_count": 6,
+        "domains": [
+          "threadpool"
+        ],
+        "distinct_functions": [
+          "AlterSystemSetConfigFile",
+          "InitConfigureNamesBool",
+          "InitConfigureNamesString",
+          "InitStorageConfigureNamesBool",
+          "InitStorageConfigureNamesString",
+          "ShowAllGUCConfig",
+          "flatten_set_variable_args",
+          "replace_config_value",
+          "set_config_option",
+          "show_tcp_keepalives_idle",
+          "show_tcp_user_timeout"
+        ],
+        "incident_ids": [
+          "DTS-THREADPOOL-47c7468376",
+          "DTS-THREADPOOL-eada31bc13",
+          "DTS-THREADPOOL-1bc47d2d91",
+          "DTS-THREADPOOL-38a7680cf9",
+          "DTS-THREADPOOL-d2394b6c8a",
+          "DTS-THREADPOOL-a90117c7ff"
+        ],
+        "commits": [
+          "1bc47d2d91",
+          "38a7680cf9",
+          "47c7468376",
+          "a90117c7ff",
+          "d2394b6c8a",
+          "eada31bc13"
+        ],
+        "members": [
+          {
+            "id": "DTS-THREADPOOL-47c7468376",
+            "domain": "threadpool",
+            "commit": "47c7468376",
+            "commit_date": "2023-07-28",
+            "title": "fix a bug when modify the parameter audit_data_format, if length is more than MAX_LENGTH, the errorcode is not the expected one.",
+            "files": [
+              "src/common/backend/utils/misc/guc.cpp"
+            ],
+            "functions": [
+              "replace_config_value"
+            ],
+            "pattern_key": "guc_callback_and_config_safety",
+            "matched_signals": [
+              "GUC",
+              "replace_config_value"
+            ]
+          },
+          {
+            "id": "DTS-THREADPOOL-eada31bc13",
+            "domain": "threadpool",
+            "commit": "eada31bc13",
+            "commit_date": "2023-07-28",
+            "title": "fix a bug when modify the parameter audit_data_format, if length is more than MAX_LENGTH, the errorcode is not the expected one.",
+            "files": [
+              "src/common/backend/utils/misc/guc.cpp"
+            ],
+            "functions": [
+              "replace_config_value"
+            ],
+            "pattern_key": "guc_callback_and_config_safety",
+            "matched_signals": [
+              "GUC",
+              "replace_config_value"
+            ]
+          },
+          {
+            "id": "DTS-THREADPOOL-1bc47d2d91",
+            "domain": "threadpool",
+            "commit": "1bc47d2d91",
+            "commit_date": "2023-10-11",
+            "title": "修复配置文件被锁后没有被释放的bug",
+            "files": [
+              "src/common/backend/utils/misc/guc.cpp"
+            ],
+            "functions": [
+              "ShowAllGUCConfig",
+              "flatten_set_variable_args",
+              "replace_config_value",
+              "AlterSystemSetConfigFile"
+            ],
+            "pattern_key": "guc_callback_and_config_safety",
+            "matched_signals": [
+              "GUC",
+              "replace_config_value"
+            ]
+          },
+          {
+            "id": "DTS-THREADPOOL-38a7680cf9",
+            "domain": "threadpool",
+            "commit": "38a7680cf9",
+            "commit_date": "2025-04-23",
+            "title": "修复允许reset事务类型相关参数的问题",
+            "files": [
+              "src/common/backend/utils/misc/guc.cpp",
+              "src/common/backend/utils/misc/guc/guc_storage.cpp"
+            ],
+            "functions": [
+              "InitConfigureNamesBool",
+              "set_config_option",
+              "InitStorageConfigureNamesBool",
+              "InitStorageConfigureNamesString"
+            ],
+            "pattern_key": "guc_callback_and_config_safety",
+            "matched_signals": [
+              "InitConfigureNames",
+              "set_config_option"
+            ]
+          },
+          {
+            "id": "DTS-THREADPOOL-d2394b6c8a",
+            "domain": "threadpool",
+            "commit": "d2394b6c8a",
+            "commit_date": "2025-05-08",
+            "title": "修复GUC参数shared_preload_libraries设置多个值时重启core",
+            "files": [
+              "src/common/backend/utils/misc/guc.cpp"
+            ],
+            "functions": [
+              "InitConfigureNamesString"
+            ],
+            "pattern_key": "guc_callback_and_config_safety",
+            "matched_signals": [
+              "InitConfigureNames",
+              "shared_preload_libraries"
+            ]
+          },
+          {
+            "id": "DTS-THREADPOOL-a90117c7ff",
+            "domain": "threadpool",
+            "commit": "a90117c7ff",
+            "commit_date": "2025-07-24",
+            "title": "[bugfix] adding security_plugin in shared_preload_libraries",
+            "files": [
+              "src/common/backend/utils/misc/guc.cpp"
+            ],
+            "functions": [
+              "show_tcp_keepalives_idle",
+              "InitConfigureNamesString",
+              "show_tcp_user_timeout"
+            ],
+            "pattern_key": "guc_callback_and_config_safety",
+            "matched_signals": [
+              "InitConfigureNames",
+              "shared_preload_libraries"
+            ]
+          }
+        ],
+        "status": "qualified_L2"
+      }
+    ],
+    "tablecmds_ddl": [
+      {
+        "pattern_key": "partition_and_storage_variant_dispatch",
+        "name": "分区/二级分区/段页式/列存多存储形态分支覆盖",
+        "description": "表与索引 DDL、统计与重建路径必须显式区分普通表、一级分区、二级分区（RelationIsSubPartitioned）、段页式（SEGMENT_PAGE）与列存/IMCS 形态，避免遗漏叶子分区或绕过存储互斥检查。",
+        "support_count": 14,
+        "incident_count": 14,
+        "domains": [
+          "tablecmds_ddl"
+        ],
+        "distinct_functions": [
+          "ATExecAddIndex",
+          "ATExecIMCSTORED",
+          "ATExecModifyPartitionIMCSTORED",
+          "ATExecModifyPartitionUNIMCSTORED",
+          "ATExecUNIMCSTORED",
+          "AddDefaultOptionsIfNeed",
+          "AddNewRelationType",
+          "CheckIsInTrans",
+          "CheckSegmentIsInLimitTablespace",
+          "CheckSegmentStorageOption",
+          "DefineCompositeType",
+          "DefineRelation",
+          "DefineTableOfType",
+          "GetGlobalIndexTuplesForSubPartition",
+          "GetStandbyConnections",
+          "HandlePgxcReceive",
+          "IMCUDataCacheMgr::HasInitialImcsTable",
+          "IMCUDataCacheMgr::NewSingletonInstance",
+          "IMCUDataCacheMgr::ResetInstance",
+          "MakeDefaultArrayConstructMethod"
+        ],
+        "incident_ids": [
+          "DTS-TABLECMDS_DDL-084dc95144",
+          "DTS-TABLECMDS_DDL-c7608820e1",
+          "DTS-TABLECMDS_DDL-d683bcb5b4",
+          "DTS-TABLECMDS_DDL-3b19b4076c",
+          "DTS-TABLECMDS_DDL-19e3f4caba",
+          "DTS-TABLECMDS_DDL-d36f56fc40",
+          "DTS-TABLECMDS_DDL-2bc1b621c3",
+          "DTS-TABLECMDS_DDL-8eeec8f530",
+          "DTS-TABLECMDS_DDL-54a66623d6",
+          "DTS-TABLECMDS_DDL-b1db900d11",
+          "DTS-TABLECMDS_DDL-30efa49896",
+          "DTS-TABLECMDS_DDL-70be0dddf2",
+          "DTS-TABLECMDS_DDL-1d06e514e5",
+          "DTS-TABLECMDS_DDL-2fa1ec6adb"
+        ],
+        "commits": [
+          "084dc95144",
+          "19e3f4caba",
+          "1d06e514e5",
+          "2bc1b621c3",
+          "2fa1ec6adb",
+          "30efa49896",
+          "3b19b4076c",
+          "54a66623d6",
+          "70be0dddf2",
+          "8eeec8f530",
+          "b1db900d11",
+          "c7608820e1",
+          "d36f56fc40",
+          "d683bcb5b4"
+        ],
+        "members": [
+          {
+            "id": "DTS-TABLECMDS_DDL-084dc95144",
+            "domain": "tablecmds_ddl",
+            "commit": "084dc95144",
+            "commit_date": "2023-08-08",
+            "title": "修复relationGetPartitionOidList函数返回值未判空存在引用空指针风险",
+            "files": [
+              "src/common/backend/catalog/index.cpp"
+            ],
+            "functions": [
+              "GetGlobalIndexTuplesForSubPartition"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "relationGetPartitionOidList"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-c7608820e1",
+            "domain": "tablecmds_ddl",
+            "commit": "c7608820e1",
+            "commit_date": "2024-01-04",
+            "title": "修复在有限表空间上创建分区表问题",
+            "files": [
+              "src/gausskernel/optimizer/commands/tablecmds.cpp"
+            ],
+            "functions": [
+              "UpdatePartKeyExpr",
+              "DefineRelation"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "CheckSegment",
+              "SEGMENT_PAGE",
+              "intervalTablespaces"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-d683bcb5b4",
+            "domain": "tablecmds_ddl",
+            "commit": "d683bcb5b4",
+            "commit_date": "2024-01-23",
+            "title": "修复 【资源池化】段页式存储不允许使用有限表空间建表存在相关语法无法被检测",
+            "files": [
+              "src/gausskernel/optimizer/commands/tablecmds.cpp"
+            ],
+            "functions": [
+              "DefineRelation",
+              "atexecset_table_space_internal"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "CheckSegment",
+              "SEGMENT_PAGE",
+              "intervalTablespaces"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-3b19b4076c",
+            "domain": "tablecmds_ddl",
+            "commit": "3b19b4076c",
+            "commit_date": "2024-03-04",
+            "title": "【bugfix】 每日构建资源池化环境，执行CI用例，数据库core，导致用例执行失败",
+            "files": [
+              "src/gausskernel/optimizer/commands/tablecmds.cpp"
+            ],
+            "functions": [
+              "atexecset_table_space_internal",
+              "copy_relation_data"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "IsExceedMaxsize",
+              "SEGMENT_PAGE"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-19e3f4caba",
+            "domain": "tablecmds_ddl",
+            "commit": "19e3f4caba",
+            "commit_date": "2024-06-27",
+            "title": "修复enable_segment开启后，段页式表不支持压缩选项拦截的逻辑",
+            "files": [
+              "src/gausskernel/optimizer/commands/tablecmds.cpp",
+              "src/gausskernel/storage/access/common/reloptions.cpp"
+            ],
+            "functions": [
+              "DefineRelation",
+              "CheckSegmentStorageOption"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "CheckSegment",
+              "SEGMENT_PAGE"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-d36f56fc40",
+            "domain": "tablecmds_ddl",
+            "commit": "d36f56fc40",
+            "commit_date": "2024-07-01",
+            "title": "修复Astore表在enable_recyclebin=on情况下段页式表创建失败问题",
+            "files": [
+              "src/gausskernel/optimizer/commands/tablecmds.cpp"
+            ],
+            "functions": [
+              "DefineRelation"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "CStore",
+              "SEGMENT_PAGE",
+              "enable_recyclebin"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-2bc1b621c3",
+            "domain": "tablecmds_ddl",
+            "commit": "2bc1b621c3",
+            "commit_date": "2024-07-09",
+            "title": "修复xheap使用两种方式创表结果不同的问题",
+            "files": [
+              "src/gausskernel/optimizer/commands/tablecmds.cpp"
+            ],
+            "functions": [
+              "AddDefaultOptionsIfNeed"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "CStore"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-8eeec8f530",
+            "domain": "tablecmds_ddl",
+            "commit": "8eeec8f530",
+            "commit_date": "2024-07-29",
+            "title": "1.修复bug_undo页面复用场景下,当checkpoint点晚于undo页面复用且此时发生redo后出现urecptr与xlog记录中的urecptr不一致的情况 2.astore表在enable_recyclebin=on场景下不支持创建段页式表 3.修复gs_undo_dump_xid视图xid校验问题",
+            "files": [
+              "src/common/backend/utils/adt/pgundostatfuncs.cpp",
+              "src/gausskernel/optimizer/commands/tablecmds.cpp",
+              "src/gausskernel/storage/access/ustore/knl_uextremeredo.cpp",
+              "src/gausskernel/storage/access/ustore/knl_uredo.cpp"
+            ],
+            "functions": [
+              "gs_undo_translot_dump_xid",
+              "gs_undo_dump_xid",
+              "DefineRelation",
+              "RedoUndoInsertBlock",
+              "RedoUndoDeleteBlock",
+              "RedoUndoUpdateBlock",
+              "RedoUndoMultiInsertBlock",
+              "PrepareAndInsertUndoRecordForDeleteRedo",
+              "PrepareAndInsertUndoRecordForUpdateRedo"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "CStore",
+              "SEGMENT_PAGE",
+              "enable_recyclebin"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-54a66623d6",
+            "domain": "tablecmds_ddl",
+            "commit": "54a66623d6",
+            "commit_date": "2024-11-28",
+            "title": "修复HTAP备节点偶现获取列信息问题",
+            "files": [
+              "src/gausskernel/optimizer/commands/tablecmds.cpp",
+              "src/gausskernel/storage/htap/imcs_ctlg.cpp"
+            ],
+            "functions": [
+              "ATExecIMCSTORED",
+              "ATExecModifyPartitionIMCSTORED",
+              "UnPopulateImcs",
+              "ParsePopulateImcsParam",
+              "HandlePgxcReceive",
+              "PackBasicImcstoredRequest",
+              "SendImcstoredRequest",
+              "SendUnImcstoredRequest"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "CStore",
+              "IMCSTORED",
+              "UNIMCSTORED"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-b1db900d11",
+            "domain": "tablecmds_ddl",
+            "commit": "b1db900d11",
+            "commit_date": "2025-02-24",
+            "title": "修复行列转换前的可靠性",
+            "files": [
+              "src/gausskernel/optimizer/commands/tablecmds.cpp",
+              "src/gausskernel/process/tcop/postgres.cpp",
+              "src/gausskernel/storage/htap/imcs_ctlg.cpp"
+            ],
+            "functions": [
+              "ATExecIMCSTORED",
+              "ATExecUNIMCSTORED",
+              "ATExecModifyPartitionIMCSTORED",
+              "ATExecModifyPartitionUNIMCSTORED",
+              "PostgresMain",
+              "CheckIsInTrans",
+              "GetStandbyConnections",
+              "SendImcstoredRequest",
+              "SendUnImcstoredRequest"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "CStore",
+              "IMCSTORED",
+              "UNIMCSTORED"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-30efa49896",
+            "domain": "tablecmds_ddl",
+            "commit": "30efa49896",
+            "commit_date": "2025-03-04",
+            "title": "修复行列转换后备升主取消转换",
+            "files": [
+              "src/gausskernel/optimizer/commands/tablecmds.cpp",
+              "src/gausskernel/process/postmaster/startup.cpp",
+              "src/gausskernel/storage/htap/imcucache_mgr.cpp"
+            ],
+            "functions": [
+              "ATExecUNIMCSTORED",
+              "ATExecModifyPartitionUNIMCSTORED",
+              "StartupProcSigusr2Handler",
+              "IMCUDataCacheMgr::NewSingletonInstance",
+              "IMCUDataCacheMgr::HasInitialImcsTable",
+              "IMCUDataCacheMgr::ResetInstance"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "CStore",
+              "IMCSTORED",
+              "RelHasImcs",
+              "UNIMCSTORED"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-70be0dddf2",
+            "domain": "tablecmds_ddl",
+            "commit": "70be0dddf2",
+            "commit_date": "2025-03-15",
+            "title": "修复函数参数使用record的subtype出现的问题",
+            "files": [
+              "src/common/backend/catalog/heap.cpp",
+              "src/common/backend/parser/parse_func.cpp",
+              "src/gausskernel/optimizer/commands/tablecmds.cpp",
+              "src/gausskernel/optimizer/commands/typecmds.cpp"
+            ],
+            "functions": [
+              "addNewPartitionTupleForValuePartitionedTable",
+              "SortRelationDistributionNodes",
+              "AddNewRelationType",
+              "heap_create_with_catalog",
+              "sort_candidate_func_list",
+              "func_get_detail",
+              "CheckSegmentIsInLimitTablespace",
+              "DefineRelation",
+              "ReplaceTableOfType",
+              "DefineTableOfType",
+              "MakeDefaultArrayConstructMethod",
+              "DefineCompositeType"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "CheckSegment"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-1d06e514e5",
+            "domain": "tablecmds_ddl",
+            "commit": "1d06e514e5",
+            "commit_date": "2025-05-26",
+            "title": "fix bug #299 reindex cstore heap use after free in memcheck",
+            "files": [
+              "src/common/backend/catalog/index.cpp"
+            ],
+            "functions": [
+              "ReindexRelation"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "CStore"
+            ]
+          },
+          {
+            "id": "DTS-TABLECMDS_DDL-2fa1ec6adb",
+            "domain": "tablecmds_ddl",
+            "commit": "2fa1ec6adb",
+            "commit_date": "2025-09-19",
+            "title": "fix rebuild local index for subpartitioned table",
+            "files": [
+              "src/common/backend/parser/parse_expr.cpp",
+              "src/gausskernel/optimizer/commands/tablecmds.cpp"
+            ],
+            "functions": [
+              "transformColumnRef",
+              "getCursorStreamFromFuncArg",
+              "ATExecAddIndex",
+              "tryReusePartedIndex"
+            ],
+            "pattern_key": "partition_and_storage_variant_dispatch",
+            "matched_signals": [
+              "ATExecAddIndex",
+              "RelationGetSubPartitionOidList",
+              "RelationIsSubPartitioned",
+              "relationGetPartitionOidList",
+              "tryReusePartedIndex"
+            ]
+          }
+        ],
+        "status": "qualified_L2"
+      }
+    ]
+  },
+  "qualified_L3": [
+    {
+      "file": "src/common/backend/catalog/heap.cpp",
+      "domains": [
+        "tablecmds_ddl"
+      ],
+      "pattern_keys": [
+        "compat_mode_semantic_branch",
+        "knl_context_init_and_session_isolation",
+        "partition_and_storage_variant_dispatch"
+      ],
+      "support_count": 3,
+      "incident_ids": [
+        "DTS-TABLECMDS_DDL-d0b229ec13",
+        "DTS-TABLECMDS_DDL-1408a19b79",
+        "DTS-TABLECMDS_DDL-70be0dddf2"
+      ],
+      "commits": [
+        "1408a19b79",
+        "70be0dddf2",
+        "d0b229ec13"
+      ]
+    },
+    {
+      "file": "src/common/backend/catalog/index.cpp",
+      "domains": [
+        "tablecmds_ddl"
+      ],
+      "pattern_keys": [
+        "catalog_metadata_and_cache_sync",
+        "compat_mode_semantic_branch",
+        "knl_context_init_and_session_isolation",
+        "lock_and_resource_cleanup_on_exit",
+        "partition_and_storage_variant_dispatch",
+        "xlog_redo_and_expr_eval_contract"
+      ],
+      "support_count": 8,
+      "incident_ids": [
+        "DTS-TABLECMDS_DDL-084dc95144",
+        "DTS-TABLECMDS_DDL-10d71a23e4",
+        "DTS-TABLECMDS_DDL-863ac3619e",
+        "DTS-TABLECMDS_DDL-ecfc504975",
+        "DTS-TABLECMDS_DDL-1d06e514e5",
+        "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+        "DTS-TABLECMDS_DDL-f719cef962",
+        "DTS-TABLECMDS_DDL-6391850ad2"
+      ],
+      "commits": [
+        "084dc95144",
+        "10d71a23e4",
+        "1d06e514e5",
+        "6391850ad2",
+        "863ac3619e",
+        "ecfc504975",
+        "f6e7cfe2e9",
+        "f719cef962"
+      ]
+    },
+    {
+      "file": "src/common/backend/libpq/hba.cpp",
+      "domains": [
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-THREADPOOL-7df7d95e84",
+        "DTS-THREADPOOL-c1a393d612"
+      ],
+      "commits": [
+        "7df7d95e84",
+        "c1a393d612"
+      ]
+    },
+    {
+      "file": "src/common/backend/parser/parse_expr.cpp",
+      "domains": [
+        "tablecmds_ddl",
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation",
+        "lock_and_resource_cleanup_on_exit",
+        "partition_and_storage_variant_dispatch"
+      ],
+      "support_count": 3,
+      "incident_ids": [
+        "DTS-THREADPOOL-7be67ae4b0",
+        "DTS-THREADPOOL-45d580b699",
+        "DTS-TABLECMDS_DDL-2fa1ec6adb"
+      ],
+      "commits": [
+        "2fa1ec6adb",
+        "45d580b699",
+        "7be67ae4b0"
+      ]
+    },
+    {
+      "file": "src/common/backend/parser/parse_relation.cpp",
+      "domains": [
+        "tablecmds_ddl"
+      ],
+      "pattern_keys": [
+        "catalog_metadata_and_cache_sync"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-TABLECMDS_DDL-36fa0a84fa",
+        "DTS-TABLECMDS_DDL-127eefd7cc"
+      ],
+      "commits": [
+        "127eefd7cc",
+        "36fa0a84fa"
+      ]
+    },
+    {
+      "file": "src/common/backend/pgxc_single/pool/execRemote.cpp",
+      "domains": [
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-THREADPOOL-cee1cfe056",
+        "DTS-THREADPOOL-edec1b6edd"
+      ],
+      "commits": [
+        "cee1cfe056",
+        "edec1b6edd"
+      ]
+    },
+    {
+      "file": "src/common/backend/utils/adt/pgstatfuncs.cpp",
+      "domains": [
+        "dms_ondemand"
+      ],
+      "pattern_keys": [
+        "dms_reform_failover_lifecycle",
+        "lock_and_resource_cleanup_on_exit"
+      ],
+      "support_count": 3,
+      "incident_ids": [
+        "DTS-DMS_ONDEMAND-4e9893f926",
+        "DTS-DMS_ONDEMAND-2267325740",
+        "DTS-DMS_ONDEMAND-5d03dacca1"
+      ],
+      "commits": [
+        "2267325740",
+        "4e9893f926",
+        "5d03dacca1"
+      ]
+    },
+    {
+      "file": "src/common/backend/utils/adt/ruleutils.cpp",
+      "domains": [
+        "tablecmds_ddl",
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-TABLECMDS_DDL-8aa54693d5",
+        "DTS-THREADPOOL-afacd6c03a"
+      ],
+      "commits": [
+        "8aa54693d5",
+        "afacd6c03a"
+      ]
+    },
+    {
+      "file": "src/common/backend/utils/adt/vector.cpp",
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation",
+        "xlog_redo_and_expr_eval_contract"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-DMS_ONDEMAND-41ca29ebd3",
+        "DTS-THREADPOOL-ec6f1aa2d5"
+      ],
+      "commits": [
+        "41ca29ebd3",
+        "ec6f1aa2d5"
+      ]
+    },
+    {
+      "file": "src/common/backend/utils/misc/guc.cpp",
+      "domains": [
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "compat_mode_semantic_branch",
+        "guc_callback_and_config_safety",
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 13,
+      "incident_ids": [
+        "DTS-THREADPOOL-584e63c382",
+        "DTS-THREADPOOL-47c7468376",
+        "DTS-THREADPOOL-eada31bc13",
+        "DTS-THREADPOOL-823c7bb891",
+        "DTS-THREADPOOL-1bc47d2d91",
+        "DTS-THREADPOOL-826fa98ecd",
+        "DTS-THREADPOOL-12f4b8ecdd",
+        "DTS-THREADPOOL-38a7680cf9",
+        "DTS-THREADPOOL-d2394b6c8a",
+        "DTS-THREADPOOL-88b2c2d648",
+        "DTS-THREADPOOL-f2ece59e68",
+        "DTS-THREADPOOL-a90117c7ff",
+        "DTS-THREADPOOL-570ba68b98"
+      ],
+      "commits": [
+        "12f4b8ecdd",
+        "1bc47d2d91",
+        "38a7680cf9",
+        "47c7468376",
+        "570ba68b98",
+        "584e63c382",
+        "823c7bb891",
+        "826fa98ecd",
+        "88b2c2d648",
+        "a90117c7ff",
+        "d2394b6c8a",
+        "eada31bc13",
+        "f2ece59e68"
+      ]
+    },
+    {
+      "file": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+      "domains": [
+        "tablecmds_ddl",
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 3,
+      "incident_ids": [
+        "DTS-THREADPOOL-294812d0ea",
+        "DTS-TABLECMDS_DDL-2fc65f0f11",
+        "DTS-TABLECMDS_DDL-661811eb6c"
+      ],
+      "commits": [
+        "294812d0ea",
+        "2fc65f0f11",
+        "661811eb6c"
+      ]
+    },
+    {
+      "file": "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "dms_reform_failover_lifecycle",
+        "knl_context_init_and_session_isolation",
+        "lock_and_resource_cleanup_on_exit"
+      ],
+      "support_count": 5,
+      "incident_ids": [
+        "DTS-THREADPOOL-3651349b69",
+        "DTS-DMS_ONDEMAND-e1212c6170",
+        "DTS-DMS_ONDEMAND-c36364b1ba",
+        "DTS-DMS_ONDEMAND-e4b4e9dc36",
+        "DTS-DMS_ONDEMAND-0bc08be2ea"
+      ],
+      "commits": [
+        "0bc08be2ea",
+        "3651349b69",
+        "c36364b1ba",
+        "e1212c6170",
+        "e4b4e9dc36"
+      ]
+    },
+    {
+      "file": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "dms_reform_failover_lifecycle",
+        "knl_context_init_and_session_isolation",
+        "lock_and_resource_cleanup_on_exit"
+      ],
+      "support_count": 21,
+      "incident_ids": [
+        "DTS-THREADPOOL-b0a69f6e9f",
+        "DTS-THREADPOOL-85d03f7285",
+        "DTS-DMS_ONDEMAND-7119d44e32",
+        "DTS-DMS_ONDEMAND-f8c51c94bd",
+        "DTS-THREADPOOL-57e758a4b2",
+        "DTS-THREADPOOL-f8c51c94bd",
+        "DTS-DMS_ONDEMAND-7f9df1f2e0",
+        "DTS-DMS_ONDEMAND-e0bf2f88f7",
+        "DTS-THREADPOOL-e0bf2f88f7",
+        "DTS-DMS_ONDEMAND-147691ea9c",
+        "DTS-DMS_ONDEMAND-636fd721c7",
+        "DTS-DMS_ONDEMAND-47dcde3ed7",
+        "DTS-DMS_ONDEMAND-0b3c596e1e",
+        "DTS-DMS_ONDEMAND-7ab22b602c",
+        "DTS-DMS_ONDEMAND-298f2f656c",
+        "DTS-DMS_ONDEMAND-4a73c44359",
+        "DTS-THREADPOOL-4a73c44359",
+        "DTS-DMS_ONDEMAND-ccbe80f44a",
+        "DTS-DMS_ONDEMAND-5ca19b3391",
+        "DTS-DMS_ONDEMAND-bcad338108",
+        "DTS-DMS_ONDEMAND-a17d25668d",
+        "DTS-THREADPOOL-a17d25668d",
+        "DTS-DMS_ONDEMAND-c8dd02ac48",
+        "DTS-DMS_ONDEMAND-fd8849bc9e",
+        "DTS-DMS_ONDEMAND-8e552868a4"
+      ],
+      "commits": [
+        "0b3c596e1e",
+        "147691ea9c",
+        "298f2f656c",
+        "47dcde3ed7",
+        "4a73c44359",
+        "57e758a4b2",
+        "5ca19b3391",
+        "636fd721c7",
+        "7119d44e32",
+        "7ab22b602c",
+        "7f9df1f2e0",
+        "85d03f7285",
+        "8e552868a4",
+        "a17d25668d",
+        "b0a69f6e9f",
+        "bcad338108",
+        "c8dd02ac48",
+        "ccbe80f44a",
+        "e0bf2f88f7",
+        "f8c51c94bd",
+        "fd8849bc9e"
+      ]
+    },
+    {
+      "file": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+      "domains": [
+        "dms_ondemand"
+      ],
+      "pattern_keys": [
+        "dms_reform_failover_lifecycle",
+        "lock_and_resource_cleanup_on_exit"
+      ],
+      "support_count": 5,
+      "incident_ids": [
+        "DTS-DMS_ONDEMAND-6bcb754afd",
+        "DTS-DMS_ONDEMAND-b460379918",
+        "DTS-DMS_ONDEMAND-6f391b0d1c",
+        "DTS-DMS_ONDEMAND-92970291a6",
+        "DTS-DMS_ONDEMAND-00e3773aef"
+      ],
+      "commits": [
+        "00e3773aef",
+        "6bcb754afd",
+        "6f391b0d1c",
+        "92970291a6",
+        "b460379918"
+      ]
+    },
+    {
+      "file": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "dms_reform_failover_lifecycle",
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 3,
+      "incident_ids": [
+        "DTS-THREADPOOL-88d8d07346",
+        "DTS-DMS_ONDEMAND-5219061b2b",
+        "DTS-DMS_ONDEMAND-7ff21cd4b0"
+      ],
+      "commits": [
+        "5219061b2b",
+        "7ff21cd4b0",
+        "88d8d07346"
+      ]
+    },
+    {
+      "file": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+      "domains": [
+        "dms_ondemand"
+      ],
+      "pattern_keys": [
+        "dms_reform_failover_lifecycle",
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 5,
+      "incident_ids": [
+        "DTS-DMS_ONDEMAND-07d7a0eb5b",
+        "DTS-DMS_ONDEMAND-4800db1bcc",
+        "DTS-DMS_ONDEMAND-5c1506fe3e",
+        "DTS-DMS_ONDEMAND-a50d8d4ec1",
+        "DTS-DMS_ONDEMAND-8a0af607ab"
+      ],
+      "commits": [
+        "07d7a0eb5b",
+        "4800db1bcc",
+        "5c1506fe3e",
+        "8a0af607ab",
+        "a50d8d4ec1"
+      ]
+    },
+    {
+      "file": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+      "domains": [
+        "tablecmds_ddl"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation",
+        "lock_and_resource_cleanup_on_exit"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-TABLECMDS_DDL-e3d4a7464e",
+        "DTS-TABLECMDS_DDL-315df77d06"
+      ],
+      "commits": [
+        "315df77d06",
+        "e3d4a7464e"
+      ]
+    },
+    {
+      "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "domains": [
+        "tablecmds_ddl"
+      ],
+      "pattern_keys": [
+        "catalog_metadata_and_cache_sync",
+        "compat_mode_semantic_branch",
+        "knl_context_init_and_session_isolation",
+        "lock_and_resource_cleanup_on_exit",
+        "partition_and_storage_variant_dispatch"
+      ],
+      "support_count": 20,
+      "incident_ids": [
+        "DTS-TABLECMDS_DDL-97e9e6ae66",
+        "DTS-TABLECMDS_DDL-c7608820e1",
+        "DTS-TABLECMDS_DDL-d683bcb5b4",
+        "DTS-TABLECMDS_DDL-3b19b4076c",
+        "DTS-TABLECMDS_DDL-d962c4bdb2",
+        "DTS-TABLECMDS_DDL-19e3f4caba",
+        "DTS-TABLECMDS_DDL-7914224bb1",
+        "DTS-TABLECMDS_DDL-d36f56fc40",
+        "DTS-TABLECMDS_DDL-2bc1b621c3",
+        "DTS-TABLECMDS_DDL-b372df81e4",
+        "DTS-TABLECMDS_DDL-e0a4925a79",
+        "DTS-TABLECMDS_DDL-4ebd232745",
+        "DTS-TABLECMDS_DDL-7e8f72d08c",
+        "DTS-TABLECMDS_DDL-54a66623d6",
+        "DTS-TABLECMDS_DDL-a943dd7151",
+        "DTS-TABLECMDS_DDL-c327145822",
+        "DTS-TABLECMDS_DDL-b1db900d11",
+        "DTS-TABLECMDS_DDL-30efa49896",
+        "DTS-TABLECMDS_DDL-2a7d236a84",
+        "DTS-TABLECMDS_DDL-380abb0dea"
+      ],
+      "commits": [
+        "19e3f4caba",
+        "2a7d236a84",
+        "2bc1b621c3",
+        "30efa49896",
+        "380abb0dea",
+        "3b19b4076c",
+        "4ebd232745",
+        "54a66623d6",
+        "7914224bb1",
+        "7e8f72d08c",
+        "97e9e6ae66",
+        "a943dd7151",
+        "b1db900d11",
+        "b372df81e4",
+        "c327145822",
+        "c7608820e1",
+        "d36f56fc40",
+        "d683bcb5b4",
+        "d962c4bdb2",
+        "e0a4925a79"
+      ]
+    },
+    {
+      "file": "src/gausskernel/process/postmaster/postmaster.cpp",
+      "domains": [
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-THREADPOOL-8be04df6ab",
+        "DTS-THREADPOOL-5507d96ecd"
+      ],
+      "commits": [
+        "5507d96ecd",
+        "8be04df6ab"
+      ]
+    },
+    {
+      "file": "src/gausskernel/process/tcop/postgres.cpp",
+      "domains": [
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 3,
+      "incident_ids": [
+        "DTS-THREADPOOL-078cd82511",
+        "DTS-THREADPOOL-e6fa13aeb0",
+        "DTS-THREADPOOL-afa989e2d0"
+      ],
+      "commits": [
+        "078cd82511",
+        "afa989e2d0",
+        "e6fa13aeb0"
+      ]
+    },
+    {
+      "file": "src/gausskernel/process/threadpool/knl_instance.cpp",
+      "domains": [
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-THREADPOOL-fe1087f453",
+        "DTS-THREADPOOL-65afd2923a"
+      ],
+      "commits": [
+        "65afd2923a",
+        "fe1087f453"
+      ]
+    },
+    {
+      "file": "src/gausskernel/process/threadpool/knl_session.cpp",
+      "domains": [
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation",
+        "lock_and_resource_cleanup_on_exit"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-THREADPOOL-a02d3b37e2",
+        "DTS-THREADPOOL-b649bc8191"
+      ],
+      "commits": [
+        "a02d3b37e2",
+        "b649bc8191"
+      ]
+    },
+    {
+      "file": "src/gausskernel/process/threadpool/knl_thread.cpp",
+      "domains": [
+        "threadpool"
+      ],
+      "pattern_keys": [
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-THREADPOOL-4ed1ca2310",
+        "DTS-THREADPOOL-f2e9811864"
+      ],
+      "commits": [
+        "4ed1ca2310",
+        "f2e9811864"
+      ]
+    },
+    {
+      "file": "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+      "domains": [
+        "dms_ondemand"
+      ],
+      "pattern_keys": [
+        "lock_and_resource_cleanup_on_exit"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-DMS_ONDEMAND-803a046200",
+        "DTS-DMS_ONDEMAND-da29dc8618"
+      ],
+      "commits": [
+        "803a046200",
+        "da29dc8618"
+      ]
+    },
+    {
+      "file": "src/gausskernel/storage/access/transam/extreme_rto/batch_redo.cpp",
+      "domains": [
+        "dms_ondemand"
+      ],
+      "pattern_keys": [
+        "dms_reform_failover_lifecycle"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-DMS_ONDEMAND-3a1bd80a5b",
+        "DTS-DMS_ONDEMAND-4da11ac9fb"
+      ],
+      "commits": [
+        "3a1bd80a5b",
+        "4da11ac9fb"
+      ]
+    },
+    {
+      "file": "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
+      "domains": [
+        "dms_ondemand"
+      ],
+      "pattern_keys": [
+        "dms_reform_failover_lifecycle",
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-DMS_ONDEMAND-cbbf708358",
+        "DTS-DMS_ONDEMAND-941ba20134"
+      ],
+      "commits": [
+        "941ba20134",
+        "cbbf708358"
+      ]
+    },
+    {
+      "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+      "domains": [
+        "dms_ondemand"
+      ],
+      "pattern_keys": [
+        "dms_reform_failover_lifecycle"
+      ],
+      "support_count": 2,
+      "incident_ids": [
+        "DTS-DMS_ONDEMAND-6d30346834",
+        "DTS-DMS_ONDEMAND-edd95fc5bd"
+      ],
+      "commits": [
+        "6d30346834",
+        "edd95fc5bd"
+      ]
+    },
+    {
+      "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "domains": [
+        "dms_ondemand"
+      ],
+      "pattern_keys": [
+        "dms_reform_failover_lifecycle",
+        "knl_context_init_and_session_isolation"
+      ],
+      "support_count": 9,
+      "incident_ids": [
+        "DTS-DMS_ONDEMAND-8f1e170229",
+        "DTS-DMS_ONDEMAND-fdcb6a4089",
+        "DTS-DMS_ONDEMAND-184c1cb677",
+        "DTS-DMS_ONDEMAND-f62961f260",
+        "DTS-DMS_ONDEMAND-4cfcf03287",
+        "DTS-DMS_ONDEMAND-9eb63989f1",
+        "DTS-DMS_ONDEMAND-3355d58398",
+        "DTS-DMS_ONDEMAND-3d9ec56119",
+        "DTS-DMS_ONDEMAND-a7ed79f63e"
+      ],
+      "commits": [
+        "184c1cb677",
+        "3355d58398",
+        "3d9ec56119",
+        "4cfcf03287",
+        "8f1e170229",
+        "9eb63989f1",
+        "a7ed79f63e",
+        "f62961f260",
+        "fdcb6a4089"
+      ]
+    }
+  ],
+  "rejected_incidents": [
+    {
+      "id": "DTS-TABLECMDS_DDL-e157dbecca",
+      "domain": "tablecmds_ddl",
+      "commit": "e157dbecca",
+      "title": "fix code style",
+      "reason": "non_reusable_subject:\\b(typo|spelling|code\\s*style|codestyle|codecheck|lint|format|comment|copyright|revert|merge)\\b"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-8dbc33b7aa",
+      "domain": "tablecmds_ddl",
+      "commit": "8dbc33b7aa",
+      "title": "修复enum类型导入导出时失败的问题",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-0da2e04438",
+      "domain": "tablecmds_ddl",
+      "commit": "0da2e04438",
+      "title": "解决drop index concurrently 与 reindex index partition 并发执行时 core 的问题",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-8299f58521",
+      "domain": "tablecmds_ddl",
+      "commit": "8299f58521",
+      "title": "修复一处内存非法访问",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-90258b5e0b",
+      "domain": "tablecmds_ddl",
+      "commit": "90258b5e0b",
+      "title": "修复create index if not exists不带索引名时coredump的问题",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-ed85fbe832",
+      "domain": "tablecmds_ddl",
+      "commit": "ed85fbe832",
+      "title": "Fix SPI leak.",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-8919fa77c6",
+      "domain": "tablecmds_ddl",
+      "commit": "8919fa77c6",
+      "title": "解决分区表下并发执行 insert 和 reindex concurrently时coredump的问题",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-c945aff921",
+      "domain": "tablecmds_ddl",
+      "commit": "c945aff921",
+      "title": "解决缺陷：修改存在plsql依赖的类型的schema导致重建报错",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-89c035b7bb",
+      "domain": "tablecmds_ddl",
+      "commit": "89c035b7bb",
+      "title": "fixed d0a6bc0 from https://gitee.com/lilongfei15/openGauss-server/pulls/4235 修复创建索引失败导致安全模式没有推出造成无法创建临时表",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cb23dfabb4",
+      "domain": "tablecmds_ddl",
+      "commit": "cb23dfabb4",
+      "title": "修复物化视图刷新权限检查的问题",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-1ce8473ffc",
+      "domain": "tablecmds_ddl",
+      "commit": "1ce8473ffc",
+      "title": "修复一级分区ustore表exchange partition后，update数据失败",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-59169edc02",
+      "domain": "tablecmds_ddl",
+      "commit": "59169edc02",
+      "title": "【bugfix】set(compresstype=3)生效",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-eef59c0735",
+      "domain": "tablecmds_ddl",
+      "commit": "eef59c0735",
+      "title": "fix #I6WGG1 forbidden set column name to tid",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-80eb8cd77c",
+      "domain": "tablecmds_ddl",
+      "commit": "80eb8cd77c",
+      "title": "修复缺陷I6FG7Q:alter table 提示could not find cast from 3904 to 3831",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-THREADPOOL-d7416402ae",
+      "domain": "threadpool",
+      "commit": "d7416402ae",
+      "title": "[bugfix] memory leak and repair testcase",
+      "reason": "non_reusable_subject:\\b(repair\\s+testcase|fix\\s+testcase|compile\\s+warning|clean\\s+warning)\\b"
+    },
+    {
+      "id": "DTS-THREADPOOL-a5957a205b",
+      "domain": "threadpool",
+      "commit": "a5957a205b",
+      "title": "fix: 修复 24.03 通过 lscpu 获取 CPU 数量有误的问题",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-THREADPOOL-e2bf37ae56",
+      "domain": "threadpool",
+      "commit": "e2bf37ae56",
+      "title": "codecheck fix, add cutForSearch param",
+      "reason": "non_reusable_subject:\\b(typo|spelling|code\\s*style|codestyle|codecheck|lint|format|comment|copyright|revert|merge)\\b"
+    },
+    {
+      "id": "DTS-THREADPOOL-cab8b1b673",
+      "domain": "threadpool",
+      "commit": "cab8b1b673",
+      "title": "修复用户自定义变量内存增长问题",
+      "reason": "no_reusable_architectural_signal"
+    },
+    {
+      "id": "DTS-THREADPOOL-d1fae9abb0",
+      "domain": "threadpool",
+      "commit": "d1fae9abb0",
+      "title": "修复：开启预读因段页式全表扫描产生core",
+      "reason": "no_reusable_architectural_signal"
+    }
+  ]
+}

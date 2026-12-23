@@ -5,65 +5,53 @@
   "pair_count": 33,
   "recipes_with_sources": 5,
   "recipe_coverage": {
-    "TR-DMS-001": {
-      "referenced_incidents": 8,
-      "incidents_with_pairs": 0
-    },
-    "TR-DMS-002": {
+    "TST-DMS-001": {
       "referenced_incidents": 4,
       "incidents_with_pairs": 0
     },
-    "TR-DMS-003": {
-      "referenced_incidents": 7,
+    "TST-DMS-002": {
+      "referenced_incidents": 4,
       "incidents_with_pairs": 0
     },
-    "TR-DMS-004": {
+    "TST-DMS-003": {
       "referenced_incidents": 6,
       "incidents_with_pairs": 0
     },
-    "TR-DMS-005": {
+    "TST-DMS-004": {
       "referenced_incidents": 5,
       "incidents_with_pairs": 0
     },
-    "TR-001": {
-      "referenced_incidents": 2,
+    "TST-TABL-001": {
+      "referenced_incidents": 4,
       "incidents_with_pairs": 2
     },
-    "TR-002": {
-      "referenced_incidents": 2,
-      "incidents_with_pairs": 0
-    },
-    "TR-003": {
+    "TST-TABL-002": {
       "referenced_incidents": 4,
       "incidents_with_pairs": 0
     },
-    "TR-004": {
+    "TST-TABL-003": {
+      "referenced_incidents": 3,
+      "incidents_with_pairs": 0
+    },
+    "TST-TABL-004": {
       "referenced_incidents": 4,
-      "incidents_with_pairs": 3
+      "incidents_with_pairs": 1
     },
-    "TR-005": {
+    "TST-TABL-005": {
+      "referenced_incidents": 4,
+      "incidents_with_pairs": 4
+    },
+    "TST-THRE-001": {
       "referenced_incidents": 5,
       "incidents_with_pairs": 1
     },
-    "TR-THRE-001": {
-      "referenced_incidents": 5,
-      "incidents_with_pairs": 1
-    },
-    "TR-THRE-002": {
-      "referenced_incidents": 1,
-      "incidents_with_pairs": 1
-    },
-    "TR-THRE-003": {
-      "referenced_incidents": 1,
-      "incidents_with_pairs": 0
-    },
-    "TR-THRE-004": {
-      "referenced_incidents": 5,
-      "incidents_with_pairs": 0
-    },
-    "TR-THRE-005": {
+    "TST-THRE-002": {
       "referenced_incidents": 4,
       "incidents_with_pairs": 0
+    },
+    "TST-THRE-003": {
+      "referenced_incidents": 4,
+      "incidents_with_pairs": 1
     }
   },
   "by_incident": {

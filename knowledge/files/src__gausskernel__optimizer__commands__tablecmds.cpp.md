@@ -1,52 +1,38 @@
 ---
 type: "FileKnowledge"
 title: "L3 文件知识 · src/gausskernel/optimizer/commands/tablecmds.cpp"
-description: "绑定到 src/gausskernel/optimizer/commands/tablecmds.cpp 的局部约束（3 条约束）。"
+description: "绑定到 src/gausskernel/optimizer/commands/tablecmds.cpp 的局部约束（1 条约束）。"
 tags:
   - "gaussdb"
   - "tier/l3-file"
   - "domain/tablecmds_ddl"
-timestamp: "2026-12-17T09:45:13+00:00"
+timestamp: "2026-12-23T01:13:59+00:00"
 schema_version: 1
 tier: "L3_file"
 domain: "tablecmds_ddl"
+domains:
+  - "tablecmds_ddl"
 file: "src/gausskernel/optimizer/commands/tablecmds.cpp"
 last_verified: "ed99bbde53"
-content_sha256: "18dc4f3773ae24bebe272357a6e1e56f3093d3b9a5dc9f937fdc489757f37093"
+content_sha256: "b55358d0483188b04abe8fac531c4d6ff52e1953902d6ccbf98a31a512ecda4a"
 ---
 
 # L3 文件知识 · src/gausskernel/optimizer/commands/tablecmds.cpp
 
 > 仅当精确触及该文件时按需挂载。
 
-## 核心约束（Dev / Review）
+## 变更联动矩阵（改 A 必同步检查 B/C/D）
 
-### [FIL-TABL-001] pg_index 元组修改数组必须按 Natts_pg_index 声明
+### [FIL-TABL-001] tablecmds.cpp 巨型文件修改系统表元组与列属性的双重红线
+- **模式键**：`catalog_metadata_and_cache_sync`
+- **来源域**：`tablecmds_ddl`
 - **文件**：`src/gausskernel/optimizer/commands/tablecmds.cpp`
 - **路径**：`src/gausskernel/optimizer/commands/tablecmds.cpp`
-- **符号**：`relation_mark_replica_identity, ATExecSetIndexVisibleState, Natts_pg_index, Natts_pg_class, heap_modify_tuple`
-- **约束**：更新 pg_index 元组时，values/nulls/replaces 数组必须按 Natts_pg_index 声明；relation_mark_replica_identity 与 ATExecSetIndexVisibleState 若误用 Natts_pg_class 会越界写栈并损坏元组。
-- **研发检查**：任何 heap_modify_tuple 操作 pg_index 的数组声明必须检查 Natts_pg_index，不要复制 pg_class 模板。
-- **负对照（防误报）**：更新 pg_class 或 pg_partition 元组时使用各自 Natts_pg_* 长度是正确写法，不应统一改成 Natts_pg_index。
-- **见证**：`src/gausskernel/optimizer/commands/tablecmds.cpp:22541 relation_mark_replica_identity`
-- **证据**：DTS-TABLECMDS_DDL-7e8f72d08c, DTS-TABLECMDS_DDL-4ebd232745
-
-### [FIL-TABL-002] HTAP populate 单主校验与升主放行
-- **文件**：`src/gausskernel/optimizer/commands/tablecmds.cpp`
-- **路径**：`src/gausskernel/optimizer/commands/tablecmds.cpp`
-- **符号**：`ATExecIMCSTORED, ATExecUNIMCSTORED, ATExecModifyPartitionIMCSTORED, ATExecModifyPartitionUNIMCSTORED, AbortIfSinglePrimary, IMCU_CACHE, m_is_promote, ResetInstance, RelHasImcs`
-- **约束**：HTAP populate/unpopulate 在主节点执行前必须调用 AbortIfSinglePrimary（无同步备节点直接报错），且备升主后 IMCU_CACHE->m_is_promote 为 true 时即使 RelHasImcs 为假也允许 UNIMCSTORED；ResetInstance(true) 负责置位该标志。
-- **研发检查**：修改 IMCSTORED/UNIMCSTORED 分支时核对单主校验和 promote 标志放行，避免升主过程中误报 rel not populated。
-- **负对照（防误报）**：正常未 promote 且未 populate 的表执行 UNIMCSTORED 仍应报错，这是特性语义而非冗余校验。
-- **见证**：`src/gausskernel/optimizer/commands/tablecmds.cpp:22902 ATExecIMCSTORED`
-- **证据**：DTS-TABLECMDS_DDL-b1db900d11, DTS-TABLECMDS_DDL-30efa49896
-
-### [FIL-TABL-005] ATExecAlterModifyColumn 必须保留既有 attkvtype
-- **文件**：`src/gausskernel/optimizer/commands/tablecmds.cpp`
-- **路径**：`src/gausskernel/optimizer/commands/tablecmds.cpp`
-- **符号**：`ATExecAlterModifyColumn, AlterTableAlterColumnType, attkvtype`
-- **约束**：ATExecAlterModifyColumn 修改列类型时必须保留 pg_attribute.attkvtype 的既有值，不得用 AlterTableAlterColumnType 的 def->kvtype 覆盖；否则 kvtype 丢失或错乱会触发后续核心转储。
-- **研发检查**：审查列类型修改路径对 pg_attribute 字段的逐项赋值，确认 modify 时不会回写 kvtype。
-- **负对照（防误报）**：新增列或显式定义列存储 kvtype 时设置 kvtype 是正常路径，不适用该保留规则。
-- **见证**：`src/gausskernel/optimizer/commands/tablecmds.cpp:35129 ATExecAlterModifyColumn`
-- **证据**：DTS-TABLECMDS_DDL-7914224bb1
+- **符号**：`heap_modify_tuple, Natts_pg_index, Natts_pg_class, ATExecAlterModifyColumn, ATExecAddColumn, DefineRelation`
+- **改动触发点**：在 tablecmds.cpp 中复制粘贴既有模板来修改 pg_index / pg_attribute / pg_class 元组或新增列选项处理时。
+- **联动/约束**：tablecmds.cpp 内大量函数通过复制粘贴 heap_modify_tuple 模板编写，极易埋雷：① values/nulls/replaces 数组长度宏必须与目标系统表严格一致（操作 pg_index 严禁误用 Natts_pg_class，否则静默越界写栈）；② MODIFY/ALTER 列路径写回 pg_attribute 时必须保留未涉及的既有列属性（如 attkvtype 等），并同步检查权限、压缩选项与资源池化升级旁路。
+- **自检清单**：在 tablecmds.cpp 每次出现 heap_modify_tuple 时，逐一核对目标 Relation 的系统表名与 Natts_pg_* 宏是否匹配，并确认未修改字段的 replaces[i] 为 false。
+- **豁免/边界（防误报）**：操作 pg_class 或 pg_partition 时使用对应 Natts_pg_class / Natts_pg_partition 属于正确写法。
+- **历史佐证（仅作示例）**：历史高频踩坑点：pg_index 更新误用 Natts_pg_class 导致栈越界、ATExecAlterModifyColumn 覆盖 attkvtype、DefineRelation/transformTableCompressedOptions 压缩与升级旁路遗漏。
+- **见证**：`src/gausskernel/optimizer/commands/tablecmds.cpp:2135 heap_modify_tuple`
+- **证据**：DTS-TABLECMDS_DDL-1408a19b79, DTS-TABLECMDS_DDL-59169edc02, DTS-TABLECMDS_DDL-97e9e6ae66

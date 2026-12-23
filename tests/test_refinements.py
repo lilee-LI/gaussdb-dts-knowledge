@@ -13,11 +13,15 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
 sys.path.insert(0, str(ROOT / "runtime"))
+sys.path.insert(0, str(ROOT / "eval"))
 
+import cluster  # noqa: E402
 import common  # noqa: E402
 import coverage  # noqa: E402
 import okf  # noqa: E402
 import router  # noqa: E402
+import run_ab  # noqa: E402
+import run_generalization  # noqa: E402
 import synthesize  # noqa: E402
 import verify  # noqa: E402
 
@@ -304,6 +308,191 @@ class RefinementTests(unittest.TestCase):
         self.assertEqual(blind["counts"]["L2_test_recipes"], 0)
         self.assertEqual(blind["L2_test_recipes"], [])
         self.assertEqual(blind["L2_domain_invariants"], normal["L2_domain_invariants"])
+
+    def test_agent_agnostic_export_prompt_and_pluggable_runner(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            kdir = root / "knowledge"
+            _write_evidence(kdir, "threadpool", ["DTS-THREADPOOL-1", "DTS-THREADPOOL-2"])
+            prompt_file = root / "prompt.txt"
+            rc = synthesize.main([
+                "--domain", "threadpool",
+                "--knowledge-dir", str(kdir),
+                "--max-records", "0",
+                "--export-prompt", str(prompt_file),
+            ])
+            self.assertEqual(rc, 0)
+            text = prompt_file.read_text(encoding="utf-8")
+            self.assertIn("DTS-THREADPOOL-1", text)
+            self.assertIn("DTS-THREADPOOL-2", text)
+
+            # Pluggable runner works with any stdin->stdout command (zero Claude CLI)
+            echo_script = root / "echo_llm.py"
+            echo_script.write_text(
+                'import sys, json; _ = sys.stdin.read(); print(json.dumps({"ok": True}))\n',
+                encoding="utf-8",
+            )
+            env = common.invoke_llm("hello", runner=f'"{sys.executable}" "{echo_script}"')
+            self.assertEqual(common.extract_json_object(env["result"]), {"ok": True})
+
+    def test_agent_agnostic_blind_eval_scoring_and_gate(self) -> None:
+        gt_doc = {
+            "schema_version": 2,
+            "domain": "tablecmds_ddl",
+            "k": 1,
+            "provenance": {"domain": "tablecmds_ddl"},
+            "holdout_cases": [{
+                "case_key": "case_01",
+                "id": "DTS-TABLECMDS_DDL-abc1234567",
+                "commit": "abc1234567",
+                "commit_date": "2026-05-01",
+                "subject": "fix subpartition index",
+                "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+                "hunks": [{"anchor": 100, "span": 5, "header": "ATExecAddIndex()", "function": "ATExecAddIndex", "changed_tokens": ["RelationIsSubPartitioned"]}],
+                "functions": ["ATExecAddIndex"],
+                "changed_tokens": ["RelationIsSubPartitioned"],
+                "routed_counts": {"L2_domain": 1},
+                "valid_knowledge_ids": ["DOM-TABL-001"],
+                "task_ids": {"A": ["case_01_A_t1"], "B": ["case_01_B_t1"], "C": ["case_01_C_t1"]},
+            }],
+            "post_fix_negatives": [{
+                "neg_key": "neg_01",
+                "id": "DTS-TABLECMDS_DDL-abc1234567",
+                "commit": "abc1234567",
+                "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+                "hunks": [{"anchor": 100, "span": 5, "header": "ATExecAddIndex()", "function": "ATExecAddIndex", "changed_tokens": ["RelationIsSubPartitioned"]}],
+                "functions": ["ATExecAddIndex"],
+                "changed_tokens": ["RelationIsSubPartitioned"],
+                "valid_knowledge_ids": ["DOM-TABL-001"],
+                "task_ids": {"neg_A": "neg_01_neg_A", "neg_B": "neg_01_neg_B"},
+            }],
+        }
+        responses_doc = {
+            "agent": "any-host-agent",
+            "responses": {
+                "case_01_A_t1": {"findings": []},
+                "case_01_B_t1": {"findings": [{
+                    "line_range": "98-104",
+                    "function": "ATExecAddIndex",
+                    "cited_knowledge_ids": ["DOM-TABL-001", "FAKE-999"],
+                    "root_cause": "Missing RelationIsSubPartitioned check",
+                    "confidence": "high",
+                }]},
+                "case_01_C_t1": {"findings": []},
+                "neg_01_neg_A": {"findings": []},
+                "neg_01_neg_B": {"findings": []},
+            },
+        }
+        rep = run_ab.score_blind_responses(responses_doc=responses_doc, gt_doc=gt_doc)
+        self.assertEqual(rep["gate"]["verdict"], "GO")
+        self.assertEqual(rep["totals"]["B_hits"], 1)
+        self.assertEqual(rep["totals"]["B_cited_trials"], 1)
+        # Fabricated citation must be stripped from verified citations
+        self.assertEqual(rep["holdout_cases"][0]["arm_B"][0]["cited_knowledge_ids"], ["DOM-TABL-001"])
+        self.assertEqual(rep["holdout_cases"][0]["arm_B"][0]["fabricated_citations"], ["FAKE-999"])
+
+    def test_skill_manifests_exist_with_valid_frontmatter(self) -> None:
+        for rel, expected_name in (
+            ("SKILL.md", "gaussdb-dts-knowledge"),
+            ("skills/dts-kb-eval/SKILL.md", "dts-kb-eval"),
+        ):
+            p = ROOT / rel
+            self.assertTrue(p.is_file(), f"Missing {rel}")
+            meta, _ = okf.parse_frontmatter(p.read_text(encoding="utf-8"))
+            self.assertEqual(meta.get("name"), expected_name)
+            self.assertTrue(meta.get("description"))
+
+    def test_cluster_rejects_typos_incubates_singles_and_promotes_cross_domain_l1(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            kdir = Path(td) / "knowledge"
+            (kdir / "evidence").mkdir(parents=True)
+            # Domain A: 1 typo (rejected), 1 compat_mode (cross-domain -> L1), 1 single-only partition (incubating)
+            rows_a = [
+                {"id": "DTS-A-1", "domain": "tablecmds_ddl", "commits": ["aaaa111111"], "commit_date": "2025-01-01",
+                 "title": "fix code style typo", "files": ["a.cpp"], "functions": ["f0"], "symbols": [], "diff_excerpt": ""},
+                {"id": "DTS-A-2", "domain": "tablecmds_ddl", "commits": ["aaaa222222"], "commit_date": "2025-02-01",
+                 "title": "fix b_format index", "files": ["a.cpp"], "functions": ["f1"], "symbols": ["DB_IS_CMPT"], "diff_excerpt": "DB_IS_CMPT(B_FORMAT)"},
+                {"id": "DTS-A-3", "domain": "tablecmds_ddl", "commits": ["aaaa333333"], "commit_date": "2025-03-01",
+                 "title": "fix subpartition", "files": ["a.cpp"], "functions": ["f2"], "symbols": ["RelationIsSubPartitioned"], "diff_excerpt": "RelationIsSubPartitioned"},
+            ]
+            # Domain B: 1 compat_mode (corroborates Domain A -> auto-promoted to L1!)
+            rows_b = [
+                {"id": "DTS-B-1", "domain": "threadpool", "commits": ["bbbb111111"], "commit_date": "2025-04-01",
+                 "title": "fix dolphin guc report", "files": ["b.cpp"], "functions": ["g1"], "symbols": ["b_format_behavior_compat_options"], "diff_excerpt": "b_format_behavior_compat_options"},
+            ]
+            (kdir / "evidence" / "tablecmds_ddl.jsonl").write_text("\n".join(json.dumps(r) for r in rows_a) + "\n", encoding="utf-8")
+            (kdir / "evidence" / "threadpool.jsonl").write_text("\n".join(json.dumps(r) for r in rows_b) + "\n", encoding="utf-8")
+
+            cdoc, idoc = cluster.build_clusters(knowledge_dir=kdir)
+            self.assertEqual(cdoc["summary"]["rejected_non_reusable"], 1)
+            self.assertEqual(cdoc["summary"]["incubating_clusters"], 1)
+            self.assertEqual(idoc["clusters"][0]["pattern_key"], "partition_and_storage_variant_dispatch")
+            self.assertEqual(cdoc["summary"]["promoted_L1_clusters"], 1)
+            self.assertEqual(cdoc["promoted_L1"][0]["pattern_key"], "compat_mode_semantic_branch")
+            self.assertEqual(cdoc["promoted_L1"][0]["domains"], ["tablecmds_ddl", "threadpool"])
+
+    def test_verify_min_evidence_blocks_single_commit_overfit_and_okf_preserves_trigger_pattern(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            repo = _make_mini_repo(root)
+            kdir = root / "knowledge"
+            _write_evidence(kdir, "threadpool", ["DTS-THREADPOOL-1", "DTS-THREADPOOL-2"])
+            guc_path = "src/common/backend/utils/misc/guc.cpp"
+            synthesize.persist_synthesized_pack(
+                domain="threadpool",
+                synthesized={
+                    "L1_global": [],
+                    "L2_domain": [{
+                        "id": "DOM-THRE-001",
+                        "pattern_key": "guc_callback_and_config_safety",
+                        "title": "GUC callback safety",
+                        "paths": [guc_path],
+                        "symbols": ["InitializeOneGUCOption"],
+                        "trigger_pattern": "Any GUC check/assign callback modifying shared state",
+                        "invariant": "Must guard g_instance writes under threadpool",
+                        "dev_check": "Check threadpool guard",
+                        "negative_control": "Postmaster startup is fine",
+                        "examples": "InitializeOneGUCOption",
+                        "evidence": ["DTS-THREADPOOL-1"],
+                    }],
+                    "L3_files": [],
+                    "test_recipes": [],
+                    "exclusions": [],
+                },
+                repo=repo,
+                knowledge_dir=kdir,
+                evidence_ids=["DTS-THREADPOOL-1", "DTS-THREADPOOL-2"],
+            )
+            # Round-trip check for trigger_pattern and examples in OKF .md
+            doc = okf.load_knowledge_pack(kdir / "domains" / "threadpool" / "knowledge.md")
+            self.assertEqual(doc["items"][0]["pattern_key"], "guc_callback_and_config_safety")
+            self.assertIn("GUC check/assign", doc["items"][0]["trigger_pattern"])
+            self.assertEqual(doc["items"][0]["examples"], "InitializeOneGUCOption")
+
+            # min_evidence=2 MUST reject this 1-evidence rule as overfit
+            vrep = verify.verify_knowledge(repo=repo, knowledge_dir=kdir, require_witness=True, min_evidence=2)
+            self.assertEqual(vrep["status"], "FAIL")
+            self.assertTrue(any("overfit risk" in f for f in vrep["failures"]))
+
+    def test_sibling_split_ensures_disjoint_commits_and_functions(self) -> None:
+        cobj = {
+            "pattern_key": "test_pat",
+            "members": [
+                {"id": "I1", "commit": "c1", "commit_date": "2025-01-01"},
+                {"id": "I2", "commit": "c2", "commit_date": "2025-02-01"},
+                {"id": "I3", "commit": "c3", "commit_date": "2025-03-01"},
+                {"id": "I4", "commit": "c4", "commit_date": "2025-04-01"},
+            ],
+        }
+        ev = {
+            "I1": {"id": "I1", "full_commit": "c1", "files": ["a.cpp"], "functions": ["FuncA"]},
+            "I2": {"id": "I2", "full_commit": "c2", "files": ["b.cpp"], "functions": ["FuncB"]},
+            "I3": {"id": "I3", "full_commit": "c3", "files": ["a.cpp"], "functions": ["FuncA"]},  # same func as I1 -> skipped
+            "I4": {"id": "I4", "full_commit": "c4", "files": ["d.cpp"], "functions": ["FuncD"]},  # unseen func -> picked!
+        }
+        train, sibs = run_generalization.select_sibling_split(cobj, ev, train_size=2, test_size=2)
+        self.assertEqual([r["id"] for r in train], ["I1", "I2"])
+        self.assertEqual([r["id"] for r in sibs], ["I4"])
 
 
 if __name__ == "__main__":

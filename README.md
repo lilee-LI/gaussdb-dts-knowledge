@@ -1,6 +1,9 @@
 # gaussdb-dts-knowledge
 
-从零设计的 GaussDB/openGauss DTS 知识蒸馏与分层消费工程（Python 3 标准库零依赖）。
+从零设计的 **Agent 无关（Agent-Agnostic）** GaussDB/openGauss DTS 知识蒸馏、OKF v0.1 分层存储、路由消费与效果证伪 Skill 工程（Python 3 标准库零依赖）。
+
+- **主 Skill**：[SKILL.md](SKILL.md)（`gaussdb-dts-knowledge` — 统一编排采集、宿主 Agent 原生蒸馏、OKF 落盘、防腐校验与 Dev/Test 路由）
+- **验证子 Skill**：[skills/dts-kb-eval/SKILL.md](skills/dts-kb-eval/SKILL.md)（`dts-kb-eval` — 宿主 Agent / 独立子 Agent 盲评 A/B/C 对比验证与 GO/NO-GO 门禁，无需强绑 Claude CLI）
 
 ## 三层作用域知识架构（OKF v0.1 纯 Markdown 存储）
 

@@ -4,11 +4,11 @@
     "evidence_records": 180,
     "unique_commits": 175,
     "commit_only_records": 180,
-    "L2_test_recipes": 15,
+    "L2_test_recipes": 12,
     "exclusions": 9,
-    "L1_global_items": 2,
-    "L2_domain_items": 18,
-    "L3_file_items": 15
+    "L1_global_items": 5,
+    "L2_domain_items": 11,
+    "L3_file_items": 3
   },
   "domains": {
     "dms_ondemand": {
@@ -16,9 +16,9 @@
       "synthesized_evidence_records": 60,
       "unsynthesized_evidence_records": 0,
       "needs_resynthesis": false,
-      "L2_domain_items": 6,
-      "L2_test_recipes": 5,
-      "L3_file_items": 5
+      "L2_domain_items": 4,
+      "L2_test_recipes": 4,
+      "L3_file_items": 1
     },
     "job_and_priv": {
       "evidence_records": 0,
@@ -70,18 +70,18 @@
       "synthesized_evidence_records": 60,
       "unsynthesized_evidence_records": 0,
       "needs_resynthesis": false,
-      "L2_domain_items": 6,
+      "L2_domain_items": 4,
       "L2_test_recipes": 5,
-      "L3_file_items": 5
+      "L3_file_items": 1
     },
     "threadpool": {
       "evidence_records": 60,
       "synthesized_evidence_records": 60,
       "unsynthesized_evidence_records": 0,
       "needs_resynthesis": false,
-      "L2_domain_items": 6,
-      "L2_test_recipes": 5,
-      "L3_file_items": 5
+      "L2_domain_items": 3,
+      "L2_test_recipes": 3,
+      "L3_file_items": 1
     }
   },
   "empty_domains": [

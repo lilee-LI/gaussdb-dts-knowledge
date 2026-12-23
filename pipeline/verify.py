@@ -45,6 +45,7 @@ def verify_knowledge(
     knowledge_dir: Path | None = None,
     config_dir: Path | None = None,
     require_witness: bool = False,
+    min_evidence: int = 1,
 ) -> dict[str, Any]:
     kdir = knowledge_dir or common.KNOWLEDGE_DIR
     cfg = common.load_domains_config(config_dir)
@@ -98,6 +99,12 @@ def verify_knowledge(
 
             if not e.get("negative_control"):
                 advisories.append(f"{source_label}:{eid}: missing negative_control")
+
+            ev_refs = list(e.get("evidence") or [])
+            if min_evidence > 1 and len(set(ev_refs)) < min_evidence:
+                failures.append(
+                    f"{source_label}:{eid}: overfit risk — only {len(set(ev_refs))} evidence item(s) < min_evidence={min_evidence}"
+                )
 
             witness = str(e.get("witness") or "").strip()
             if witness:
@@ -173,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", required=True, type=Path)
     parser.add_argument("--knowledge-dir", type=Path, default=None)
     parser.add_argument("--require-witness", action="store_true", default=False)
+    parser.add_argument("--min-evidence", type=int, default=1,
+                        help="Anti-overfitting gate: minimum distinct evidence IDs per rule (use 2 for v2 packs)")
     parser.add_argument("--strict", action="store_true", default=False,
                         help="Fail if any advisories are present in addition to failures")
     args = parser.parse_args(argv)
@@ -181,6 +190,7 @@ def main(argv: list[str] | None = None) -> int:
         repo=args.repo,
         knowledge_dir=args.knowledge_dir,
         require_witness=args.require_witness,
+        min_evidence=args.min_evidence,
     )
     if args.strict and rep["advisory_count"] > 0:
         rep["status"] = "FAIL"

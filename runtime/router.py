@@ -100,7 +100,7 @@ def route_knowledge(
 
     # Shape payload cleanly for the consumer
     def _strip_for_dev(it: dict[str, Any]) -> dict[str, Any]:
-        return {
+        out = {
             "id": it["id"],
             "title": it["title"],
             "paths": it.get("paths") or [],
@@ -109,6 +109,13 @@ def route_knowledge(
             "dev_check": it.get("dev_check", ""),
             "negative_control": it.get("negative_control", ""),
         }
+        if it.get("pattern_key"):
+            out["pattern_key"] = it["pattern_key"]
+        if it.get("trigger_pattern"):
+            out["trigger_pattern"] = it["trigger_pattern"]
+        if it.get("examples"):
+            out["examples"] = it["examples"]
+        return out
 
     if mode == "test":
         active_recipes: list[dict[str, Any]] = []
@@ -178,10 +185,14 @@ def render_prompt_context(routed: dict[str, Any]) -> str:
         lines.append(f"### {header}")
         for it in items:
             lines.append(f"- [{it['id']}] {it['title']}: {it['invariant']}")
+            if it.get("trigger_pattern"):
+                lines.append(f"  When to apply (generalizable trigger): {it['trigger_pattern']}")
             if it.get("dev_check"):
                 lines.append(f"  Check: {it['dev_check']}")
             if it.get("negative_control"):
                 lines.append(f"  Valid/Exception: {it['negative_control']}")
+            if it.get("examples"):
+                lines.append(f"  Historical examples (illustrative only; applies to all similar code): {it['examples']}")
         lines.append("")
 
     _emit_section("L1 Global Knowledge (Repo-Wide)", routed.get("L1_global") or [])

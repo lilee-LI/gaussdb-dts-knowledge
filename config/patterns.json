@@ -1,0 +1,93 @@
+{
+  "schema_version": 2,
+  "min_support_l2": 2,
+  "min_support_l3": 2,
+  "promote_to_l1_min_domains": 2,
+  "non_reusable_subject_patterns": [
+    "\\b(typo|spelling|code\\s*style|codestyle|codecheck|lint|format|comment|copyright|revert|merge)\\b",
+    "\\b(repair\\s+testcase|fix\\s+testcase|compile\\s+warning|clean\\s+warning)\\b",
+    "拼写|笔误|代码风格|注释|格式化|编译告警|测试用例修复"
+  ],
+  "patterns": {
+    "knl_context_init_and_session_isolation": {
+      "name": "内核全局/线程/会话上下文初始化与复用隔离",
+      "description": "新增或使用 g_instance / t_thrd / u_sess / PgStat 字段时，必须在对应 knl_*_init 初始化并在线程池会话切换或异常退出时正确重置，防止跨会话状态残留或未初始化读。",
+      "signal_keywords": [
+        "g_instance", "t_thrd", "u_sess", "knl_instance_init", "knl_session_init",
+        "knl_thread_init", "knl_u_", "knl_g_", "ThreadPoolStream", "InitStream",
+        "lastscan", "t_lastscan", "RecentGlobalDataXmin", "userset", "user_var",
+        "max_stack_depth", "idle_in_transaction", "fake_session", "ResetInstance"
+      ]
+    },
+    "lock_and_resource_cleanup_on_exit": {
+      "name": "异常退出/并发路径下的锁与内存资源释放及防重入",
+      "description": "在错误退出、Cancel/Ctrl-C、线程退出、并发 DDL/Redo 或早退分支中，必须成对释放 LWLock/CleanupLock/RowGroup 锁、OID 列表和动态内存，避免死锁、双锁重入或内存泄漏。",
+      "signal_keywords": [
+        "LWLock", "CleanupLock", "GetCleanupLock", "Unlock", "LockBuffer",
+        "list_free_ext", "pfree", "MemoryContext", "double enter", "deadlock",
+        "死锁", "内存泄漏", "内存泄露", "memory leak", "unlocked", "rowgroup",
+        "CBBufCtrlRecycle", "CBDMSMemFree", "ResourceOwner", "errfinish", "abort"
+      ]
+    },
+    "compat_mode_semantic_branch": {
+      "name": "A/B/D 兼容模式语义与初始化分支契约",
+      "description": "B(dolphin)/D(shark)/A 兼容模式在 DDL、索引、identity 序列、GUC 上报、视图描述与用户变量路径上存在独立语义分支，新增或修改通用逻辑时必须显式校验 DB_IS_CMPT/b_format/d_format 分支。",
+      "signal_keywords": [
+        "DB_IS_CMPT", "D_FORMAT", "B_FORMAT", "A_FORMAT", "b_format", "d_format",
+        "dolphin", "shark", "compat_options", "CONSTR_IDENTITY", "identity",
+        "mysql", "B库", "D兼容", "b_format_behavior_compat_options", "d_format_behavior_compat_options"
+      ]
+    },
+    "dms_reform_failover_lifecycle": {
+      "name": "资源池化 DMS Reform/Failover/Switchover 状态机与早退门控",
+      "description": "ENABLE_DMS 共享存储下，Reform/Failover/Switchover/按需回放与实时构建存在严格状态机门控（reform_ckpt_status、SSNeedTerminateRequestPageInReform、回调注册与广播），必须检查状态极性、节点存活及停机早退。",
+      "signal_keywords": [
+        "ENABLE_DMS", "SS_STANDBY_FAILOVER", "SSNeedTerminateRequestPageInReform",
+        "reform_ckpt_status", "CBReform", "CBSwitchover", "Failover", "ondemand",
+        "realtime_build", "RealtimeBuild", "SSGetSnapshotDataFromMaster",
+        "SSBufRebuild", "CBInvalidatePage", "SSPageReplayNeedSkip", "DMS", "drc", "DRC"
+      ]
+    },
+    "partition_and_storage_variant_dispatch": {
+      "name": "分区/二级分区/段页式/列存多存储形态分支覆盖",
+      "description": "表与索引 DDL、统计与重建路径必须显式区分普通表、一级分区、二级分区（RelationIsSubPartitioned）、段页式（SEGMENT_PAGE）与列存/IMCS 形态，避免遗漏叶子分区或绕过存储互斥检查。",
+      "signal_keywords": [
+        "RelationIsSubPartitioned", "RelationGetSubPartitionOidList",
+        "relationGetPartitionOidList", "SEGMENT_PAGE", "CheckSegment",
+        "CStore", "IMCSTORED", "UNIMCSTORED", "RelHasImcs", "ATExecAddIndex",
+        "tryReusePartedIndex", "reindexPartIndex", "SPLIT PARTITION", "intervalTablespaces",
+        "enable_recyclebin", "limited_ts", "IsExceedMaxsize"
+      ]
+    },
+    "catalog_metadata_and_cache_sync": {
+      "name": "系统表元组修改、元数据重排与 Relcache/GSC 失效联动",
+      "description": "修改 pg_attribute/pg_index/pg_class/pg_rewrite 等系统表元组或列顺序/可见性/可用性时，必须使用正确的 Natts_pg_* 数组、保留非目标既有字段、更新全部关联目录并主动发送 CacheInvalidateRelcache/GSC 失效通知。",
+      "signal_keywords": [
+        "heap_modify_tuple", "Natts_pg_index", "Natts_pg_class", "attnum", "attkvtype",
+        "FIRST", "AFTER", "AlterColumnToFirstAfter", "CacheInvalidateRelcache",
+        "rd_ind_partition_all_usable", "NotifyGscDropDB", "SHAREDINVALDB_ID",
+        "ValidateDependView", "CheckPgRewriteWithDroppedColumn", "allowDropped",
+        "CommandCounterIncrement", "pg_statistic", "pg_object", "relcache", "Relcache"
+      ]
+    },
+    "guc_callback_and_config_safety": {
+      "name": "GUC 校验/赋值回调与配置文件更新安全",
+      "description": "GUC check/assign/show 回调在线程池与多会话下必须保证线程安全、参数长度与边界校验、事务/RESET 限制以及配置文件锁释放。",
+      "signal_keywords": [
+        "set_config_option", "InitializeOneGUCOption", "InitConfigureNames",
+        "BeginReportingGUCOptions", "replace_config_value", "shared_preload_libraries",
+        "assign_tcp_keepalives", "check_disable_keyword_options", "PGC_SIGHUP", "GUC"
+      ]
+    },
+    "xlog_redo_and_expr_eval_contract": {
+      "name": "XLOG/Redo 块级解析与索引表达式不可变性求值契约",
+      "description": "XLOG 合并 FPI/按需回放解析必须覆盖全部 blockid 与记录类型；索引表达式准备/求值链必须全程透传 isExprIndex 不可变校验与用户追踪上下文。",
+      "signal_keywords": [
+        "XLOG_MERGE_RECORD", "xlog_fpi_parse_to_block", "LogNewpageRange",
+        "DoRecordCheck", "XLogBlockDataCommonRedo", "RedoPageManager",
+        "CheckMutability", "expression_planner", "FormIndexDatum", "isExprIndex",
+        "ComputeIndexAttrs", "eval_index_const_expressions"
+      ]
+    }
+  }
+}

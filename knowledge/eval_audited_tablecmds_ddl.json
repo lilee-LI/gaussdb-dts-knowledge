@@ -1,0 +1,1180 @@
+{
+  "schema_version": 2,
+  "domain": "tablecmds_ddl",
+  "k": 2,
+  "provenance": {
+    "run_date_utc": "2026-12-17T12:19:55.376976+00:00",
+    "claude_cli_version": "2.1.310 (Claude Code)",
+    "requested_model": "claude-cli-default",
+    "observed_models": [
+      "deepseek-v4.1-flash[1m]"
+    ],
+    "prompt_sha256": "95774df5eb193d08f67d92ed6a5d0174e4ad3e3de78b8b16aeb0a9df38bf0b67",
+    "placebo_sha256": "28cdc8dcbdf0f558beb843d7334af172c1ef8dd837b33901a204a2f3f777b938",
+    "kb_manifest_hashes": {
+      "L1_global": "79434237e7b8f5d78e056c28ed2b99494e443a88c42901158ef853a87b0c62f2",
+      "L2_tablecmds_ddl": "92604948ba783b5a8da95e0c73a3f4742416ff7c1c2130fd43f84de4d404dbf7",
+      "L3_src/common/backend/catalog/index.cpp": "efb7f5f844438b0faaf21db6049156fad78f84644a4fecfe9c8aa30fc2b7f527",
+      "L3_src/gausskernel/optimizer/commands/indexcmds.cpp": "c64a6dc249ec8949be900a9c2c06ce87841271594e73b4140a80d98fe5b6b6d8",
+      "L3_src/gausskernel/optimizer/commands/tablecmds.cpp": "18dc4f3773ae24bebe272357a6e1e56f3093d3b9a5dc9f937fdc489757f37093"
+    },
+    "split_path": "knowledge\\audited_splits\\tablecmds_ddl.json",
+    "acceptance_gate": "B_hits > max(A_hits, C_hits) AND B_gt_C_cases > C_gt_B_cases AND B_cited_trials > 0 AND neg_B_total_findings <= neg_A_total_findings"
+  },
+  "totals": {
+    "A_hits": 3,
+    "A_valid_trials": 3,
+    "A_parse_errors": 3,
+    "A_cost": 0.840916,
+    "B_hits": 4,
+    "B_valid_trials": 6,
+    "B_parse_errors": 0,
+    "B_cost": 1.65705,
+    "B_cited_trials": 0,
+    "C_hits": 3,
+    "C_valid_trials": 5,
+    "C_parse_errors": 1,
+    "C_cost": 0.662935,
+    "B_gt_A_cases": 1,
+    "A_gt_B_cases": 0,
+    "B_gt_C_cases": 1,
+    "C_gt_B_cases": 0,
+    "neg_A_total_findings": 0,
+    "neg_B_total_findings": 3,
+    "neg_A_site_fp": 0,
+    "neg_B_site_fp": 1,
+    "neg_cases": 2
+  },
+  "holdout_cases": [
+    {
+      "id": "DTS-TABLECMDS_DDL-b9c911a46d",
+      "commit": "b9c911a46d",
+      "commit_date": "2026-03-14",
+      "subject": "fix dead loop",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "gt_functions": [
+        "OnlineDDLAppendForMergePartition",
+        "OnlineDDLAppendForPartitionedTable",
+        "OnlineDDLOnlyCheckForPartitionedTable"
+      ],
+      "gt_hunk_count": 15,
+      "routed_counts": {
+        "L1_global": 2,
+        "L2_domain": 6,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "2/2",
+      "arm_B_hits": "2/2",
+      "arm_C_placebo_hits": "2/2",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1960-1968",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The catch-up termination guard tests deltaLogRemainPages and totalOldTableRemainPages, but both are local variables re-initialized to 0 at the top of every loop iteration and the test runs before any scanning updates them. Thus once firstScan is false, `deltaLogRemainPages <= ONLINE_DDL_APPENDER_MAX_FINISH_PAGES - totalOldTableRemainPages` evaluates as `0 <= MAX - 0` and is always true, so the loop always exits after the first pass regardless of actual remaining delta-log or old-table pages. This aborts catch-up prematurely (and would also discard page counts carried from the previous iteration because they are out of scope/reinitialized), potentially leaving rows unprocessed in the new table.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 126,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3456,
+            "output_tokens": 7322,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 126,
+              "outputTokens": 7322,
+              "cacheReadInputTokens": 3456,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.18540800000000002,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.18540800000000002,
+          "duration_ms": 47712
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1960-1968",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "deltaLogRemainPages and totalOldTableRemainPages are declared and zeroed at the top of every while iteration and are never populated before the check. Consequently the condition `deltaLogRemainPages <= ONLINE_DDL_APPENDER_MAX_FINISH_PAGES - totalOldTableRemainPages` is always true whenever `!firstScan`, so the catch-up loop breaks on its second iteration regardless of remaining delta-log or old-table backlog, silently skipping data. Additionally, the subtraction form is wrong when totalOldTableRemainPages exceeds the limit (negative RHS can never satisfy even deltaLogRemainPages == 0).",
+              "confidence": "high"
+            },
+            {
+              "line_range": "1978-1984",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "On re-initializing the delta-log heap scan, rs_cblock is set from deltaLogScanIdx and heapgetpage() is called before rs_nblocks is refreshed with RelationGetNumberOfBlocks(). heapgetpage asserts/relies on block < rs_nblocks, so if the delta relation has grown since the previous scan, rs_nblocks is stale and rs_cblock can be >= it, tripping the assertion or operating with an inconsistent scan page bound. rs_nblocks must be updated before heapgetpage().",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 126,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3456,
+            "output_tokens": 5427,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 126,
+              "outputTokens": 5427,
+              "cacheReadInputTokens": 3456,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.13803300000000002,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.13803300000000002,
+          "duration_ms": 37008
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1959-1968",
+              "function": "OnlineDDLAppendRewritePartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "In the partitioned-table catchup loop, `deltaLogRemainPages` and `totalOldTableRemainPages` are local variables initialized to 0 on every iteration and are never assigned from any scan result before the termination check at line 1963. The condition `deltaLogRemainPages <= ONLINE_DDL_APPENDER_MAX_FINISH_PAGES - totalOldTableRemainPages` is therefore always `0 <= MAX` (true), so once `firstScan` becomes false the loop unconditionally breaks on the next iteration regardless of how many delta-log pages or old-table pages remain. This truncates the partitioned Online DDL data catchup after the first pass, so delta-log changes and old-partition rows can be left unmerged/unscanned, risking data loss or an inconsistent rewritten table.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "1978-1985",
+              "function": "OnlineDDLAppendRewritePartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "When resuming the delta-log scan, the code sets `rs_cblock` and calls `heapgetpage()` on the scan descriptor and only afterwards assigns `rs_base.rs_nblocks = RelationGetNumberOfBlocks(appender->deltaRelation)` and `rs_inited = true`. `heapgetpage()` requires a valid initialized scan descriptor (its block-range/visibility handling relies on `rs_nblocks`, which is still stale from the finished scan or zero), so calling it before refreshing `rs_nblocks` and before marking the scan initialized violates the heap scan API contract: it can trip the `block < rs_nblocks` assertion in assert builds and can compute page visibility/scan state against stale bounds in release builds when the delta relation has grown since the prior scan.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 45,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 5632,
+            "output_tokens": 5184,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 45,
+              "outputTokens": 5184,
+              "cacheReadInputTokens": 5632,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.132641,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.132641,
+          "duration_ms": 35170
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1959-1968",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "deltaLogRemainPages and totalOldTableRemainPages are declared and re-initialized to 0 inside the while loop, then used in the break condition before being computed. On the second and later iterations (!firstScan true), the condition 0 <= ONLINE_DDL_APPENDER_MAX_FINISH_PAGES - 0 is always true, so the loop breaks immediately after the first pass and never catches up remaining pages/partitions. These accumulators must live outside the loop or the check must use values computed at the end of the previous iteration.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "1979-1984",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "heapgetpage() is called with the (possibly newly grown) block number before rs_base.rs_nblocks is refreshed from RelationGetNumberOfBlocks(). The scan still carries the stale block count from the prior scan, so heapgetpage's Assert(page < scan->rs_nblocks)/bounds invariants can fail when the delta log has extended since the last scan. rs_nblocks must be updated before heapgetpage().",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 45,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 5632,
+            "output_tokens": 1914,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 45,
+              "outputTokens": 1914,
+              "cacheReadInputTokens": 5632,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.050891,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.050891,
+          "duration_ms": 14694
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1959-1968",
+              "function": "OnlineDDLAppendPartitionedTableData (unified catch-up while loop)",
+              "cited_knowledge_ids": [],
+              "root_cause": "`deltaLogRemainPages` and `totalOldTableRemainPages` are re-declared and zero-initialized on every iteration at the top of the loop and are checked before any scanning or assignment. The break condition `deltaLogRemainPages <= ONLINE_DDL_APPENDER_MAX_FINISH_PAGES - totalOldTableRemainPages` therefore evaluates to `0 <= MAX` (always true) on every iteration where `!firstScan`, so the catch-up loop exits after the first scan instead of only when the remaining-page budget is reached, leaving old-partition/delta-log data uncaught up.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 4540,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 1049,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4540,
+              "outputTokens": 1049,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.048924999999999996,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.048924999999999996,
+          "duration_ms": 9151
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1959-1968",
+              "function": "OnlineDDLAppendCatchup",
+              "cited_knowledge_ids": [],
+              "root_cause": "`deltaLogRemainPages` and `totalOldTableRemainPages` are declared inside the `while (true)` loop and initialized to 0 every iteration, and are never updated before the termination check at line 1963. Consequently the check evaluates `0 <= ONLINE_DDL_APPENDER_MAX_FINISH_PAGES - 0` as always true, so once `firstScan` becomes false the loop unconditionally breaks on the next iteration, abandoning delta-log/old-partition catchup prematurely (and any remainder-page counts computed later in the loop body would be discarded by the re-declaration). The counters must be declared outside the loop and updated from the scan results.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 60,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4480,
+            "output_tokens": 1446,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 60,
+              "outputTokens": 1446,
+              "cacheReadInputTokens": 4480,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.03869,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.03869,
+          "duration_ms": 12003
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-d2462630f9",
+      "commit": "d2462630f9",
+      "commit_date": "2026-03-13",
+      "subject": "fix dead lock",
+      "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "gt_functions": [
+        "mergePartitionHeapData"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 2,
+        "L2_domain": 6,
+        "L2_test_recipes": 0,
+        "L3_file": 3,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/0",
+      "arm_B_hits": "0/2",
+      "arm_C_placebo_hits": "0/2",
+      "arm_A": [
+        {
+          "parse_ok": false,
+          "error": "No JSON object found in output: <｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name=\"Bash\">\n<｜｜DSML｜｜ parameter name=\"command\" string=\"true\">ls -la; find . -maxdepth 3 -iname \"*knowledge*\" -o -iname \"*.md\" | head -100</｜｜DSML｜｜ parameter>\n<｜｜DSM",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 15,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4864,
+            "output_tokens": 2430,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 15,
+              "outputTokens": 2430,
+              "cacheReadInputTokens": 4864,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.063257,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.063257,
+          "duration_ms": 24304
+        },
+        {
+          "parse_ok": false,
+          "error": "No JSON object found in output: <｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name=\"Bash\">\n<｜｜DSML｜｜ parameter name=\"command\" string=\"true\">ls -la knowledge | head -50; grep -rl \"GLB-001\\|DOM-\\|FIL-\" knowledge 2>/dev/null | head</｜｜DSML｜｜ param",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 15,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4864,
+            "output_tokens": 260,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 15,
+              "outputTokens": 260,
+              "cacheReadInputTokens": 4864,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.009007000000000001,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.009007000000000001,
+          "duration_ms": 3780
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "27893-27906",
+              "function": "mergePartitionHeapData",
+              "cited_knowledge_ids": [],
+              "root_cause": "In the toast chunk_id dedup loop, `partitionOpen(partTableRel, srcPartOid, NoLock)` omits the `bucketId` argument that is passed everywhere else in this function (e.g. lines 27925 and 27969). For bucketed partitions this opens/selects the wrong bucket's partition tuple, so `srcPartition->pd_part->reltoastrelid` can resolve to a different bucket's toast relation; `replaceRepeatChunkId` then scans the wrong toast chunks, missing conflicting chunk_ids in the actual source bucket and corrupting merged toast data (or failing on invalid bucket lookup).",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 7472,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 3829,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 7472,
+              "outputTokens": 3829,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.133085,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.133085,
+          "duration_ms": 27167
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "27893-27902",
+              "function": "mergePartitionHeapData",
+              "cited_knowledge_ids": [],
+              "root_cause": "partitionOpen is called with the 3-argument form (no bucketId) in the loop that collects each source partition's toast relation, whereas every other partitionOpen/relation_open/index_open in this bucket-aware merge path passes bucketId. For hashbucket tables this resolves/opens the wrong bucket's partition (or defaults bucketId instead of the real bucket), so pd_part/reltoastrelid used for toast dedup may come from the wrong bucket. The matching close also omits PartitionCloseSmgr that the identical loop at 27938 performs.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 519,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 14464,
+            "output_tokens": 22454,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 519,
+              "outputTokens": 22454,
+              "cacheReadInputTokens": 14464,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.571177,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.571177,
+          "duration_ms": 144241
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "27893-27903",
+              "function": "mergePartitionHeapData",
+              "cited_knowledge_ids": [],
+              "root_cause": "partitionOpen() is called with only three arguments at line 27893, omitting the `bucketId` parameter that every other partitionOpen call in this function passes (lines 27925 and 27969). For bucketed partitioned tables the call opens the src partition with the default/invalid bucket id rather than the bucket being merged, so `srcPartition->pd_part` resolves to the wrong bucket (or fails), and `reltoastrelid`/`reltoastidxid` are then taken from the wrong partition descriptor; the wrong toast relation/index is locked and registered in `mergeToastIndexes` for the chunk-id rewrite and subsequent merge.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 5837,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 2256,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 5837,
+              "outputTokens": 2256,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.08558500000000001,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.08558500000000001,
+          "duration_ms": 15486
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "27893-27893",
+              "function": "mergePartitionHeapData",
+              "cited_knowledge_ids": [],
+              "root_cause": "partitionOpen is called without the bucketId argument in the toast-collision scan loop, while every other partition/relation open in this function (lines 27860, 27861, 27896, 27897, 27925, 27969) passes bucketId. For hash-bucket partitioned tables this opens/looks up the partition using a default/invalid bucket id instead of the bucket being merged, so the partition relation obtained here does not match the bucket-scoped toast relation opened immediately afterward (reltoastrelid/state taken from the wrong bucket).",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 77,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 5760,
+            "output_tokens": 5368,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 77,
+              "outputTokens": 5368,
+              "cacheReadInputTokens": 5760,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.137465,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.137465,
+          "duration_ms": 35896
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-5efcb3c696",
+      "commit": "5efcb3c696",
+      "commit_date": "2026-03-12",
+      "subject": "fix lose data",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "gt_functions": [
+        "OnlineDDLAppendScanOldTableWithPartitioning"
+      ],
+      "gt_hunk_count": 1,
+      "routed_counts": {
+        "L1_global": 2,
+        "L2_domain": 6,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "2/2",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 3,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1707-1712",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "MakeSingleTupleTableSlot returns an empty slot whose tts_isempty flag is true; directly assigning slot->tts_tuple bypasses ExecStoreTuple and never clears tts_isempty or initializes the slot state. ComputePartKeyExprTuple then reads attributes through the slot accessors, which treat the slot as empty/all-NULL, so expression-based partition routing evaluates against NULL instead of the tuple values.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "1746-1758",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "appender->newRelation is restored to the partitioned parent after the partition insert, but heap_sync() (and CopyTempAutoIncrement()) is then applied to that parent rather than to the actual partition relations written during the loop. With TABLE_INSERT_SKIP_WAL or BCM replication, partition heap buffers are never synced, risking crash-time data loss or corruption.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "1722-1725",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "Subpartition routing unconditionally calls heapTupleGetPartitionOid(partRel, copyedTuple, ..., true) and never checks for or evaluates a subpartition expression key. For subpartitions with expression keys, the raw tuple is passed instead of a computed PartKeyExprResult, so the target subpartition OID is computed incorrectly.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 8,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3456,
+            "output_tokens": 15036,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 8,
+              "outputTokens": 15036,
+              "cacheReadInputTokens": 3456,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.377668,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.377668,
+          "duration_ms": 96383
+        },
+        {
+          "parse_ok": false,
+          "error": "No JSON object found in output: <｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name=\"bash\">\n<｜｜DSML｜｜ parameter name=\"command\" string=\"true\">cd \"D:/lxm/code/gaussdb-dts-knowledge\" && ls && find . -maxdepth 3 -iname \"*online_ddl*\" -o -maxdepth 3 ",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 8,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3456,
+            "output_tokens": 2631,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 8,
+              "outputTokens": 2631,
+              "cacheReadInputTokens": 3456,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.06754299999999999,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.06754299999999999,
+          "duration_ms": 18511
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1707-1710",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The expression-partition path assigns copyedTuple directly to slot->tts_tuple instead of using ExecStoreTuple. A slot from MakeSingleTupleTableSlot is initialized as empty (tts_isempty = true), and direct assignment does not clear that flag or initialize slot ownership state, so ComputePartKeyExprTuple evaluates the partition expression against an empty/inconsistent slot, causing an error or incorrect tuple access.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "1746-1751",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "After writing tuples into leaf partitions, heap_sync is called on appender->newRelation, which is the partitioned parent rather than the leaf partitions that received the SKIP_WAL inserts. The partitioned parent has no storage relation, so heap_sync does not fsync the leaf partition files; with TABLE_INSERT_SKIP_WAL or BCM replication this can leave newly written partition data unsynced and vulnerable to loss/corruption on crash.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3989,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 7168,
+            "output_tokens": 24681,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3989,
+              "outputTokens": 24681,
+              "cacheReadInputTokens": 7168,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.6405540000000001,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.6405540000000001,
+          "duration_ms": 148989
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1707-1715",
+              "function": "OnlineDDLAppendForPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The slot created by MakeSingleTupleTableSlot is populated by directly assigning slot->tts_tuple = copyedTuple instead of ExecStoreHeapTuple/ExecStoreTuple. The slot initialization leaves tts_isempty = true and tts_nvalid = 0, so the slot is still marked empty when passed to ComputePartKeyExprTuple; expression evaluation through slot_getattr/slot deform may see an empty slot (all-null attributes) or hit assertions, producing a wrong partition OID or crash.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "1722-1725",
+              "function": "OnlineDDLAppendForPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The top-level partition lookup handles expression partition keys via PartExprKeyIsNull/ComputePartKeyExprTuple, but the subpartition lookup unconditionally calls heapTupleGetPartitionOid(partRel, copyedTuple, &subpartitionno, true) on the raw tuple. If the subpartition key is an expression key, the expression is never computed and an invalid/wrong subpartition OID is returned.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 55,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 5504,
+            "output_tokens": 5027,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 55,
+              "outputTokens": 5027,
+              "cacheReadInputTokens": 5504,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.128702,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.128702,
+          "duration_ms": 36448
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": false,
+          "error": "Command '['C:\\\\Users\\\\HUAWEI\\\\AppData\\\\Roaming\\\\npm\\\\node_modules\\\\@anthropic-ai\\\\claude-code\\\\bin\\\\claude.exe', '-p', '--output-format', 'json', '--max-turns', '1', '--tools', '']' timed out after 180 seconds",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2374,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 587,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2374,
+              "outputTokens": 587,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.027569,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.027569,
+          "duration_ms": 7749
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1731-1758",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "Inside the tuple loop, appender->newRelation is temporarily redirected to the resolved target partition (partRel) for OnlineDDLInsertOpt, then restored to savedRel (the partitioned parent) at line 1737. After the loop, heap_sync() and CopyTempAutoIncrement() are invoked on appender->newRelation, which is the partitioned parent rather than the partitions that actually received rows. Consequently, partitions written with TABLE_INSERT_SKIP_WAL/BCM replication are never heap_sync'ed (risking data loss/corruption on crash), and temporary auto-increment cache entries are copied for the parent instead of the rewritten partitions.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 70,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4352,
+            "output_tokens": 12887,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 70,
+              "outputTokens": 12887,
+              "cacheReadInputTokens": 4352,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.324701,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.324701,
+          "duration_ms": 86345
+        }
+      ]
+    }
+  ],
+  "post_fix_negatives": [
+    {
+      "id": "DTS-TABLECMDS_DDL-b9c911a46d",
+      "commit": "b9c911a46d",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "arm_A_finding_count": 0,
+      "arm_A_site_fp": false,
+      "arm_B_finding_count": 3,
+      "arm_B_site_fp": true,
+      "arm_B_cited_knowledge_ids": []
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-d2462630f9",
+      "commit": "d2462630f9",
+      "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "arm_A_finding_count": 0,
+      "arm_A_site_fp": false,
+      "arm_B_finding_count": 0,
+      "arm_B_site_fp": false,
+      "arm_B_cited_knowledge_ids": []
+    }
+  ]
+}

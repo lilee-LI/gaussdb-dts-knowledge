@@ -19,9 +19,11 @@ import common
 
 RESERVED_FILENAMES = {"index.md", "log.md"}
 
-SECTION_ITEMS_RE = re.compile(r"^##\s+核心约束")
-SECTION_RECIPES_RE = re.compile(r"^##\s+高危测试配方")
-SECTION_EXCLUSIONS_RE = re.compile(r"^##\s+误报豁免")
+SECTION_ITEMS_RE = re.compile(r"^##\s+(核心约束|变更联动矩阵|核心状态机与并发)")
+SECTION_CHANGE_IMPACT_RE = re.compile(r"^##\s+变更联动矩阵")
+SECTION_STATE_CONC_RE = re.compile(r"^##\s+核心状态机与并发")
+SECTION_RECIPES_RE = re.compile(r"^##\s+高危(测试配方|自测/回归场景)")
+SECTION_EXCLUSIONS_RE = re.compile(r"^##\s+(误报豁免|反直觉禁忌)")
 ITEM_HEADER_RE = re.compile(r"^###\s+\[([^\]]+)\]\s*(.*)$")
 EXCLUSION_LINE_RE = re.compile(r"^-\s+\*\*\[([^\]]+)\]\s*(.*?)\*\*[：:]\s*(.*)$")
 BULLET_FIELD_RE = re.compile(r"^\s*-\s+\*\*([^*]+?)\*\*[：:]\s*(.*)$")
@@ -197,32 +199,64 @@ def render_okf_pack(doc: dict[str, Any]) -> str:
 
     lines = [_dump_frontmatter(frontmatter), "", f"# {title}", "", f"> {subtitle}", ""]
 
-    if items:
-        lines.append("## 核心约束（Dev / Review）")
+    def _emit_item_block(it: dict[str, Any]) -> None:
+        lines.append(f"### [{it['id']}] {it['title']}")
+        if it.get("pattern_key"):
+            lines.append(f"- **模式键**：`{it['pattern_key']}`")
+        if it.get("source_domains"):
+            lines.append(f"- **跨模块来源**：`{', '.join(it['source_domains'])}`")
+        elif it.get("source_domain"):
+            lines.append(f"- **来源域**：`{it['source_domain']}`")
+        if it.get("file"):
+            lines.append(f"- **文件**：`{it['file']}`")
+        if it.get("paths"):
+            lines.append(f"- **路径**：`{', '.join(it['paths'])}`")
+        if it.get("symbols"):
+            lines.append(f"- **符号**：`{', '.join(it['symbols'])}`")
+        if it.get("trigger_pattern"):
+            lines.append(f"- **改动触发点**：{it['trigger_pattern']}")
+        lines.append(f"- **联动/约束**：{it.get('invariant', '')}")
+        if it.get("dev_check"):
+            lines.append(f"- **自检清单**：{it['dev_check']}")
+        if it.get("negative_control"):
+            lines.append(f"- **豁免/边界（防误报）**：{it['negative_control']}")
+        if it.get("examples"):
+            lines.append(f"- **历史佐证（仅作示例）**：{_fmt_val(it['examples'])}")
+        if it.get("witness"):
+            lines.append(f"- **见证**：`{it['witness']}`")
+        if it.get("evidence"):
+            lines.append(f"- **证据**：{', '.join(it['evidence'])}")
         lines.append("")
-        for it in items:
-            lines.append(f"### [{it['id']}] {it['title']}")
-            if it.get("source_domain"):
-                lines.append(f"- **来源域**：`{it['source_domain']}`")
-            if it.get("file"):
-                lines.append(f"- **文件**：`{it['file']}`")
-            if it.get("paths"):
-                lines.append(f"- **路径**：`{', '.join(it['paths'])}`")
-            if it.get("symbols"):
-                lines.append(f"- **符号**：`{', '.join(it['symbols'])}`")
-            lines.append(f"- **约束**：{it.get('invariant', '')}")
-            if it.get("dev_check"):
-                lines.append(f"- **研发检查**：{it['dev_check']}")
-            if it.get("negative_control"):
-                lines.append(f"- **负对照（防误报）**：{it['negative_control']}")
-            if it.get("witness"):
-                lines.append(f"- **见证**：`{it['witness']}`")
-            if it.get("evidence"):
-                lines.append(f"- **证据**：{', '.join(it['evidence'])}")
+
+    if items:
+        has_playbook_cats = any(it.get("category") in ("change_impact", "state_and_concurrency") for it in items)
+        if has_playbook_cats:
+            ci_items = [it for it in items if it.get("category") == "change_impact"]
+            sc_items = [it for it in items if it.get("category") == "state_and_concurrency"]
+            other_items = [it for it in items if it.get("category") not in ("change_impact", "state_and_concurrency")]
+            if ci_items:
+                lines.append("## 变更联动矩阵（改 A 必同步检查 B/C/D）")
+                lines.append("")
+                for it in ci_items:
+                    _emit_item_block(it)
+            if sc_items:
+                lines.append("## 核心状态机与并发/锁序边界")
+                lines.append("")
+                for it in sc_items:
+                    _emit_item_block(it)
+            if other_items:
+                lines.append("## 核心约束（Dev / Review）")
+                lines.append("")
+                for it in other_items:
+                    _emit_item_block(it)
+        else:
+            lines.append("## 核心约束（Dev / Review）")
             lines.append("")
+            for it in items:
+                _emit_item_block(it)
 
     if test_recipes:
-        lines.append("## 高危测试配方（Test Agent）")
+        lines.append("## 高危自测/回归场景清单（Test / Self-Check）")
         lines.append("")
         for idx, tr in enumerate(test_recipes, start=1):
             tid = tr.get("id") or f"TST-{idx:03d}"
@@ -236,7 +270,7 @@ def render_okf_pack(doc: dict[str, Any]) -> str:
             lines.append("")
 
     if exclusions:
-        lines.append("## 误报豁免（Exclusions）")
+        lines.append("## 反直觉禁忌 & 不可动设计（Why-Not / Exclusions）")
         lines.append("")
         for idx, ex in enumerate(exclusions, start=1):
             eid = ex.get("id") or f"EXC-{idx:03d}"
@@ -270,6 +304,7 @@ def parse_okf_pack(text: str) -> dict[str, Any]:
     exclusions: list[dict[str, Any]] = []
 
     section: str | None = None
+    item_category: str | None = None
     cur_item: dict[str, Any] | None = None
     cur_recipe: dict[str, Any] | None = None
     cur_exclusion: dict[str, Any] | None = None
@@ -290,6 +325,12 @@ def parse_okf_pack(text: str) -> dict[str, Any]:
         if SECTION_ITEMS_RE.match(line):
             _flush()
             section = "items"
+            if SECTION_CHANGE_IMPACT_RE.match(line):
+                item_category = "change_impact"
+            elif SECTION_STATE_CONC_RE.match(line):
+                item_category = "state_and_concurrency"
+            else:
+                item_category = None
             continue
         if SECTION_RECIPES_RE.match(line):
             _flush()
@@ -312,6 +353,8 @@ def parse_okf_pack(text: str) -> dict[str, Any]:
                     "invariant": "",
                     "evidence": [],
                 }
+                if item_category:
+                    cur_item["category"] = item_category
                 if doc.get("last_verified"):
                     cur_item["last_verified"] = doc["last_verified"]
                 continue
@@ -319,7 +362,11 @@ def parse_okf_pack(text: str) -> dict[str, Any]:
                 fm = BULLET_FIELD_RE.match(line)
                 if fm:
                     label, val = fm.group(1).strip(), fm.group(2).strip()
-                    if label == "来源域":
+                    if label == "模式键":
+                        cur_item["pattern_key"] = _strip_code_ticks(val)
+                    elif label == "跨模块来源":
+                        cur_item["source_domains"] = _split_csv_list(val)
+                    elif label == "来源域":
                         cur_item["source_domain"] = _strip_code_ticks(val)
                     elif label == "文件":
                         cur_item["file"] = _strip_code_ticks(val)
@@ -327,12 +374,16 @@ def parse_okf_pack(text: str) -> dict[str, Any]:
                         cur_item["paths"] = _split_csv_list(val)
                     elif label == "符号":
                         cur_item["symbols"] = _split_csv_list(val)
-                    elif label == "约束":
+                    elif label in ("适用触发特征", "改动触发点"):
+                        cur_item["trigger_pattern"] = val
+                    elif label in ("约束", "联动/约束"):
                         cur_item["invariant"] = val
-                    elif label == "研发检查":
+                    elif label in ("研发检查", "自检清单"):
                         cur_item["dev_check"] = val
-                    elif label.startswith("负对照"):
+                    elif label.startswith(("负对照", "豁免/边界")):
                         cur_item["negative_control"] = val
+                    elif label.startswith(("历史案例", "历史佐证")):
+                        cur_item["examples"] = val
                     elif label == "见证":
                         cur_item["witness"] = _strip_code_ticks(val)
                     elif label == "证据":

@@ -129,15 +129,34 @@ def run_git(repo: Path | str, args: list[str], *, check: bool = True) -> str:
 
 
 def extract_json_object(text: str) -> dict[str, Any]:
-    """Extract a JSON object from raw LLM output (handles fenced ```json blocks)."""
+    """Extract the largest valid JSON object from raw LLM output (handles fenced blocks and trailing text)."""
     s = text.strip()
     fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", s, re.DOTALL)
     if fence:
-        return json.loads(fence.group(1))
-    start = s.find("{")
-    end = s.rfind("}")
-    if start != -1 and end > start:
-        return json.loads(s[start : end + 1])
+        try:
+            obj = json.loads(fence.group(1))
+            if isinstance(obj, dict):
+                return obj
+        except json.JSONDecodeError:
+            pass
+    decoder = json.JSONDecoder()
+    best: dict[str, Any] | None = None
+    best_span = -1
+    idx = 0
+    while True:
+        start = s.find("{", idx)
+        if start == -1:
+            break
+        try:
+            obj, end = decoder.raw_decode(s, start)
+            if isinstance(obj, dict) and (end - start) > best_span:
+                best = obj
+                best_span = end - start
+            idx = end
+        except json.JSONDecodeError:
+            idx = start + 1
+    if best is not None:
+        return best
     raise ValueError(f"No JSON object found in output: {s[:200]}")
 
 
@@ -216,6 +235,64 @@ def invoke_claude_cli(
         "model_usage": envelope.get("modelUsage") or {},
         "session_id": str(envelope.get("session_id") or ""),
     }
+
+
+def invoke_llm(
+    prompt: str,
+    *,
+    runner: str | None = None,
+    model: str | None = None,
+    timeout_sec: int = 240,
+    max_turns: int = 1,
+    disable_tools: bool = True,
+) -> dict[str, Any]:
+    """Agent-agnostic LLM invocation wrapper.
+
+    Priority:
+    1. Explicit `runner` argument or `DTS_KB_LLM_CMD` env var (shell command reading
+       prompt from stdin and writing response text/JSON to stdout).
+    2. `runner="claude"` (or default fallback when no custom runner is set) -> local Claude CLI.
+    """
+    cmd_spec = (runner or os.environ.get("DTS_KB_LLM_CMD") or "").strip()
+    if cmd_spec and cmd_spec.lower() != "claude":
+        import shlex
+        import time
+
+        argv = [
+            a[1:-1] if len(a) >= 2 and a[0] == a[-1] and a[0] in ('"', "'") else a
+            for a in shlex.split(cmd_spec, posix=(os.name != "nt"))
+        ]
+        t0 = time.monotonic()
+        proc = subprocess.run(
+            argv,
+            input=prompt,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_sec,
+            check=False,
+        )
+        dur_ms = int((time.monotonic() - t0) * 1000)
+        if proc.returncode != 0 or not proc.stdout.strip():
+            raise RuntimeError(
+                f"LLM runner failed (rc={proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}"
+            )
+        return {
+            "result": proc.stdout.strip(),
+            "usage": {},
+            "total_cost_usd": 0.0,
+            "duration_ms": dur_ms,
+            "model_usage": {cmd_spec: {}},
+            "session_id": "",
+        }
+    return invoke_claude_cli(
+        prompt,
+        model=model,
+        timeout_sec=timeout_sec,
+        max_turns=max_turns,
+        disable_tools=disable_tools,
+    )
 
 
 def safe_file_slug(rel_path: str) -> str:

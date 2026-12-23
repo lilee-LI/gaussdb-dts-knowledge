@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
 NOISE_SUBJECT_RE = re.compile(
-    r"\b(typo|spelling|comment|format|lint|revert|merge|copyright|codecheck only)\b",
+    r"\b(typo|spelling|comment|format|lint|revert|merge|copyright|codecheck|code\s*style|codestyle|compile\s+warning|clean\s+warning|repair\s+testcase|fix\s+testcase)\b",
     re.IGNORECASE,
 )
 

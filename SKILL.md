@@ -120,7 +120,30 @@ python "$SKILL_ROOT/pipeline/synthesize.py" \
 ```
 *(Or omit `--input-json` with `--runner "<cmd>"` in unattended CLI mode.)*
 
-### Step 6 — Auto-Prune Hygiene & Strict Anti-Overfit Verification Gate (0 LLM calls)
+### Step 6 — Independent Skeptic Fact-Check Gate (Semantic Accuracy)
+Deterministic scripts verify paths, evidence IDs, and witness lines, but **an independent Skeptic
+pass** is required to catch semantic over-generalization, inverted boolean polarity, or claims not
+supported by the actual diffs and HEAD source code:
+1. Export the self-contained Skeptic audit prompt (bundles each rule + cited diffs + HEAD source window):
+   ```bash
+   python "$SKILL_ROOT/pipeline/factcheck.py" \
+     --pack "$SKILL_ROOT/knowledge/domains/<DOMAIN>/knowledge.md" \
+     --repo <OPENGAUSS_REPO> \
+     --export-prompt /tmp/factcheck_<DOMAIN>.txt
+   ```
+2. Run an **independent Skeptic Agent** (fresh context / subagent preferred; strictly read-only
+   adversarial audit) on `/tmp/factcheck_<DOMAIN>.txt` and write `{"verdicts": [...]}` to
+   `/tmp/factcheck_verdicts_<DOMAIN>.json`.
+3. Apply verdicts deterministically (add `--prune-rejected` to auto-remove `REJECT` items):
+   ```bash
+   python "$SKILL_ROOT/pipeline/factcheck.py" \
+     --pack "$SKILL_ROOT/knowledge/domains/<DOMAIN>/knowledge.md" \
+     --apply-verdicts /tmp/factcheck_verdicts_<DOMAIN>.json \
+     --prune-rejected
+   ```
+   Fix any `REVISE` items before proceeding to Step 7.
+
+### Step 7 — Auto-Prune Hygiene & Strict Anti-Overfit Verification Gate (0 LLM calls)
 ```bash
 # Dry-run audit (add --apply to automatically prune any <2-evidence, stale-witness, or generic rules)
 python "$SKILL_ROOT/pipeline/clean.py" --repo <OPENGAUSS_REPO> --min-evidence 2 --apply

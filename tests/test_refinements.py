@@ -19,6 +19,7 @@ import clean  # noqa: E402
 import cluster  # noqa: E402
 import common  # noqa: E402
 import coverage  # noqa: E402
+import factcheck  # noqa: E402
 import okf  # noqa: E402
 import router  # noqa: E402
 import run_ab  # noqa: E402
@@ -566,6 +567,69 @@ class RefinementTests(unittest.TestCase):
             dom_doc = okf.load_knowledge_pack(kdir / "domains" / "threadpool" / "knowledge.md")
             self.assertEqual([it["id"] for it in dom_doc["items"]], ["DOM-KEEP"])
             self.assertFalse((kdir / "files" / f"{common.safe_file_slug(guc_path)}.md").exists())
+
+    def test_factcheck_exports_diffs_and_head_window_and_prunes_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            repo = _make_mini_repo(root)
+            kdir = root / "knowledge"
+            _write_evidence(kdir, "threadpool", ["DTS-THREADPOOL-1", "DTS-THREADPOOL-2"])
+            guc_path = "src/common/backend/utils/misc/guc.cpp"
+            synthesize.persist_synthesized_pack(
+                domain="threadpool",
+                synthesized={
+                    "L1_global": [],
+                    "L2_domain": [
+                        {
+                            "id": "DOM-GOOD",
+                            "title": "Accurate rule",
+                            "paths": [guc_path],
+                            "symbols": ["InitializeOneGUCOption"],
+                            "invariant": "Backed by diffs",
+                            "negative_control": "Valid case",
+                            "evidence": ["DTS-THREADPOOL-1", "DTS-THREADPOOL-2"],
+                        },
+                        {
+                            "id": "DOM-BAD",
+                            "title": "Inverted polarity rule",
+                            "paths": [guc_path],
+                            "symbols": ["AssignSharedGuc"],
+                            "invariant": "Wrong polarity claim",
+                            "negative_control": "Valid case",
+                            "evidence": ["DTS-THREADPOOL-1", "DTS-THREADPOOL-2"],
+                        },
+                    ],
+                    "L3_files": [],
+                    "test_recipes": [],
+                    "exclusions": [],
+                },
+                repo=repo,
+                knowledge_dir=kdir,
+                evidence_ids=["DTS-THREADPOOL-1", "DTS-THREADPOOL-2"],
+            )
+            pack_path = kdir / "domains" / "threadpool" / "knowledge.md"
+            bundle = factcheck.build_factcheck_bundle(pack_path=pack_path, repo=repo, knowledge_dir=kdir)
+            self.assertEqual(bundle["rule_count"], 2)
+            self.assertIn("InitializeOneGUCOption", bundle["prompt"])
+            self.assertIn("DTS-THREADPOOL-1", bundle["prompt"])
+            self.assertIn("int x = 1;", bundle["prompt"])  # real HEAD source window embedded
+
+            verdicts = {
+                "verdicts": [
+                    {"id": "DOM-GOOD", "verdict": "PASS", "issues": [], "suggested_fix": ""},
+                    {"id": "DOM-BAD", "verdict": "REJECT", "issues": ["Polarity inverted"], "suggested_fix": ""},
+                ]
+            }
+            rep = factcheck.apply_factcheck_verdicts(
+                pack_path=pack_path,
+                verdicts_doc=verdicts,
+                knowledge_dir=kdir,
+                prune_rejected=True,
+            )
+            self.assertEqual(rep["status"], "FAIL")
+            self.assertEqual(rep["pruned_ids"], ["DOM-BAD"])
+            doc_after = okf.load_knowledge_pack(pack_path)
+            self.assertEqual([it["id"] for it in doc_after["items"]], ["DOM-GOOD"])
 
 
 if __name__ == "__main__":

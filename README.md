@@ -31,7 +31,8 @@ python pipeline/cluster.py
 python pipeline/synthesize.py --domain tablecmds_ddl --repo D:/lxm/code/openGauss-server --max-records 0 --min-evidence 2
 python pipeline/synthesize.py --promoted-l1 --repo D:/lxm/code/openGauss-server
 
-# 5. 自动裁剪过期/过拟合条目 + 严格防腐校验与覆盖率账本
+# 5. 独立反方事实核查（校验语义/极性/范围准确性）+ 自动裁剪 + 严格防腐校验
+python pipeline/factcheck.py --pack knowledge/domains/tablecmds_ddl/knowledge.md --repo D:/lxm/code/openGauss-server --export-prompt /tmp/fc.txt
 python pipeline/clean.py --repo D:/lxm/code/openGauss-server --min-evidence 2 --apply
 python pipeline/verify.py --repo D:/lxm/code/openGauss-server --require-witness --min-evidence 2 --strict
 python pipeline/coverage.py

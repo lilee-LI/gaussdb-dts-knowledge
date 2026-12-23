@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import clean  # noqa: E402
 import cluster  # noqa: E402
 import common  # noqa: E402
 import extract  # noqa: E402
@@ -178,15 +179,20 @@ def persist_synthesized_pack(
     knowledge_dir: Path | None = None,
     evidence_ids: list[str] | None = None,
     meta_extra: dict[str, Any] | None = None,
+    min_evidence: int = 1,
 ) -> dict[str, Any]:
     kdir = knowledge_dir or common.KNOWLEDGE_DIR
     head_sha = common.run_git(repo, ["rev-parse", "--short", "HEAD"], check=False).strip()
+    dropped_overfit: list[str] = []
 
     def _enrich(items: list[dict[str, Any]], *, prefix_l1: bool = False) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         dom_tag = domain.split("_")[0].upper()[:4]
         for raw in items:
             it = dict(raw)
+            if min_evidence > 1 and len(set(it.get("evidence") or [])) < min_evidence:
+                dropped_overfit.append(str(it.get("id") or "UNKNOWN"))
+                continue
             if prefix_l1 and str(it.get("id", "")).startswith("GLB-") and f"GLB-{dom_tag}-" not in str(it.get("id", "")):
                 it["id"] = str(it["id"]).replace("GLB-", f"GLB-{dom_tag}-", 1)
             raw_paths = [p.replace("\\", "/").lstrip("./") for p in (it.get("paths") or [])]
@@ -352,6 +358,7 @@ def persist_synthesized_pack(
         "L3_files_written": l3_written,
         "L3_files_removed": l3_removed,
         "L3_file_items": len(l3_raw),
+        "dropped_overfit_ids": dropped_overfit,
     }
 
 
@@ -434,10 +441,17 @@ def build_synthesis_prompt(
     domain: str,
     knowledge_dir: Path | None = None,
     max_records: int = 20,
+    filter_learnable: bool = True,
 ) -> dict[str, Any]:
     """Build an agent-agnostic synthesis prompt from a domain's evidence records (0 LLM calls)."""
     kdir = knowledge_dir or common.KNOWLEDGE_DIR
-    all_records = extract.load_evidence(kdir / "evidence" / f"{domain}.jsonl")
+    raw_records = extract.load_evidence(kdir / "evidence" / f"{domain}.jsonl")
+    rejected: list[dict[str, Any]] = []
+    if filter_learnable:
+        learnable, rejected = clean.filter_evidence_records(raw_records)
+        all_records = learnable if learnable else raw_records
+    else:
+        all_records = raw_records
     records = all_records if max_records <= 0 else all_records[:max_records]
     if not records:
         raise ValueError(f"No evidence records found for domain {domain}")
@@ -450,7 +464,8 @@ def build_synthesis_prompt(
     )
     return {
         "domain": domain,
-        "total_evidence": len(all_records),
+        "total_evidence": len(raw_records),
+        "rejected_non_learnable": len(rejected),
         "used_evidence": len(records),
         "truncated_count": max(0, len(all_records) - len(records)),
         "evidence_ids": [str(r["id"]) for r in records],
@@ -468,16 +483,32 @@ def synthesize_domain(
     input_json: Path | None = None,
     max_records: int = 20,
     batch_size: int = 0,
+    filter_learnable: bool = True,
+    min_evidence: int = 1,
 ) -> dict[str, Any]:
     kdir = knowledge_dir or common.KNOWLEDGE_DIR
-    all_records = extract.load_evidence(kdir / "evidence" / f"{domain}.jsonl")
+    raw_records = extract.load_evidence(kdir / "evidence" / f"{domain}.jsonl")
+    rejected: list[dict[str, Any]] = []
+    if input_json is None and filter_learnable:
+        all_records, rejected = clean.filter_evidence_records(raw_records)
+    else:
+        all_records = raw_records
     records = all_records if max_records <= 0 else all_records[:max_records]
     if not records and input_json is None:
+        if raw_records:
+            return {
+                "domain": domain,
+                "skipped": True,
+                "reason": "no_learnable_evidence_after_cleaning",
+                "total_evidence": len(raw_records),
+                "rejected_non_learnable": len(rejected),
+            }
         raise ValueError(f"No evidence records found for domain {domain}")
 
     evidence_ids = [str(r["id"]) for r in records]
     meta_extra: dict[str, Any] = {
-        "total_evidence": len(all_records),
+        "total_evidence": len(raw_records),
+        "rejected_non_learnable": len(rejected),
         "used_evidence": len(records),
         "truncated_count": max(0, len(all_records) - len(records)),
     }
@@ -545,8 +576,10 @@ def synthesize_domain(
         knowledge_dir=kdir,
         evidence_ids=evidence_ids,
         meta_extra=meta_extra,
+        min_evidence=min_evidence,
     )
     rep["total_evidence"] = meta_extra["total_evidence"]
+    rep["rejected_non_learnable"] = meta_extra["rejected_non_learnable"]
     rep["used_evidence"] = meta_extra["used_evidence"]
     rep["truncated_count"] = meta_extra["truncated_count"]
     return rep
@@ -682,6 +715,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="Agent-agnostic mode: apply synthesized JSON produced by the host agent and anchor witnesses")
     parser.add_argument("--max-records", type=int, default=20, help="Max evidence records to synthesize (0 = all)")
     parser.add_argument("--batch-size", type=int, default=0, help="Optional map-reduce batch size when evidence is large (0 = single call)")
+    parser.add_argument("--min-evidence", type=int, default=1, help="Drop any rule with fewer than N distinct evidence IDs (use 2 for strict anti-overfit)")
+    parser.add_argument("--no-clean", action="store_true", default=False, help="Skip automatic pre-synthesis cleaning of typo/trivial commits")
     args = parser.parse_args(argv)
 
     if args.promoted_l1:
@@ -705,12 +740,14 @@ def main(argv: list[str] | None = None) -> int:
             domain=args.domain,
             knowledge_dir=args.knowledge_dir,
             max_records=args.max_records,
+            filter_learnable=not args.no_clean,
         )
         common.atomic_write_text(args.export_prompt, pack["prompt"])
         print(json.dumps({
             "exported_prompt": str(args.export_prompt),
             "domain": pack["domain"],
             "total_evidence": pack["total_evidence"],
+            "rejected_non_learnable": pack["rejected_non_learnable"],
             "used_evidence": pack["used_evidence"],
             "truncated_count": pack["truncated_count"],
         }, ensure_ascii=False, indent=2))
@@ -728,6 +765,8 @@ def main(argv: list[str] | None = None) -> int:
         input_json=args.input_json,
         max_records=args.max_records,
         batch_size=args.batch_size,
+        filter_learnable=not args.no_clean,
+        min_evidence=args.min_evidence,
     )
     print(json.dumps(rep, ensure_ascii=False, indent=2))
     return 0

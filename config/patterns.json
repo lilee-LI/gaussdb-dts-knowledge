@@ -35,7 +35,8 @@
       "signal_keywords": [
         "DB_IS_CMPT", "D_FORMAT", "B_FORMAT", "A_FORMAT", "b_format", "d_format",
         "dolphin", "shark", "compat_options", "CONSTR_IDENTITY", "identity",
-        "mysql", "B库", "D兼容", "b_format_behavior_compat_options", "d_format_behavior_compat_options"
+        "mysql", "B库", "D兼容", "B 模式", "D 模式", "兼容分支",
+        "b_format_behavior_compat_options", "d_format_behavior_compat_options"
       ]
     },
     "dms_reform_failover_lifecycle": {

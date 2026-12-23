@@ -72,13 +72,17 @@ python "$SKILL_ROOT/pipeline/extract.py" \
   --repo <OPENGAUSS_REPO>
 ```
 
-### Step 3 — Cluster, Reject Non-Reusable Noise & Check Cross-Domain Promotion (0 LLM calls)
+### Step 3 — Auto-Clean Non-Learnable DTS, Cluster & Check Cross-Domain Promotion (0 LLM calls)
+Enforce **宁缺毋滥 (quality over quantity)** — automatically reject typos, trivial coding mistakes
+(missing `return`, bare NULL checks, wrong variable names), log/comment-only diffs, and records
+with no GaussDB-specific architectural signal:
 ```bash
+python "$SKILL_ROOT/pipeline/clean.py" --repo <OPENGAUSS_REPO> --min-evidence 2
 python "$SKILL_ROOT/pipeline/cluster.py"
 ```
-Inspect the output summary (`knowledge/clusters.json` & `knowledge/incubator.json`):
-- `rejected_non_reusable`: typos/codecheck/isolated noise — **do not synthesize**.
-- `incubating_clusters`: support `< 2` — wait for corroborating DTS.
+Inspect the output (`knowledge/clusters.json` & `knowledge/incubator.json`):
+- `rejected_non_learnable` / `rejected_non_reusable`: typos, coding mistakes, isolated noise — **NEVER learn from these**.
+- `incubating_clusters`: support `< 2` — wait for corroborating DTS (if a domain has no qualified clusters, output 0 rules rather than forcing junk!).
 - `promoted_L1`: patterns recurring across `>= 2` domains — run Step 5 to refresh L1 Global.
 
 ### Step 4 — Export Prompt, Synthesize Playbook as Host Agent & Apply Deterministically
@@ -116,8 +120,10 @@ python "$SKILL_ROOT/pipeline/synthesize.py" \
 ```
 *(Or omit `--input-json` with `--runner "<cmd>"` in unattended CLI mode.)*
 
-### Step 6 — Strict Anti-Rot & Anti-Overfit Verification Gate (0 LLM calls)
+### Step 6 — Auto-Prune Hygiene & Strict Anti-Overfit Verification Gate (0 LLM calls)
 ```bash
+# Dry-run audit (add --apply to automatically prune any <2-evidence, stale-witness, or generic rules)
+python "$SKILL_ROOT/pipeline/clean.py" --repo <OPENGAUSS_REPO> --min-evidence 2 --apply
 python "$SKILL_ROOT/pipeline/verify.py" \
   --repo <OPENGAUSS_REPO> \
   --require-witness \

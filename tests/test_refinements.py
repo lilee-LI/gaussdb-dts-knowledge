@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 sys.path.insert(0, str(ROOT / "runtime"))
 sys.path.insert(0, str(ROOT / "eval"))
 
+import clean  # noqa: E402
 import cluster  # noqa: E402
 import common  # noqa: E402
 import coverage  # noqa: E402
@@ -493,6 +494,78 @@ class RefinementTests(unittest.TestCase):
         train, sibs = run_generalization.select_sibling_split(cobj, ev, train_size=2, test_size=2)
         self.assertEqual([r["id"] for r in train], ["I1", "I2"])
         self.assertEqual([r["id"] for r in sibs], ["I4"])
+
+    def test_clean_rejects_trivial_coding_mistakes_and_auto_prunes_kb(self) -> None:
+        # 1. Pre-synthesis evidence triage: reject typos, missing return, bare null check, log-only
+        records = [
+            {"id": "R1", "domain": "tablecmds_ddl", "commits": ["a1"], "title": "add missing return in foo",
+             "files": ["a.cpp"], "functions": ["foo"], "symbols": [], "diff_excerpt": "+ return;\n"},
+            {"id": "R2", "domain": "tablecmds_ddl", "commits": ["a2"], "title": "fix null pointer check",
+             "files": ["a.cpp"], "functions": ["bar"], "symbols": [], "diff_excerpt": "+ if (ptr == NULL) {\n+ return;\n+ }\n"},
+            {"id": "R3", "domain": "dms_ondemand", "commits": ["a3"], "title": "fix log message",
+             "files": ["b.cpp"], "functions": ["baz"], "symbols": ["DMS"], "diff_excerpt": "+ ereport(LOG, (errmsg(\"hi\")));\n"},
+            {"id": "R4", "domain": "tablecmds_ddl", "commits": ["a4"], "title": "fix subpartition index rebuild",
+             "files": ["tablecmds.cpp"], "functions": ["ATExecAddIndex"], "symbols": ["RelationIsSubPartitioned"],
+             "diff_excerpt": "+ if (RelationIsSubPartitioned(rel)) {\n+   oids = RelationGetSubPartitionOidList(rel);\n+ }\n"},
+        ]
+        kept, rejected = clean.filter_evidence_records(records)
+        self.assertEqual([r["id"] for r in kept], ["R4"])
+        self.assertEqual({r["id"] for r in rejected}, {"R1", "R2", "R3"})
+
+        # 2. Post-synthesis KB auto-pruning (--apply removes 1-evidence overfit & empty L3)
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            repo = _make_mini_repo(root)
+            kdir = root / "knowledge"
+            _write_evidence(kdir, "threadpool", ["DTS-THREADPOOL-1", "DTS-THREADPOOL-2"])
+            guc_path = "src/common/backend/utils/misc/guc.cpp"
+            synthesize.persist_synthesized_pack(
+                domain="threadpool",
+                synthesized={
+                    "L1_global": [],
+                    "L2_domain": [
+                        {
+                            "id": "DOM-KEEP",
+                            "title": "Solid multi-evidence rule",
+                            "paths": [guc_path],
+                            "symbols": ["InitializeOneGUCOption"],
+                            "invariant": "Backed by 2 DTS",
+                            "negative_control": "Valid case",
+                            "evidence": ["DTS-THREADPOOL-1", "DTS-THREADPOOL-2"],
+                        },
+                        {
+                            "id": "DOM-DROP",
+                            "title": "Single-commit overfit rule",
+                            "paths": [guc_path],
+                            "symbols": ["InitializeOneGUCOption"],
+                            "invariant": "Only 1 DTS",
+                            "negative_control": "Valid case",
+                            "evidence": ["DTS-THREADPOOL-1"],
+                        },
+                    ],
+                    "L3_files": [{
+                        "id": "FIL-DROP",
+                        "file": guc_path,
+                        "title": "Single-commit L3",
+                        "paths": [guc_path],
+                        "symbols": ["InitializeOneGUCOption"],
+                        "invariant": "Only 1 DTS",
+                        "negative_control": "Valid case",
+                        "evidence": ["DTS-THREADPOOL-1"],
+                    }],
+                    "test_recipes": [],
+                    "exclusions": [],
+                },
+                repo=repo,
+                knowledge_dir=kdir,
+                evidence_ids=["DTS-THREADPOOL-1", "DTS-THREADPOOL-2"],
+            )
+            rep = clean.clean_knowledge_base(repo=repo, knowledge_dir=kdir, min_evidence=2, apply=True)
+            self.assertEqual(rep["kb_pruning"]["pruned_count"], 2)
+            self.assertEqual(len(rep["kb_pruning"]["removed_l3_files"]), 1)
+            dom_doc = okf.load_knowledge_pack(kdir / "domains" / "threadpool" / "knowledge.md")
+            self.assertEqual([it["id"] for it in dom_doc["items"]], ["DOM-KEEP"])
+            self.assertFalse((kdir / "files" / f"{common.safe_file_slug(guc_path)}.md").exists())
 
 
 if __name__ == "__main__":

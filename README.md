@@ -23,11 +23,17 @@ python pipeline/collect.py --repo D:/lxm/code/openGauss-server --domain tablecmd
 # 2. 抽取原始 Incident Records
 python pipeline/extract.py --split knowledge/splits/tablecmds_ddl.json --repo D:/lxm/code/openGauss-server
 
-# 3. 调用本地 Claude CLI 批量蒸馏为 L1/L2/L3（--max-records 0 全量；大批量可加 --batch-size 20 分批归并）
-python pipeline/synthesize.py --domain tablecmds_ddl --repo D:/lxm/code/openGauss-server --max-records 0 --batch-size 20
+# 3. 自动清洗（剔除笔误/低级编码错误/无架构信号单）+ 跨模块聚类晋升（0 LLM）
+python pipeline/clean.py --repo D:/lxm/code/openGauss-server --min-evidence 2
+python pipeline/cluster.py
 
-# 4. 防腐校验与覆盖率账本（--strict 将 advisory 亦视为失败）
-python pipeline/verify.py --repo D:/lxm/code/openGauss-server --require-witness --strict
+# 4. 蒸馏为 v3 手册（推荐 Agent 原生 --export-prompt / --input-json；或用 --runner 批跑）
+python pipeline/synthesize.py --domain tablecmds_ddl --repo D:/lxm/code/openGauss-server --max-records 0 --min-evidence 2
+python pipeline/synthesize.py --promoted-l1 --repo D:/lxm/code/openGauss-server
+
+# 5. 自动裁剪过期/过拟合条目 + 严格防腐校验与覆盖率账本
+python pipeline/clean.py --repo D:/lxm/code/openGauss-server --min-evidence 2 --apply
+python pipeline/verify.py --repo D:/lxm/code/openGauss-server --require-witness --min-evidence 2 --strict
 python pipeline/coverage.py
 
 # 5. 分级路由查询（开发 Agent / PR Diff / 测试 Agent / 挖洞盲审隔离）

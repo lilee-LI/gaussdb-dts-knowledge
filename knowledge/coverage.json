@@ -7,7 +7,7 @@
     "L2_test_recipes": 12,
     "exclusions": 9,
     "L1_global_items": 5,
-    "L2_domain_items": 11,
+    "L2_domain_items": 12,
     "L3_file_items": 3
   },
   "domains": {
@@ -21,6 +21,15 @@
       "L3_file_items": 1
     },
     "job_and_priv": {
+      "evidence_records": 0,
+      "synthesized_evidence_records": 0,
+      "unsynthesized_evidence_records": 0,
+      "needs_resynthesis": false,
+      "L2_domain_items": 0,
+      "L2_test_recipes": 0,
+      "L3_file_items": 0
+    },
+    "online_ddl": {
       "evidence_records": 0,
       "synthesized_evidence_records": 0,
       "unsynthesized_evidence_records": 0,
@@ -67,10 +76,10 @@
     },
     "tablecmds_ddl": {
       "evidence_records": 60,
-      "synthesized_evidence_records": 60,
-      "unsynthesized_evidence_records": 0,
-      "needs_resynthesis": false,
-      "L2_domain_items": 4,
+      "synthesized_evidence_records": 46,
+      "unsynthesized_evidence_records": 14,
+      "needs_resynthesis": true,
+      "L2_domain_items": 5,
       "L2_test_recipes": 5,
       "L3_file_items": 1
     },
@@ -86,10 +95,13 @@
   },
   "empty_domains": [
     "job_and_priv",
+    "online_ddl",
     "opfusion",
     "parser_nodes",
     "replication",
     "storage_cstore"
   ],
-  "resynthesis_needed": []
+  "resynthesis_needed": [
+    "tablecmds_ddl"
+  ]
 }

@@ -343,16 +343,24 @@ def run_single_arm(
     }
 
 
-def _summarize_totals(cases: list[dict[str, Any]], negatives: list[dict[str, Any]]) -> dict[str, Any]:
+def _summarize_totals(
+    cases: list[dict[str, Any]],
+    negatives: list[dict[str, Any]],
+    *,
+    trained_files: set[str] | None = None,
+) -> dict[str, Any]:
     t = {
         "A_hits": 0, "A_valid_trials": 0, "A_parse_errors": 0, "A_cost": 0.0,
         "B_hits": 0, "B_valid_trials": 0, "B_parse_errors": 0, "B_cost": 0.0, "B_cited_trials": 0,
         "C_hits": 0, "C_valid_trials": 0, "C_parse_errors": 0, "C_cost": 0.0,
+        "paired_valid_trials": 0, "paired_A_hits": 0, "paired_B_hits": 0, "paired_C_hits": 0,
+        "in_scope_paired_trials": 0, "in_scope_A_hits": 0, "in_scope_B_hits": 0, "in_scope_C_hits": 0,
         "B_gt_A_cases": 0, "A_gt_B_cases": 0,
         "B_gt_C_cases": 0, "C_gt_B_cases": 0,
         "neg_A_total_findings": 0, "neg_B_total_findings": 0,
         "neg_A_site_fp": 0, "neg_B_site_fp": 0, "neg_cases": len(negatives),
     }
+    in_scope_set = trained_files or set()
     for c in cases:
         for prefix, key in (("A", "arm_A"), ("B", "arm_B"), ("C", "arm_C")):
             runs = c.get(key) or []
@@ -367,17 +375,41 @@ def _summarize_totals(cases: list[dict[str, Any]], negatives: list[dict[str, Any
                 t[f"{prefix}_cost"] += float(r.get("cost_usd") or 0.0)
                 if prefix == "B" and r.get("cited_knowledge_ids"):
                     t["B_cited_trials"] += 1
-        ah = sum(1 for r in (c.get("arm_A") or []) if r.get("parse_ok", True) and r.get("hit_gt"))
-        bh = sum(1 for r in (c.get("arm_B") or []) if r.get("parse_ok", True) and r.get("hit_gt"))
-        ch = sum(1 for r in (c.get("arm_C") or []) if r.get("parse_ok", True) and r.get("hit_gt"))
-        if bh > ah:
+
+        runs_a = c.get("arm_A") or []
+        runs_b = c.get("arm_B") or []
+        runs_c = c.get("arm_C") or []
+        n_paired = min(len(runs_a), len(runs_b), len(runs_c)) if runs_c else min(len(runs_a), len(runs_b))
+        pah = pbh = pch = 0
+        c_file = str(c.get("file") or "").replace("\\", "/").lstrip("./")
+        is_in_scope = bool(in_scope_set and c_file in in_scope_set)
+        for idx in range(n_paired):
+            ra, rb = runs_a[idx], runs_b[idx]
+            rc = runs_c[idx] if runs_c else {"parse_ok": True, "hit_gt": False}
+            if ra.get("parse_ok", True) and rb.get("parse_ok", True) and rc.get("parse_ok", True):
+                t["paired_valid_trials"] += 1
+                ah_i = 1 if ra.get("hit_gt") else 0
+                bh_i = 1 if rb.get("hit_gt") else 0
+                ch_i = 1 if rc.get("hit_gt") else 0
+                t["paired_A_hits"] += ah_i
+                t["paired_B_hits"] += bh_i
+                t["paired_C_hits"] += ch_i
+                pah += ah_i
+                pbh += bh_i
+                pch += ch_i
+                if is_in_scope:
+                    t["in_scope_paired_trials"] += 1
+                    t["in_scope_A_hits"] += ah_i
+                    t["in_scope_B_hits"] += bh_i
+                    t["in_scope_C_hits"] += ch_i
+        if pbh > pah:
             t["B_gt_A_cases"] += 1
-        elif ah > bh:
+        elif pah > pbh:
             t["A_gt_B_cases"] += 1
-        if c.get("arm_C"):
-            if bh > ch:
+        if runs_c:
+            if pbh > pch:
                 t["B_gt_C_cases"] += 1
-            elif ch > bh:
+            elif pch > pbh:
                 t["C_gt_B_cases"] += 1
 
     for n in negatives:
@@ -391,6 +423,25 @@ def _summarize_totals(cases: list[dict[str, Any]], negatives: list[dict[str, Any
     for k in ("A_cost", "B_cost", "C_cost"):
         t[k] = round(t[k], 6)
     return t
+
+
+def evaluate_acceptance_gate(totals: dict[str, Any]) -> dict[str, Any]:
+    """Strict paired-valid acceptance gate: B can never win GO due to Arm A parse errors."""
+    use_paired = totals.get("paired_valid_trials", 0) > 0
+    b_hits = totals["paired_B_hits"] if use_paired else totals["B_hits"]
+    a_hits = totals["paired_A_hits"] if use_paired else totals["A_hits"]
+    c_hits = totals["paired_C_hits"] if use_paired else totals["C_hits"]
+    checks = {
+        "B_beats_A_and_C_hits": b_hits > max(a_hits, c_hits),
+        "B_beats_C_cases": totals["B_gt_C_cases"] > totals["C_gt_B_cases"],
+        "B_has_verified_citations": totals["B_cited_trials"] > 0,
+        "B_no_extra_negative_fp": totals["neg_B_total_findings"] <= totals["neg_A_total_findings"],
+    }
+    return {
+        "verdict": "GO" if all(checks.values()) else "NO-GO",
+        "paired_only": use_paired,
+        "checks": checks,
+    }
 
 
 def rescore_existing_report(eval_path: Path, repo: Path, out_path: Path | None = None) -> dict[str, Any]:
@@ -423,19 +474,6 @@ def rescore_existing_report(eval_path: Path, repo: Path, out_path: Path | None =
     if out_path:
         common.atomic_write_json(out_path, doc)
     return doc
-
-
-def evaluate_acceptance_gate(totals: dict[str, Any]) -> dict[str, Any]:
-    checks = {
-        "B_beats_A_and_C_hits": totals["B_hits"] > max(totals["A_hits"], totals["C_hits"]),
-        "B_beats_C_cases": totals["B_gt_C_cases"] > totals["C_gt_B_cases"],
-        "B_has_verified_citations": totals["B_cited_trials"] > 0,
-        "B_no_extra_negative_fp": totals["neg_B_total_findings"] <= totals["neg_A_total_findings"],
-    }
-    return {
-        "verdict": "GO" if all(checks.values()) else "NO-GO",
-        "checks": checks,
-    }
 
 
 def prepare_blind_eval_tasks(
@@ -799,7 +837,17 @@ def evaluate_holdout(
             "arm_B_cited_knowledge_ids": r_b["cited_knowledge_ids"],
         })
 
-    totals = _summarize_totals(results, negatives)
+    kdir = knowledge_dir or common.KNOWLEDGE_DIR
+    trained_files: set[str] = set()
+    ev_path = kdir / "evidence" / f"{domain}.jsonl"
+    if ev_path.is_file():
+        for ln in ev_path.read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                rec = json.loads(ln)
+                for f in rec.get("files") or []:
+                    trained_files.add(str(f).replace("\\", "/").lstrip("./"))
+
+    totals = _summarize_totals(results, negatives, trained_files=trained_files)
     gate = evaluate_acceptance_gate(totals)
     return {
         "schema_version": 2,

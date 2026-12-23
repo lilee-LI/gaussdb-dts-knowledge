@@ -436,6 +436,33 @@ Return ONLY a single valid JSON object with top-level keys:
 """
 
 
+def _load_mining_context(kdir: Path, domain: str) -> str:
+    """Load optional 0-LLM big-data mining skeleton (co-change couplings + feature matrix + hotspots)."""
+    mpath = kdir / "mining_report.json"
+    if not mpath.is_file():
+        return ""
+    rep = common.load_json(mpath)
+    lines: list[str] = ["=== BIG-DATA STATISTICAL MINING SKELETON (0-LLM FACTS) ==="]
+    couplings = (rep.get("per_domain_couplings") or {}).get(domain) or []
+    if couplings:
+        lines.append("Top co-changed file couplings (use as Change-Impact Matrix evidence):")
+        for c in couplings[:6]:
+            lines.append(
+                f"- {c['file_a']} <-> {c['file_b']} (support={c['support']}, P(B|A)={c['conf_a_to_b']:.0%}, P(A|B)={c['conf_b_to_a']:.0%})"
+            )
+    hotspots = [h for h in (rep.get("file_hotspots") or []) if domain in (h.get("domains") or []) and h.get("l3_candidate")]
+    if hotspots:
+        lines.append("Top L3 core-file hotspots (eligible for L3_files):")
+        for h in hotspots[:4]:
+            lines.append(f"- {h['file']} ({h['dts_count']} learnable DTS)")
+    fmat = [fm for fm in (rep.get("feature_matrix") or []) if domain in (fm.get("domains") or [])]
+    if fmat:
+        lines.append("Top Feature x Feature failure combos (use for test_recipes):")
+        for fm in fmat[:6]:
+            lines.append(f"- {fm['feature_a']} x {fm['feature_b']} ({fm['support']} DTS)")
+    return "\n".join(lines) + "\n\n" if len(lines) > 1 else ""
+
+
 def build_synthesis_prompt(
     *,
     domain: str,
@@ -456,11 +483,12 @@ def build_synthesis_prompt(
     if not records:
         raise ValueError(f"No evidence records found for domain {domain}")
     dom_tag = domain.split("_")[0].upper()[:4]
+    mining_ctx = _load_mining_context(kdir, domain)
     prompt = SYNTHESIS_PROMPT_TEMPLATE.format(
         domain=domain,
         count=len(records),
         dom_tag=dom_tag,
-        records_block=format_evidence_for_synthesis(records),
+        records_block=mining_ctx + format_evidence_for_synthesis(records),
     )
     return {
         "domain": domain,
@@ -518,6 +546,7 @@ def synthesize_domain(
         meta_extra["source"] = f"agent_json:{input_json.name}"
     else:
         dom_tag = domain.split("_")[0].upper()[:4]
+        mining_ctx = _load_mining_context(kdir, domain)
         if batch_size > 0 and len(records) > batch_size:
             partials: list[dict[str, Any]] = []
             total_cost = 0.0
@@ -528,7 +557,7 @@ def synthesize_domain(
                     domain=domain,
                     count=len(chunk),
                     dom_tag=dom_tag,
-                    records_block=format_evidence_for_synthesis(chunk),
+                    records_block=mining_ctx + format_evidence_for_synthesis(chunk),
                 )
                 env = common.invoke_llm(prompt, runner=runner, model=model, timeout_sec=300, max_turns=1)
                 partials.append(common.extract_json_object(env["result"]))
@@ -539,7 +568,7 @@ def synthesize_domain(
                 batch_count=len(partials),
                 total_count=len(records),
                 dom_tag=dom_tag,
-                packs_block=json.dumps(partials, ensure_ascii=False, indent=2),
+                packs_block=mining_ctx + json.dumps(partials, ensure_ascii=False, indent=2),
             )
             env = common.invoke_llm(merge_prompt, runner=runner, model=model, timeout_sec=300, max_turns=1)
             synthesized = common.extract_json_object(env["result"])
@@ -557,7 +586,7 @@ def synthesize_domain(
                 domain=domain,
                 count=len(records),
                 dom_tag=dom_tag,
-                records_block=format_evidence_for_synthesis(records),
+                records_block=mining_ctx + format_evidence_for_synthesis(records),
             )
             env = common.invoke_llm(prompt, runner=runner, model=model, timeout_sec=300, max_turns=1)
             synthesized = common.extract_json_object(env["result"])

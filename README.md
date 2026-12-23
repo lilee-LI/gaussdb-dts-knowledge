@@ -14,6 +14,13 @@
 
 加载公式：`实际注入 = L1（必载） + 命中的 L2（按责任田） + 命中的 L3（按文件）`。
 
+## 双模企业级学习架构（历史大数据冷启动 + 每周增量批处理）
+
+1. **模式一：历史存量大数据统计冷启动（适用 2 万+ 历史 DTS）**
+   - `pipeline/mine.py`（0 LLM）：全量自动清洗噪声后，离线挖掘**高频共变耦合文件图（Support + 置信度）**、**核心文件/函数雷区热力榜**（客观决定 L3 归属）、**特性×特性正交爆雷矩阵**，并为每个模式簇做代表性分层抽样，将统计骨架注入 LLM 蒸馏，避免逐单流水账和过拟合。
+2. **模式二：日常每周增量批处理（Weekly Sync）**
+   - `pipeline/weekly_sync.py`：每周拉取新增 DTS → 自动清洗 → 仅当模块未蒸馏有效增量达到阈值（默认 `>= 5` 单）或孵化池跨模块晋升新 L1 时触发定向“补厚”蒸馏 → 全仓代码见证防腐体检 → 输出 `knowledge/weekly_digest_<YYYY-Www>.md` 周报。
+
 ## 快速运行
 
 ```bash
@@ -23,26 +30,29 @@ python pipeline/collect.py --repo D:/lxm/code/openGauss-server --domain tablecmd
 # 2. 抽取原始 Incident Records
 python pipeline/extract.py --split knowledge/splits/tablecmds_ddl.json --repo D:/lxm/code/openGauss-server
 
-# 3. 自动清洗（剔除笔误/低级编码错误/无架构信号单）+ 跨模块聚类晋升（0 LLM）
+# 3. 自动清洗 + 跨模块聚类晋升 + 历史大数据统计挖掘（0 LLM）
 python pipeline/clean.py --repo D:/lxm/code/openGauss-server --min-evidence 2
 python pipeline/cluster.py
+python pipeline/mine.py
 
-# 4. 蒸馏为 v3 手册（推荐 Agent 原生 --export-prompt / --input-json；或用 --runner 批跑）
-python pipeline/synthesize.py --domain tablecmds_ddl --repo D:/lxm/code/openGauss-server --max-records 0 --min-evidence 2
+# 4. 蒸馏为模块化工程手册（自动注入 mine.py 统计骨架；支持 Agent 原生或 --runner 批跑）
+python pipeline/synthesize.py --domain tablecmds_ddl --repo D:/lxm/code/openGauss-server --max-records 0 --batch-size 20 --min-evidence 2
 python pipeline/synthesize.py --promoted-l1 --repo D:/lxm/code/openGauss-server
 
-# 5. 独立反方事实核查（校验语义/极性/范围准确性）+ 自动裁剪 + 严格防腐校验
+# 5. 每周增量同步（刷新挖掘/聚类/周报，加 --execute 自动执行待补厚模块蒸馏）
+python pipeline/weekly_sync.py --repo D:/lxm/code/openGauss-server --min-delta 5 --min-evidence 2
+
+# 6. 独立反方事实核查 + 严格防腐校验
 python pipeline/factcheck.py --pack knowledge/domains/tablecmds_ddl/knowledge.md --repo D:/lxm/code/openGauss-server --export-prompt /tmp/fc.txt
-python pipeline/clean.py --repo D:/lxm/code/openGauss-server --min-evidence 2 --apply
 python pipeline/verify.py --repo D:/lxm/code/openGauss-server --require-witness --min-evidence 2 --strict
 python pipeline/coverage.py
 
-# 5. 分级路由查询（开发 Agent / PR Diff / 测试 Agent / 挖洞盲审隔离）
+# 7. 分级路由查询（开发 Agent / PR Diff / 测试 Agent / 挖洞盲审隔离）
 python runtime/router.py --mode dev --file src/gausskernel/optimizer/commands/tablecmds.cpp --format prompt
 git -C D:/lxm/code/openGauss-server diff | python runtime/router.py --mode dev --diff - --format prompt
 python runtime/router.py --mode test --domain tablecmds_ddl --format prompt
 python runtime/router.py --mode test --domain tablecmds_ddl --blind --format prompt
 
-# 6. 用本地 Claude CLI 跑时间切分 holdout 抗随机 A/B (+安慰剂 C 臂)
-python eval/run_ab.py --split knowledge/splits/tablecmds_ddl.json --repo D:/lxm/code/openGauss-server --k 2 --max-cases 5 --out knowledge/eval_tablecmds_ddl.json
+# 8. 严格配对 A/B/C 盲测验证（仅在 A/B/C 全部解析成功的配对试次上判定 GO/NO-GO，并区分 In-Scope / Out-of-Scope）
+python eval/run_ab.py --split knowledge/audited_splits_large/tablecmds_ddl_v4.json --repo D:/lxm/code/openGauss-server --k 1 --max-cases 9 --max-negatives 4 --out knowledge/eval_v4_claude_tablecmds_ddl.json
 ```

@@ -50,7 +50,44 @@ Let `SKILL_ROOT` be the directory containing this `SKILL.md`.
 
 ---
 
-## Workflow 1: Learn & Update a Module Playbook (Agent-Native)
+## Workflow 1A: Historical Cold-Start (20,000+ DTS Big-Data Statistical Mining)
+
+Use once when onboarding a large historical DTS archive to build the repository baseline Playbooks:
+1. **Ingest & Clean (0 LLM)**: Run `collect.py` + `extract.py --tickets <all_dts.json>`, then run
+   `pipeline/mine.py` to filter typos/coding mistakes and compute four objective statistical artifacts
+   (`knowledge/mining_report.json` & `mining_report.md`):
+   - **Co-change coupling graph** (`Support`, `P(B|A)`) → mathematical skeleton for Change-Impact Matrices;
+   - **File/function defect hotspots** → objectively selects the Top giant core files worthy of L3;
+   - **Orthogonal Feature × Feature failure matrix** → objective ranking for High-Risk Self-Test Checklists;
+   - **Representative cluster sampling** (`sample_representatives`, preferring A-grade `ticket_enriched`
+     records across distinct functions) so synthesis scales cleanly to 20k+ tickets.
+   ```bash
+   python "$SKILL_ROOT/pipeline/mine.py"
+   python "$SKILL_ROOT/pipeline/cluster.py"
+   ```
+2. **Targeted Synthesis**: Run `synthesize.py` per domain (automatically injects `mining_report.json`
+   couplings & feature matrices into the prompt) and `synthesize.py --promoted-l1` for cross-domain L1.
+3. **Skeptic Fact-Check & Strict Verification**: Run `factcheck.py`, `clean.py --min-evidence 2 --apply`,
+   and `verify.py --repo <REPO> --require-witness --min-evidence 2 --strict`.
+
+---
+
+## Workflow 1B: Weekly Incremental Batch Sync (Ongoing Operations)
+
+Run once per week on newly closed DTS tickets — **never rewrite from scratch, never emit 1-ticket sticky notes**:
+```bash
+# 1. Append this week's new tickets/commits via collect.py + extract.py
+# 2. Run weekly sync (0 LLM dry-run: cleans noise, checks >=5 learnable delta queue,
+#    detects newly promoted L1 patterns, runs full-repo witness anti-rot check, writes weekly digest):
+python "$SKILL_ROOT/pipeline/weekly_sync.py" --repo <OPENGAUSS_REPO> --min-delta 5 --min-evidence 2
+
+# Optional unattended weekly execution (enriches ONLY queued domains + newly promoted L1):
+python "$SKILL_ROOT/pipeline/weekly_sync.py" --repo <OPENGAUSS_REPO> --min-delta 5 --min-evidence 2 --execute --apply-prune
+```
+
+---
+
+## Workflow 1 (Detailed Step-by-Step Reference): Learn & Update a Module Playbook
 
 Trigger when ingesting new DTS tickets or building/updating a responsibility domain
 (configured in `config/domains.json`).

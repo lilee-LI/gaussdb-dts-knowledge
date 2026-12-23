@@ -20,12 +20,14 @@ import cluster  # noqa: E402
 import common  # noqa: E402
 import coverage  # noqa: E402
 import factcheck  # noqa: E402
+import mine  # noqa: E402
 import okf  # noqa: E402
 import router  # noqa: E402
 import run_ab  # noqa: E402
 import run_generalization  # noqa: E402
 import synthesize  # noqa: E402
 import verify  # noqa: E402
+import weekly_sync  # noqa: E402
 
 
 def _make_mini_repo(root: Path) -> Path:
@@ -630,6 +632,134 @@ class RefinementTests(unittest.TestCase):
             self.assertEqual(rep["pruned_ids"], ["DOM-BAD"])
             doc_after = okf.load_knowledge_pack(pack_path)
             self.assertEqual([it["id"] for it in doc_after["items"]], ["DOM-GOOD"])
+
+    def test_mine_big_data_statistics_and_sampling(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            kdir = Path(td) / "knowledge"
+            (kdir / "evidence").mkdir(parents=True)
+            rows = []
+            for i in range(1, 5):
+                rows.append({
+                    "id": f"DTS-DDL-{i}",
+                    "domain": "tablecmds_ddl",
+                    "commits": [f"aaaa00000{i}"],
+                    "commit_date": f"2025-0{i}-01",
+                    "title": f"fix subpartition b_format alter table #{i}",
+                    "files": [
+                        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+                        "src/gausskernel/optimizer/commands/indexcmds.cpp",
+                    ],
+                    "functions": ["ATExecAlterColumnType", "DefineIndex"],
+                    "symbols": ["RelationIsSubPartitioned", "DB_IS_CMPT"],
+                    "diff_excerpt": "if (RelationIsSubPartitioned(rel) && DB_IS_CMPT(B_FORMAT)) {}",
+                })
+            # Add a non-reusable typo record that should be filtered out
+            rows.append({
+                "id": "DTS-DDL-TYPO",
+                "domain": "tablecmds_ddl",
+                "commits": ["bbbb000001"],
+                "commit_date": "2025-05-01",
+                "title": "fix code style typo",
+                "files": ["src/gausskernel/optimizer/commands/tablecmds.cpp"],
+                "functions": ["foo"],
+                "symbols": [],
+                "diff_excerpt": "",
+            })
+            (kdir / "evidence" / "tablecmds_ddl.jsonl").write_text(
+                "\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8"
+            )
+            rep = mine.mine_statistics(
+                knowledge_dir=kdir,
+                min_cochange_support=2,
+                min_hotspot_count=2,
+                min_feature_pair_support=2,
+                max_samples_per_cluster=2,
+            )
+            self.assertEqual(rep["summary"]["raw_evidence_scanned"], 5)
+            self.assertEqual(rep["summary"]["unique_learnable_commits"], 4)
+            self.assertEqual(rep["summary"]["rejected_non_learnable"], 1)
+            self.assertTrue(any(
+                "indexcmds.cpp" in c["file_a"] and "tablecmds.cpp" in c["file_b"] and c["support"] == 4
+                for c in rep["co_change_couplings"]
+            ))
+            self.assertTrue(any(h["function"] == "ATExecAlterColumnType" and h["dts_count"] == 4 for h in rep["function_hotspots"]))
+            self.assertTrue(any(
+                m["support"] == 4
+                for m in rep["feature_matrix"]
+            ))
+            sampled = mine.sample_representatives(rows[:4], max_samples=2)
+            self.assertEqual(len(sampled), 2)
+
+    def test_weekly_sync_detects_resynthesis_queue_and_writes_digest(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            repo = _make_mini_repo(root)
+            kdir = root / "knowledge"
+            (kdir / "evidence").mkdir(parents=True)
+            rows = [
+                {
+                    "id": f"DTS-TP-{i}",
+                    "domain": "threadpool",
+                    "commits": [f"cccc00000{i}"],
+                    "commit_date": f"2025-0{i}-10",
+                    "title": f"fix guc callback under threadpool #{i}",
+                    "files": ["src/common/backend/utils/misc/guc.cpp"],
+                    "functions": ["InitializeOneGUCOption"],
+                    "symbols": ["InitializeOneGUCOption", "g_instance"],
+                    "diff_excerpt": "InitializeOneGUCOption();",
+                }
+                for i in range(1, 7)
+            ]
+            (kdir / "evidence" / "threadpool.jsonl").write_text(
+                "\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8"
+            )
+            rep = weekly_sync.run_weekly_sync(
+                knowledge_dir=kdir,
+                repo=repo,
+                min_delta_to_resynth=5,
+                min_evidence=2,
+                execute=False,
+            )
+            self.assertIn("threadpool", [q["domain"] for q in rep["resynthesis_queue"]])
+            digest_path = Path(rep["digest_path"])
+            self.assertTrue(digest_path.is_file())
+            self.assertIn("DTS 知识库每周增量同步周报", digest_path.read_text(encoding="utf-8"))
+
+    def test_strict_paired_acceptance_gate_blocks_parse_error_illusion(self) -> None:
+        # Case 1: Arm A has parse_ok=False (0/0), Arm B hits (1/1) -> unpaired, must NOT count toward paired hits
+        # Case 2: All 3 arms parse_ok=True, A=1, B=1, C=1 -> paired tie (B=1, A=1, C=1) -> must be NO-GO!
+        cases = [
+            {
+                "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+                "arm_A": [{"parse_ok": False, "hit_gt": False, "findings": []}],
+                "arm_B": [{"parse_ok": True, "hit_gt": True, "cited_knowledge_ids": ["DOM-1"], "findings": [{}]}],
+                "arm_C": [{"parse_ok": True, "hit_gt": False, "findings": []}],
+            },
+            {
+                "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+                "arm_A": [{"parse_ok": True, "hit_gt": True, "findings": [{}]}],
+                "arm_B": [{"parse_ok": True, "hit_gt": True, "cited_knowledge_ids": ["DOM-1"], "findings": [{}]}],
+                "arm_C": [{"parse_ok": True, "hit_gt": True, "findings": [{}]}],
+            },
+        ]
+        totals = run_ab._summarize_totals(
+            cases,
+            negatives=[],
+            trained_files={"src/gausskernel/optimizer/commands/tablecmds.cpp"},
+        )
+        # Raw B_hits=2 > A_hits=1, BUT paired_B_hits=1 == paired_A_hits=1 == paired_C_hits=1
+        self.assertEqual(totals["B_hits"], 2)
+        self.assertEqual(totals["A_hits"], 1)
+        self.assertEqual(totals["paired_valid_trials"], 1)
+        self.assertEqual(totals["paired_A_hits"], 1)
+        self.assertEqual(totals["paired_B_hits"], 1)
+        self.assertEqual(totals["paired_C_hits"], 1)
+        self.assertEqual(totals["in_scope_paired_trials"], 1)
+        self.assertEqual(totals["in_scope_B_hits"], 1)
+        gate = run_ab.evaluate_acceptance_gate(totals)
+        self.assertTrue(gate["paired_only"])
+        self.assertEqual(gate["verdict"], "NO-GO")
+        self.assertFalse(gate["checks"]["B_beats_A_and_C_hits"])
 
 
 if __name__ == "__main__":

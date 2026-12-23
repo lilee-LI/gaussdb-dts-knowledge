@@ -2,13 +2,18 @@
   "schema_version": 1,
   "domains": {
     "tablecmds_ddl": {
-      "description": "DDL / ALTER TABLE / 表与索引命令、在线 DDL 与列存表定义约束",
+      "description": "DDL / ALTER TABLE / 表与索引命令、视图依赖与列存表定义约束",
       "path_prefixes": [
         "src/gausskernel/optimizer/commands/tablecmds.cpp",
-        "src/gausskernel/optimizer/commands/online_ddl/",
         "src/gausskernel/optimizer/commands/indexcmds.cpp",
         "src/gausskernel/optimizer/commands/typecmds.cpp",
         "src/common/backend/catalog/index.cpp"
+      ]
+    },
+    "online_ddl": {
+      "description": "在线 DDL 追加日志、合并分区与后台回放",
+      "path_prefixes": [
+        "src/gausskernel/optimizer/commands/online_ddl/"
       ]
     },
     "threadpool": {

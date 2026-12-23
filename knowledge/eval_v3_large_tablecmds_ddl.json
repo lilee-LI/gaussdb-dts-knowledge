@@ -1,0 +1,3267 @@
+{
+  "schema_version": 2,
+  "domain": "tablecmds_ddl",
+  "k": 1,
+  "provenance": {
+    "run_date_utc": "2026-12-23T04:36:58.694425+00:00",
+    "runner": "claude_cli",
+    "claude_cli_version": "2.1.310 (Claude Code)",
+    "requested_model": "default",
+    "observed_models": [
+      "deepseek-v4.1-flash[1m]"
+    ],
+    "prompt_sha256": "c8601dccddafd077cc2e4886364090c0c2661809cd2c6fdcb3426c97090a6ad4",
+    "placebo_sha256": "28cdc8dcbdf0f558beb843d7334af172c1ef8dd837b33901a204a2f3f777b938",
+    "kb_manifest_hashes": {
+      "L1_global": "00d6f04d4316be16653aa55fb73648c94ec46a5582c12457a19d23754548dbf7",
+      "L2_tablecmds_ddl": "ddc10b16454b3df6da77d23e4d3554de48e88b6be9673443da894991ee620280",
+      "L3_src/gausskernel/optimizer/commands/tablecmds.cpp": "b55358d0483188b04abe8fac531c4d6ff52e1953902d6ccbf98a31a512ecda4a"
+    },
+    "split_path": "knowledge\\audited_splits_large\\tablecmds_ddl.json",
+    "acceptance_gate": "B_hits > max(A_hits, C_hits) AND B_gt_C_cases > C_gt_B_cases AND B_cited_trials > 0 AND neg_B_total_findings <= neg_A_total_findings"
+  },
+  "gate": {
+    "verdict": "GO",
+    "checks": {
+      "B_beats_A_and_C_hits": true,
+      "B_beats_C_cases": true,
+      "B_has_verified_citations": true,
+      "B_no_extra_negative_fp": true
+    }
+  },
+  "totals": {
+    "A_hits": 10,
+    "A_valid_trials": 14,
+    "A_parse_errors": 2,
+    "A_cost": 3.542277,
+    "B_hits": 11,
+    "B_valid_trials": 16,
+    "B_parse_errors": 0,
+    "B_cost": 4.262365,
+    "B_cited_trials": 5,
+    "C_hits": 9,
+    "C_valid_trials": 16,
+    "C_parse_errors": 0,
+    "C_cost": 2.560141,
+    "B_gt_A_cases": 3,
+    "A_gt_B_cases": 2,
+    "B_gt_C_cases": 2,
+    "C_gt_B_cases": 0,
+    "neg_A_total_findings": 8,
+    "neg_B_total_findings": 7,
+    "neg_A_site_fp": 5,
+    "neg_B_site_fp": 5,
+    "neg_cases": 6
+  },
+  "holdout_cases": [
+    {
+      "id": "DTS-TABLECMDS_DDL-7a7c8e6d23",
+      "commit": "7a7c8e6d23",
+      "commit_date": "2026-05-21",
+      "subject": "fix: add missing return statement in ScanDeltaLogForMergePartition",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "gt_functions": [
+        "ScanDeltaLogForMergePartition"
+      ],
+      "gt_hunk_count": 1,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "1/1",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1352-1376",
+              "function": "ScanDeltaLogForMergePartition",
+              "cited_knowledge_ids": [],
+              "root_cause": "Function is declared `static bool` but has no return statement on any path (both the valid-ctid and invalid-ctid branches fall through to the closing brace), so falling off the end of a non-void function is undefined behavior and returns an indeterminate value to the caller.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "1394-1414",
+              "function": "OnlineDDLAppendScanDeltaLog",
+              "cited_knowledge_ids": [],
+              "root_cause": "`tmpCtid` is initialized to (0,1), and the ASSERT_CHECKING block requires the first scanned tuple's ctid to be adjacent to `tmpCtid` (`AreItemPointersAdjacent`). The first tuple in a heap delta log is at (0,1), which is not adjacent to (0,1), so the assertion fails on the first tuple; additionally, the `continue` at line 1408 can skip tuples without updating `tmpCtid`, further violating the adjacency invariant.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 5675,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 18022,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 5675,
+              "outputTokens": 18022,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.479949,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.479949,
+          "duration_ms": 106917
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1352-1376",
+              "function": "ScanDeltaLogForMergePartition",
+              "cited_knowledge_ids": [],
+              "root_cause": "Function is declared to return bool but every path falls off the end of the function without a return statement (both the deleted/not-deleted branches and the invalid-ctid branch). Reaching the end of a non-void function is undefined behavior and the caller reads an indeterminate return value, so its success/failure result is unreliable.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 6799,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 1477,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 6799,
+              "outputTokens": 1477,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.07111200000000001,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.07111200000000001,
+          "duration_ms": 12430
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1352-1376",
+              "function": "ScanDeltaLogForMergePartition",
+              "cited_knowledge_ids": [],
+              "root_cause": "Function is declared to return bool but has no return statement on any path (both the valid-ctid and invalid-ctid branches fall through to the closing brace). Calling this function produces undefined behavior, and any caller testing its return value gets an indeterminate result (compilers typically warn with -Wreturn-type). Either return the success status of OnlineDDLDeleteFromNewRelation (and false on the invalid-ctid path), or change the return type to void.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 4416,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 977,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4416,
+              "outputTokens": 977,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.046696999999999995,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.046696999999999995,
+          "duration_ms": 9955
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cbec7dc9d6",
+      "commit": "cbec7dc9d6",
+      "commit_date": "2026-05-16",
+      "subject": "Fix expression index function owner resolution",
+      "file": "src/common/backend/catalog/index.cpp",
+      "gt_functions": [
+        "check_func_user_created_walker",
+        "get_user_from_index_expressions",
+        "index_drop"
+      ],
+      "gt_hunk_count": 5,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "1/1",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2692-2705",
+              "function": "get_user_from_index_expressions",
+              "cited_knowledge_ids": [],
+              "root_cause": "The code gates on check_func_user_created_walker(), which recursively searches the whole expression tree for any user-created FuncExpr, but then only inspects the top-level node via IsA(lfirst(expr), FuncExpr) and uses its funcid. This mismatches deep detection with shallow handling: (1) a non-FuncExpr top-level expression such as OpExpr wrapping a user function (e.g. user_func(col) + 1) makes the walker return true while IsA is false, so the user function's owner is lost and InvalidOid is appended; (2) a built-in FuncExpr whose argument contains a user-created FuncExpr makes the walker return true while IsA is true, so the owner of the outer built-in function is recorded instead of the nested user function's owner. The resulting expressionUsers list is therefore wrong or missing owner OIDs.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2680-2680",
+              "function": "check_func_user_created_walker",
+              "cited_knowledge_ids": [],
+              "root_cause": "expression_tree_walker is called with (void*)node as the walker context instead of propagating the cxt parameter. Every recursive invocation therefore receives the wrong context (the parent node rather than the caller's context). It is currently masked only because this walker ignores cxt, but it breaks the walker contract and will produce incorrect behavior if context is ever used.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3521,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 3108,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3521,
+              "outputTokens": 3108,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.095497,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.095497,
+          "duration_ms": 21368
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [
+            "DOM-TABL-003"
+          ],
+          "findings": [
+            {
+              "line_range": "2691-2706",
+              "function": "get_user_from_index_expressions",
+              "cited_knowledge_ids": [
+                "DOM-TABL-003"
+              ],
+              "root_cause": "The walker detects a user-created function anywhere in the expression tree, but the owner extraction only inspects the top-level node with IsA(lfirst(expr), FuncExpr). For a nested user function (e.g. an OpExpr, cast/RelabelType, or a builtin wrapper such as lower(myfunc(a))), either InvalidOid is appended or the proowner of the outer builtin function (typically the bootstrap superuser) is recorded instead of the actual user function's owner. This misrecords expression function ownership used by the B-compat gs_init/owner-tracking path and can silently drop or misattribute user function owners.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 6862,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 3829,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 6862,
+              "outputTokens": 3829,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.130227,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.130227,
+          "duration_ms": 32458
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2691-2705",
+              "function": "get_user_from_index_expressions",
+              "cited_knowledge_ids": [],
+              "root_cause": "The code uses check_func_user_created_walker to recursively detect user-created functions anywhere in the expression tree, but then only inspects the top-level node with IsA(lfirst(expr), FuncExpr) and reads funcid from that top-level node. For a non-FuncExpr top-level expression (e.g. OpExpr) containing a nested user-created function, the walker returns true but the IsA check fails and InvalidOid is recorded, silently losing the user function. For a top-level built-in FuncExpr whose argument contains a user-created function, the walker returns true via recursion but the code records the built-in function's proowner instead of the nested user function's owner, misattributing the expression's user. The recursive walk result and the top-level-only extraction are inconsistent.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2680-2680",
+              "function": "check_func_user_created_walker",
+              "cited_knowledge_ids": [],
+              "root_cause": "expression_tree_walker is invoked with (void*)node instead of (void*)cxt as the walker context, so each recursive level replaces the context with the current node rather than propagating the caller's context. This breaks the walker context contract (cxt is currently unused, making the defect latent, but any use of cxt would observe a corrupted context).",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 4479,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 3266,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4479,
+              "outputTokens": 3266,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.104237,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.104237,
+          "duration_ms": 27581
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-05b72d9809",
+      "commit": "05b72d9809",
+      "commit_date": "2026-05-16",
+      "subject": "[bugfix] isprocedure in typecmds",
+      "file": "src/gausskernel/optimizer/commands/typecmds.cpp",
+      "gt_functions": [
+        "DefineObjectTypeBody"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "1/1",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "3071-3071",
+              "function": "DefineType",
+              "cited_knowledge_ids": [],
+              "root_cause": "`method->isProcedure && OBJECTTYPE_MEMBER_PROC` uses a non-zero enum constant as a boolean operand, so `ismemberprocedure` degenerates to `method->isProcedure` instead of checking whether the method/proctype is actually `OBJECTTYPE_MEMBER_PROC`. As a result, the return-type validation at line 3093 is silently skipped for every procedure (regardless of its protypekind), weakening the declared-vs-defined signature invariant.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 4167,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 7882,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4167,
+              "outputTokens": 7882,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.217885,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.217885,
+          "duration_ms": 45500
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "3071-3096",
+              "function": "DefineTypeBody",
+              "cited_knowledge_ids": [],
+              "root_cause": "`ismemberprocedure` is computed as `method->isProcedure && OBJECTTYPE_MEMBER_PROC`. `OBJECTTYPE_MEMBER_PROC` is a nonzero constant, so this reduces to `method->isProcedure` instead of comparing `method->typfunckind` against `OBJECTTYPE_MEMBER_PROC`. Consequently the return-type check at line 3093 is skipped for every procedure, even non-member procedures, allowing an invalid procedure return type to bypass validation.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 7759,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 7296,
+            "output_tokens": 17204,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 7759,
+              "outputTokens": 17204,
+              "cacheReadInputTokens": 7296,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.47254300000000005,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.47254300000000005,
+          "duration_ms": 102804
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "3071-3071",
+              "function": "CreateTypeBody",
+              "cited_knowledge_ids": [],
+              "root_cause": "The expression `method->isProcedure && OBJECTTYPE_MEMBER_PROC` omits the comparison against `method->typfunckind` (likely intended `method->typfunckind == OBJECTTYPE_MEMBER_PROC`). Since `OBJECTTYPE_MEMBER_PROC` is a non-zero constant, the condition degenerates to `method->isProcedure`, so `ismemberprocedure` is true for every procedure. At line 3093 this causes the return-type consistency check (`proc->prorettype != bodyreturntypeid`) to be skipped for all procedures instead of only member procedures, allowing type-body method declarations with mismatched return types to be accepted.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 5125,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 8347,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 5125,
+              "outputTokens": 8347,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.2343,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.2343,
+          "duration_ms": 46781
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cb5f5c56f5",
+      "commit": "cb5f5c56f5",
+      "commit_date": "2026-03-16",
+      "subject": "bugfix",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "gt_functions": [
+        "OnlineDDLOnlyCheckForPartitionedTable"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "1/1",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2642-2724",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "`index` is reset to 0 before the remain-pages `foreach` (line 2642), which increments it once per partition to N, but `index` is never reset before the subsequent `forthree` scan loop. As a result, lines 2694 and 2721 index `partitionScanIndexes` starting at N (out-of-bounds read and write, plus wrong per-partition scan positions) on every catch-up pass. The final loop at line 2743 does reset `index = 0`, confirming the omission at line 2675.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2706-2713",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The scan reinitialization calls `heapgetpage` with `rs_cblock` taken from the saved per-partition scan position while only checking `rs_nblocks != 0`. When a partition's scan has completed and its saved position points at the end block (`rs_cblock == rs_nblocks`), `heapgetpage` is invoked with a block equal to the relation block count, causing an invalid/out-of-bounds block access; the guard should verify `rs_cblock < rs_nblocks` and skip reinitialization when the scan is already complete.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 4425,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 5918,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4425,
+              "outputTokens": 5918,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.170075,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.170075,
+          "duration_ms": 33997
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2642-2725",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "In the while catchup loop, `index` is reset to 0 for the page-counting `foreach` (line 2642) and left at N (number of partitions) after that loop finishes. The subsequent `forthree` loop (line 2680) reuses `index` without resetting it, so it reads `partitionScanIndexes[N]`, `partitionScanIndexes[N+1]`, ... (line 2694) and writes back to the same out-of-range slots (line 2721), causing out-of-bounds heap reads/writes on `partitionScanIndexes` every iteration.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2706-2715",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "When a partition has already been scanned (`*oldTableScanTimes > 0`), the scan descriptor is reinitialized with `rs_cblock = ItemPointerGetBlockNumberNoCheck(&appender->oldTableScanIdx)` and `heapgetpage` is called whenever `rs_nblocks != 0`, without checking `rs_cblock < rs_nblocks`. For a partition whose scan has reached the end of the relation (cblock == nblocks, which the remaining-pages logic at 2650-2654 treats as 0 remaining), this calls `heapgetpage` with an out-of-range block, violating its `block < rs_nblocks` invariant and reading an invalid page.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3670,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4096,
+            "output_tokens": 2400,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3670,
+              "outputTokens": 2400,
+              "cacheReadInputTokens": 4096,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.080398,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.080398,
+          "duration_ms": 14701
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2675-2725",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "`index` is not reset to 0 before the `forthree` loop. The preceding `foreach` loop (lines 2642-2657) leaves `index == list_length(oldPartRelationList)`, so every `partitionScanIndexes[index]` read (line 2694) and write (line 2721) indexes past the end of the array (indices N..2N-1), causing out-of-bounds heap read/write and corrupting the saved scan positions. The final loop at line 2743 correctly resets `index = 0`, confirming the omission here.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2709-2713",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "After setting `rs_cblock` from the saved scan index, the code calls `heapgetpage` whenever `rs_nblocks != 0` without verifying `rs_cblock < rs_nblocks`. The remaining-pages calculation at lines 2650-2654 explicitly anticipates `currentBlock >= totalBlocks` (saved index at/after end of relation), so this can invoke `heapgetpage` with a block number beyond the relation's last block, violating heapgetpage's page < rs_nblocks invariant (assert failure or out-of-range buffer read).",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3335,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 3918,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3335,
+              "outputTokens": 3918,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.11564899999999999,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.11564899999999999,
+          "duration_ms": 23178
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-93fea0250b",
+      "commit": "93fea0250b",
+      "commit_date": "2026-03-14",
+      "subject": "online ddl log fix",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "gt_functions": [
+        "OnlineDDLOnlyCheck"
+      ],
+      "gt_hunk_count": 1,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "0/1",
+      "arm_C_placebo_hits": "0/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 3,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2857-2858",
+              "function": "create_estate_for_relation",
+              "cited_knowledge_ids": [],
+              "root_cause": "ExecInitExtraTupleSlot is passed rel->rd_tam_ops (table access method operations pointer) instead of the relation tuple descriptor (RelationGetDescr(rel)/rel->rd_att). The trigger tuple slot is therefore initialized without the correct tuple descriptor/slot type, so trigger execution can access invalid tuple metadata or crash.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2813-2824",
+              "function": "OnlineDDLOnlyCheck",
+              "cited_knowledge_ids": [],
+              "root_cause": "The negated isPartitioned condition does not imply appender->oldRelation != NULL. Any state with oldRelation == NULL but e.g. newOidList != NIL or oldPartitionList == NIL falls into the normal-table branch; the Assert is compiled out in release builds and OnlineDDLOnlyCheckForNormalTable dereferences a NULL oldRelation.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "2789-2805",
+              "function": "OnlineDDLOnlyCheck (cleanup block)",
+              "cited_knowledge_ids": [],
+              "root_cause": "oldTableScanList and oldPartRelationList List containers are never freed with list_free after their elements are ended/closed, while oldTableScanTimesList is freed. This leaks the list cells/nodes on each call.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 183,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 6912,
+            "output_tokens": 31069,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 183,
+              "outputTokens": 31069,
+              "cacheReadInputTokens": 6912,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.7810960000000001,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.7810960000000001,
+          "duration_ms": 159828
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2773,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4096,
+            "output_tokens": 7751,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2773,
+              "outputTokens": 7751,
+              "cacheReadInputTokens": 4096,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.20968799999999999,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.20968799999999999,
+          "duration_ms": 45998
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2438,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 1578,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2438,
+              "outputTokens": 1578,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.052663999999999996,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.052663999999999996,
+          "duration_ms": 12015
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-b9c911a46d",
+      "commit": "b9c911a46d",
+      "commit_date": "2026-03-14",
+      "subject": "fix dead loop",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "gt_functions": [
+        "OnlineDDLAppendForMergePartition",
+        "OnlineDDLAppendForPartitionedTable",
+        "OnlineDDLOnlyCheckForPartitionedTable"
+      ],
+      "gt_hunk_count": 15,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "1/1",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1959-1968",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "`deltaLogRemainPages` and `totalOldTableRemainPages` are declared and zero-initialized inside the `while (true)` body, so on every iteration the termination check at line 1963 evaluates `0 <= ONLINE_DDL_APPENDER_MAX_FINISH_PAGES - 0`, which is always true. As a result, the catch-up loop exits after the first iteration whenever `!firstScan`, and any page counts updated later in the body are discarded; the counters must be declared outside the loop and carried across iterations.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "1978-1985",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "When resuming the delta-log scan, `heapgetpage()` is called on `heapScan->rs_base.rs_cblock` before `heapScan->rs_base.rs_nblocks` is refreshed from `RelationGetNumberOfBlocks(appender->deltaRelation)`. `heapgetpage` validates/uses `rs_nblocks` to decide whether the requested block is in range, so the call operates on a stale (typically 0 or previous-scan) block count, causing the page to be skipped or an assertion/out-of-range read; `rs_nblocks` must be set before calling `heapgetpage`.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3750,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 2530,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3750,
+              "outputTokens": 2530,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.082,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.082,
+          "duration_ms": 16609
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1960-1968",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "`deltaLogRemainPages` and `totalOldTableRemainPages` are declared and initialized to 0 inside the `while (true)` loop body, so on every iteration the finish check `deltaLogRemainPages <= ONLINE_DDL_APPENDER_MAX_FINISH_PAGES - totalOldTableRemainPages` evaluates to `0 <= MAX` (always true). Any values accumulated later in the loop body are discarded at the next iteration. Consequently, once `firstScan` becomes false, the loop unconditionally breaks on the very next iteration regardless of remaining pages, defeating the max-finish-pages catchup termination and potentially exiting before all old-table/delta-log data is copied.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "1981-1984",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "When resuming the delta-log heap scan, `heapgetpage()` is invoked with the saved block number before `rs_base.rs_nblocks` is refreshed from `RelationGetNumberOfBlocks(appender->deltaRelation)` and before `rs_base.rs_inited` is set. `heapgetpage` validates/asserts the page against `rs_nblocks` (and relies on scan state), so if the delta relation has grown since the scan began, the stale `rs_nblocks` can trigger an out-of-range assertion/error or read an inconsistent page; `rs_nblocks` must be updated before calling `heapgetpage`.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 2995,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4096,
+            "output_tokens": 4412,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2995,
+              "outputTokens": 4412,
+              "cacheReadInputTokens": 4096,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.127323,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.127323,
+          "duration_ms": 25497
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1959-1968",
+              "function": "OnlineDDLAppendRewritePartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "deltaLogRemainPages and totalOldTableRemainPages are declared and initialized to 0 at the top of every while-loop iteration, then immediately tested in the break condition `deltaLogRemainPages <= ONLINE_DDL_APPENDER_MAX_FINISH_PAGES - totalOldTableRemainPages`. Because the condition is evaluated before any assignment and the variables are re-zeroed each iteration, it reduces to `0 <= MAX` and is always true whenever `!firstScan`. Consequently the catchup loop always breaks on the second iteration instead of based on actual remaining page counts, prematurely terminating catchup and leaving delta-log/partition rows unmerged (and making any later assignments to these variables within the body ineffective). The variables should be declared outside the loop (or the check moved after they are computed from the actual scans).",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 2660,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 1698,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2660,
+              "outputTokens": 1698,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.056774,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.056774,
+          "duration_ms": 12153
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-d2462630f9",
+      "commit": "d2462630f9",
+      "commit_date": "2026-03-13",
+      "subject": "fix dead lock",
+      "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "gt_functions": [
+        "mergePartitionHeapData"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 1,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/0",
+      "arm_B_hits": "0/1",
+      "arm_C_placebo_hits": "0/1",
+      "arm_A": [
+        {
+          "parse_ok": false,
+          "error": "Command '['C:\\\\Users\\\\HUAWEI\\\\AppData\\\\Roaming\\\\npm\\\\node_modules\\\\@anthropic-ai\\\\claude-code\\\\bin\\\\claude.exe', '-p', '--output-format', 'json', '--max-turns', '1', '--tools', '']' timed out after 180 seconds",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {},
+          "model_usage": {},
+          "cost_usd": 0.0,
+          "duration_ms": 0
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "27925-27934",
+              "function": "mergePartitionHeapData",
+              "cited_knowledge_ids": [],
+              "root_cause": "In step 3.2, partitionOpen() leaves srcPartition->pd_smgr unopened (smgr is lazily opened via PartitionOpenSmgr), but smgrexists() is called directly on srcPartition->pd_smgr without first invoking PartitionOpenSmgr(srcPartition), unlike step 3.3 at line 27972. This dereferences a NULL SMgrRelation while checking VISIBILITYMAP/FSM forks, causing a crash during partition merge.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 8734,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 14550,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 8734,
+              "outputTokens": 14550,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.40742,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.40742,
+          "duration_ms": 102666
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "27893-27893",
+              "function": "mergePartitionHeapData",
+              "cited_knowledge_ids": [],
+              "root_cause": "partitionOpen is called without the bucketId argument (3-arg form), whereas the same function's other calls at 27925 and 27969 pass bucketId (and relation_open/index_open at 27860-27861/27896-27897 also pass bucketId). For bucket tables this opens the default/wrong bucket partition, so pd_part->reltoastrelid (and hence the srcPartToastRel opened at 27896) can resolve to the wrong bucket's toast table, making replaceRepeatChunkId deduplicate chunk_ids against the wrong toast relation and corrupting toast references during the merge.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 5621,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 2250,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 5621,
+              "outputTokens": 2250,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.084547,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.084547,
+          "duration_ms": 15152
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-5efcb3c696",
+      "commit": "5efcb3c696",
+      "commit_date": "2026-03-12",
+      "subject": "fix lose data",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "gt_functions": [
+        "OnlineDDLAppendScanOldTableWithPartitioning"
+      ],
+      "gt_hunk_count": 1,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "1/1",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1722-1727",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "Subpartition routing always calls heapTupleGetPartitionOid(partRel, copyedTuple, ..., true), unlike the top-level path at lines 1700-1716 which checks PartExprKeyIsNull and evaluates the partition expression. For a subpartition key containing an expression, the tuple is therefore routed using raw attribute values instead of the evaluated expression result, selecting the wrong subpartition or failing.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "1707-1715",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The tuple slot is populated by directly assigning slot->tts_tuple = copyedTuple instead of using ExecStoreHeapTuple/ExecStoreTuple. MakeSingleTupleTableSlot initializes the slot with TTS_FLAG_EMPTY set and invalid tts_tableOid; direct assignment leaves the slot marked empty and skips the normal flag/tableOid setup, so ComputePartKeyExprTuple or slot attribute access can treat the slot as empty (error/assert) or access an invalid table OID.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3248,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 9817,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3248,
+              "outputTokens": 9817,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.261857,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.261857,
+          "duration_ms": 71421
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 3,
+          "cited_knowledge_ids": [
+            "GLB-003"
+          ],
+          "findings": [
+            {
+              "line_range": "1707-1716",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The expression-partition-key slot is populated by raw assignment `slot->tts_tuple = copyedTuple` instead of ExecStoreHeapTuple/ExecStoreTuple. MakeSingleTupleTableSlot leaves the slot marked empty (TTS_FLAG_EMPTY / tts_nvalid=0) and does not set the ownership flag, so ComputePartKeyExprTuple's slot_getattr either sees an empty slot (fails or reads stale tts_values) or, when the slot is cleared by ExecDropSingleTupleTableSlot, the slot may free copyedTuple while the code still uses copyedTuple afterwards (line 1735 OnlineDDLInsertOpt, and heapTupleGetPartitionOid at 1723) — a use-after-free/double-free of the inserted tuple.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "1731-1759",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "appender->newRelation is temporarily swapped to the target leaf partition for the insert (lines 1731-1737) and restored to the partitioned parent before the post-loop fixups. Consequently heap_sync (lines 1748-1751) and CopyTempAutoIncrement (line 1758) operate on the partitioned parent, which has no storage, instead of the partition/subpartition that actually received the tuples. When TABLE_INSERT_SKIP_WAL or enable_heap_bcm_data_replication() is set, the partition heap is never synced (data loss risk on crash), and the temporary-table auto-increment cache is updated for the wrong relfilenode.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "1731-1737",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [
+                "GLB-003"
+              ],
+              "root_cause": "The save/restore of appender->newRelation around OnlineDDLInsertOpt is not exception-safe: if OnlineDDLInsertOpt raises an error (longjmp), appender->newRelation is left pointing at the transient fake partition relation partRel, and FakeRelationCacheDestroy(partRelHTAB) at line 1765 is bypassed, leaking the fake-relation hash/locks and leaving a dangling relation pointer in the appender.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 161,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 13824,
+            "output_tokens": 21109,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 161,
+              "outputTokens": 21109,
+              "cacheReadInputTokens": 13824,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.535442,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.535442,
+          "duration_ms": 118580
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 3,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1707-1715",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "In the expression-partition-key branch, slot->tts_tuple is assigned directly instead of via ExecStoreHeapTuple/ExecStoreTuple. This leaves the slot's TTS_FLAG_EMPTY and tts_nvalid state inconsistent, so ComputePartKeyExprTuple's attribute access through the slot can assert or read invalid slot state; it also bypasses the slot's tuple ownership/clear semantics when ExecDropSingleTupleTableSlot runs, risking incorrect tuple lifetime handling.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "1739-1742",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "CompareItemPointer is used as an equality test, so this branch only executes when oldTableScanIdx already equals oldTableCtid; ItemPointerSet then writes the same value back. When the scan ctid actually differs, oldTableScanIdx is never updated, leaving the scan position stale for resume/delta-log logic.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "1746-1758",
+              "function": "OnlineDDLAppendForPartitionTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "For partitioned tables appender->newRelation is restored to the partitioned parent at line 1737, so heap_sync is called only on the parent rather than on the partition/subpartition relations actually written under TABLE_INSERT_SKIP_WAL or BCM replication. The written partition heap files are therefore not synced (and heap_sync on a partitioned relation has no storage of its own), risking data loss or corruption after a crash.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3075,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 6144,
+            "output_tokens": 27121,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3075,
+              "outputTokens": 27121,
+              "cacheReadInputTokens": 6144,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.696472,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.696472,
+          "duration_ms": 144681
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-c11c0694a6",
+      "commit": "c11c0694a6",
+      "commit_date": "2026-03-02",
+      "subject": "修复添加自增列失败的问题",
+      "file": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+      "gt_functions": [
+        "columnIsExist"
+      ],
+      "gt_hunk_count": 1,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/1",
+      "arm_B_hits": "0/1",
+      "arm_C_placebo_hits": "0/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2266-2284",
+              "function": "columnIsExist",
+              "cited_knowledge_ids": [],
+              "root_cause": "The function compares the index column's collation against the type's default collation (pg_type.typcollation) rather than the column's actual collation (attTup->attcollation). For a column declared with an explicit COLLATE different from its type default, a matching index collation is misclassified as non-matching (and a non-matching one as matching), so column existence/collation equality is decided incorrectly.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2277-2284",
+              "function": "columnIsExist",
+              "cited_knowledge_ids": [],
+              "root_cause": "When a matching column name is found with a collation that does not match, the function immediately returns false instead of continuing the foreach loop. If indexParams contains duplicate entries for the same column with different collations, a later matching entry is never examined and the column is wrongly reported as absent.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3014,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 2265,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3014,
+              "outputTokens": 2265,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.071887,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.071887,
+          "duration_ms": 15830
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2266-2284",
+              "function": "columnIsExist",
+              "cited_knowledge_ids": [],
+              "root_cause": "When an IndexElem specifies an explicit collation, the column's effective collation is resolved from pg_type.typcollation (the type's default collation) instead of Form_pg_attribute.attcollation (the column's actual collation). For a column declared with an explicit COLLATE (e.g., a text COLLATE \"C\"), the comparison against the type default (e.g., default collation) is wrong in both directions: an index element with the column's real collation is rejected (returns false), and an index element with the type default collation is accepted even though the column's collation differs, breaking the partition-key/index collation match check.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 6739,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 6928,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 6739,
+              "outputTokens": 6928,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.206895,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.206895,
+          "duration_ms": 39859
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 3972,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 1464,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3972,
+              "outputTokens": 1464,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.056651999999999994,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.056651999999999994,
+          "duration_ms": 14265
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-a2d287969d",
+      "commit": "a2d287969d",
+      "commit_date": "2026-02-27",
+      "subject": "bugfix online ddl append memory leak",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "gt_functions": [
+        "OnlineDDLAppendScanOldTable",
+        "OnlineDDLInsertIntoNewRelationAlterMode"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "0/1",
+      "arm_C_placebo_hits": "0/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 3,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "1180-1181",
+              "function": "OnlineDDLDeleteFromNewRelation",
+              "cited_knowledge_ids": [],
+              "root_cause": "tableam_tuple_delete is invoked with SnapshotNow as the visibility snapshot (alongside InvalidSnapshot crosscheck and GetCurrentCommandId(true)). SnapshotNow ignores the active transaction snapshot and command-id visibility, so the delete can target a tuple version that is not visible to the current snapshot/command (e.g. a concurrently committed version), violating MVCC and leading to deletion of the wrong row version.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "1180-1188",
+              "function": "OnlineDDLDeleteFromNewRelation",
+              "cited_knowledge_ids": [],
+              "root_cause": "The TM_Result returned by tableam_tuple_delete is stored in `res` but never tested before the function proceeds to populate ExecIndexTuplesState (and later maintain indexes/ctid map). On TM_Updated/TM_SelfModified/TM_Invisible/TM_Deleted, the code still treats the tuple as deleted and performs index deletion, leaving indexes and the ctid map inconsistent with the heap.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "1138-1145",
+              "function": "OnlineDDLInsertIntoNewRelation",
+              "cited_knowledge_ids": [],
+              "root_cause": "ResetExprContext(econtext) is called before the `values`/`isnull` arrays are reinitialized for the next iteration. If these arrays were allocated in econtext's per-tuple memory, the reset frees them and the subsequent memset_s at lines 1141-1144 writes through dangling pointers (use-after-free/heap corruption), and later iterations read freed/garbage datum arrays.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3695,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 12071,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3695,
+              "outputTokens": 12071,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.32025000000000003,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.32025000000000003,
+          "duration_ms": 87122
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 124,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 6912,
+            "output_tokens": 8695,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 124,
+              "outputTokens": 8695,
+              "cacheReadInputTokens": 6912,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.22145099999999998,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.22145099999999998,
+          "duration_ms": 51977
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2605,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 6123,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2605,
+              "outputTokens": 6123,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.167124,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.167124,
+          "duration_ms": 37019
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-114586d245",
+      "commit": "114586d245",
+      "commit_date": "2026-02-12",
+      "subject": "bugfix AtCCI_LocalCache core",
+      "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "gt_functions": [
+        "ATController"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 1,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/1",
+      "arm_B_hits": "1/1",
+      "arm_C_placebo_hits": "0/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "8546-8573",
+              "function": "AlterTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "When `!enableOnlineDDL`, `rel` is closed at line 8547 via `relation_close(rel, NoLock)`, which may drop the last reference and free the Relation. The `doRedistribute` block then dereferences the stale pointer via `RelationGetRelid(rel)` at line 8565 (use-after-close). Redistribution typically runs without `concurrently`, so `enableOnlineDDL` is false and this path is reachable; the relid should be captured before closing `rel`.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3386,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 256,
+            "output_tokens": 2049,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3386,
+              "outputTokens": 2049,
+              "cacheReadInputTokens": 256,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.068283,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.068283,
+          "duration_ms": 13645
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "8546-8565",
+              "function": "ATController",
+              "cited_knowledge_ids": [],
+              "root_cause": "relation_close(rel, NoLock) releases the relation reference at line 8547 when online DDL is disabled, but the PGXC redistribution block then dereferences the closed Relation pointer via RelationGetRelid(rel) at line 8565. For normal ALTER TABLE ... DISTRIBUTE BY (doRedistribute true, enableOnlineDDL false), this is a use-after-close/undefined behavior bug; the relid should be saved before closing or obtained without dereferencing the released relation.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3233,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4096,
+            "output_tokens": 8701,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3233,
+              "outputTokens": 8701,
+              "cacheReadInputTokens": 4096,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.23573800000000003,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.23573800000000003,
+          "duration_ms": 58253
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 4245,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 646,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4245,
+              "outputTokens": 646,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.037566999999999996,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.037566999999999996,
+          "duration_ms": 8016
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-540f7bc330",
+      "commit": "540f7bc330",
+      "commit_date": "2026-02-10",
+      "subject": "core_bugfix",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "gt_functions": [
+        "OnlineDDLAppendForMergePartition"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "1/1",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 3,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2337-2344",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "When reinitializing a partition's heap scan, heapgetpage() is called (line 2341, and identically at 2416) BEFORE rs_nblocks is refreshed from RelationGetNumberOfBlocks() (line 2342/2417). heapgetpage() asserts page < scan->rs_nblocks and relies on the valid relation size, so it runs against a stale rs_nblocks (possibly smaller than the saved scan block, since the old partition may have grown) and can trip the assertion or index an out-of-range page. The analogous delta-log block at 2372-2376 updates rs_nblocks first, confirming the ordering is wrong here.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2369-2379",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "The final delta-log reinitialization unconditionally asserts !rs_inited and overwrites rs_cblock, ignoring the deltaLogScanFinished result captured at line 2303. If the last OnlineDDLAppendScanDeltaLog() call returned false (scan left mid-progress because the append limit was hit), the scan is still initialized: the Assert fires in debug builds, and in release heapgetpage() is invoked on a live scan whose buffer/state is still active. Additionally, heapgetpage() is called whenever rs_nblocks != 0 without checking rs_cblock < rs_nblocks, so if appender->deltaLogScanIdx sits at the end-of-relation block (== rs_nblocks) it reads an invalid page.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "2362-2449",
+              "function": "OnlineDDLAppendPartitionedTable",
+              "cited_knowledge_ids": [],
+              "root_cause": "AccessExclusiveLock is taken on each old partition (2362-2366) for the 'last append before commit', but heap_close(oldPartRelation, AccessExclusiveLock) at 2448 calls relation_close with a non-NoLock mode, which releases that AccessExclusiveLock before the function returns and before the transaction commits. This leaves a window after the final scan in which concurrent DML can insert into the old partitions, so those rows are never appended to the new relation and are lost when the merge completes. The newRelation close uses NoLock (retaining its lock), which suggests the old-partition unlock is unintended.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 4864,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 11965,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4864,
+              "outputTokens": 11965,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.323445,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.323445,
+          "duration_ms": 76144
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [
+            "GLB-003"
+          ],
+          "findings": [
+            {
+              "line_range": "2340-2343",
+              "function": "OnlineDDLAppendForMergePartition",
+              "cited_knowledge_ids": [],
+              "root_cause": "Partition scan re-initialization calls heapgetpage() before assigning rs_base.rs_nblocks (and without the nblocks != 0 / cblock < nblocks guard used for the delta log scan at 2372-2376). heapgetpage asserts page < rs_nblocks and uses rs_nblocks for page access, so with a stale/zero rs_nblocks this triggers the assertion or reads an invalid block (e.g. empty or already-finished partition). The identical ordering defect is duplicated in the final append loop at 2415-2418.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2438-2449",
+              "function": "OnlineDDLAppendForMergePartition",
+              "cited_knowledge_ids": [
+                "GLB-003"
+              ],
+              "root_cause": "Cleanup frees oldTableScanTimesList (and its ints), ends all table scans, and closes all partition relations, but never calls list_free() on oldTableScanList or oldPartRelationList. Those list containers allocated for the per-partition arrays are leaked on the normal return path.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 8205,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 15596,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 8205,
+              "outputTokens": 15596,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.430925,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.430925,
+          "duration_ms": 111089
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "2338-2343",
+              "function": "OnlineDDLAppendPartitionedTable (merge loop)",
+              "cited_knowledge_ids": [],
+              "root_cause": "heapgetpage() is called while rs_cblock is set to the resume block but before rs_nblocks is refreshed from RelationGetNumberOfBlocks(). heapgetpage validates/uses scan->rs_nblocks (Assert(page < rs_nblocks)); with stale/zero rs_nblocks this trips the assertion or misbehaves. The ordering should match the delta-log block at lines 2372-2375, where rs_nblocks is assigned before heapgetpage.",
+              "confidence": "high"
+            },
+            {
+              "line_range": "2413-2418",
+              "function": "OnlineDDLAppendPartitionedTable (final append loop)",
+              "cited_knowledge_ids": [],
+              "root_cause": "Same ordering defect in the final per-partition rescan: heapScan->rs_base.rs_cblock is set and heapgetpage() is invoked before rs_nblocks is updated from RelationGetNumberOfBlocks(oldPartRelation). Since heapgetpage asserts/uses rs_nblocks, the scan can abort or read against a stale block count; rs_nblocks must be set before heapgetpage, as done at lines 2372-2375.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 5822,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 3653,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 5822,
+              "outputTokens": 3653,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.120435,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.120435,
+          "duration_ms": 24339
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-f2ee7df982",
+      "commit": "f2ee7df982",
+      "commit_date": "2026-02-07",
+      "subject": "修复default_collation和enable_multi_charset若干问题",
+      "file": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+      "gt_functions": [
+        "ComputeIndexAttrs"
+      ],
+      "gt_hunk_count": 1,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/1",
+      "arm_B_hits": "0/1",
+      "arm_C_placebo_hits": "0/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 4733,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2432,
+            "output_tokens": 16750,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4733,
+              "outputTokens": 16750,
+              "cacheReadInputTokens": 2432,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.44363100000000005,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.44363100000000005,
+          "duration_ms": 100074
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 6904,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 8232,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 6904,
+              "outputTokens": 8232,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.24031999999999998,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.24031999999999998,
+          "duration_ms": 51880
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 4521,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 299,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4521,
+              "outputTokens": 299,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.03008,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.03008,
+          "duration_ms": 5422
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-1e6be99bd7",
+      "commit": "1e6be99bd7",
+      "commit_date": "2026-01-20",
+      "subject": "修复部分内存泄漏问题",
+      "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "gt_functions": [
+        "CheckIntervalValue"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 1,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "1/1",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "24529-24538",
+              "function": "CheckIntervalValue",
+              "cited_knowledge_ids": [],
+              "root_cause": "The DATE partition interval validation only checks `interval->time != 0` and ignores `interval->month`. An interval such as '1 month' (or '1 month 1 day') decomposes with `month != 0`, `day` set, and `time == 0`, so it passes the check even though the code requires the interval to be an integer multiple of days. The condition should also reject `interval->month != 0`.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3800,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 1392,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3800,
+              "outputTokens": 1392,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.0538,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.0538,
+          "duration_ms": 12142
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "24529-24537",
+              "function": "CheckIntervalValue",
+              "cited_knowledge_ids": [],
+              "root_cause": "The DATE-type interval validation only rejects intervals with a non-zero time component (interval->time != 0) and ignores the months field. An interval such as '1 month' has time == 0 and passes the check even though it is not an integer multiple of days, violating the stated constraint and producing an invalid DATE interval partition.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 7103,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 952,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 7103,
+              "outputTokens": 952,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.059507,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.059507,
+          "duration_ms": 10764
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "24529-24538",
+              "function": "CheckIntervalValue",
+              "cited_knowledge_ids": [],
+              "root_cause": "The validation for DATE interval partition keys only rejects intervals whose `time` component is non-zero, ignoring the `month` component. An interval such as '1 month' or '1 year' has `month != 0`, `day == 0`, and `time == 0`, so it passes this check even though the error message requires the interval to be an integer multiple of days.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 4502,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 256,
+            "output_tokens": 2947,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4502,
+              "outputTokens": 2947,
+              "cacheReadInputTokens": 256,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.09631300000000001,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.09631300000000001,
+          "duration_ms": 21652
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-f0ee705f87",
+      "commit": "f0ee705f87",
+      "commit_date": "2026-01-05",
+      "subject": "修复reindex相关问题",
+      "file": "src/common/backend/catalog/index.cpp",
+      "gt_functions": [
+        "reindex_indexpart_internal"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/1",
+      "arm_B_hits": "1/1",
+      "arm_C_placebo_hits": "0/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 3406,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 6216,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3406,
+              "outputTokens": 6216,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.172622,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.172622,
+          "duration_ms": 41683
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [
+            "DOM-TABL-003"
+          ],
+          "findings": [
+            {
+              "line_range": "5395-5401",
+              "function": "reindex_indexpart_internal",
+              "cited_knowledge_ids": [
+                "DOM-TABL-003"
+              ],
+              "root_cause": "After rebuilding an index partition and calling ATExecSetIndexUsableState(PartitionRelationId, indexPartId, true), the parent partitioned index iRel is never re-marked and no CacheInvalidateRelcache(iRel) notification is sent. rd_ind_partition_all_usable in the parent index's relcache entry (and any PBE/plan cache using it) can remain stale after the partition's indisusable flag changes, so other sessions may keep treating the parent index as unusable (or usable) incorrectly.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "5429-5432",
+              "function": "ReindexGlobalIndexInternal",
+              "cited_knowledge_ids": [
+                "DOM-TABL-003"
+              ],
+              "root_cause": "ReindexGlobalIndexInternal resets the index's indisusable state via ATExecSetIndexUsableState(IndexRelationId, iRel->rd_id, true) but does not send CacheInvalidateRelcache(ByRelid(iRel->rd_id)) after changing pg_index/pg_partition usability, leaving other backends' relcache and PBE plans with stale index-availability metadata.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 6747,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 5462,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 6747,
+              "outputTokens": 5462,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.17047700000000002,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.17047700000000002,
+          "duration_ms": 36595
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 4748,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 1047,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4748,
+              "outputTokens": 1047,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.049915,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.049915,
+          "duration_ms": 9920
+        }
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-6ae706fd72",
+      "commit": "6ae706fd72",
+      "commit_date": "2026-01-04",
+      "subject": "修复包含swcb的视图自动恢复失败的问题",
+      "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "gt_functions": [
+        "GetCreateViewCommand",
+        "GetOriginalViewQuery",
+        "GetRefreshedViewQuery",
+        "UpdateAttrAndRewriteForView",
+        "UpdatePgrewriteForView"
+      ],
+      "gt_hunk_count": 11,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 1,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/0",
+      "arm_B_hits": "1/1",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": false,
+          "error": "Command '['C:\\\\Users\\\\HUAWEI\\\\AppData\\\\Roaming\\\\npm\\\\node_modules\\\\@anthropic-ai\\\\claude-code\\\\bin\\\\claude.exe', '-p', '--output-format', 'json', '--max-turns', '1', '--tools', '']' timed out after 180 seconds",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {},
+          "model_usage": {},
+          "cost_usd": 0.0,
+          "duration_ms": 0
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [
+            "GLB-004"
+          ],
+          "findings": [
+            {
+              "line_range": "12936-12937",
+              "function": "UpdatePgrewriteForView",
+              "cited_knowledge_ids": [],
+              "root_cause": "systable_getnext(rewrite_scan) 的返回值 rewrite_tup 未做 HeapTupleIsValid 校验就直接 GETSTRUCT(rewrite_tup) 取 Form_pg_rewrite；当 pg_rewrite 中找不到 rw_oid 对应元组（如视图被并发删除或改写规则缺失）时，GETSTRUCT 对 NULL 解引用导致空指针崩溃。同文件 GetRefreshedViewQuery/上一函数均做了有效性检查，此处遗漏。",
+              "confidence": "high"
+            },
+            {
+              "line_range": "12946-12949",
+              "function": "UpdatePgrewriteForView",
+              "cited_knowledge_ids": [
+                "GLB-004"
+              ],
+              "root_cause": "对 pg_rewrite 元组执行 simple_heap_update + CatalogUpdateIndexes 修改 ev_action 后，仅调用 CommandCounterIncrement()，未发送 CacheInvalidateRelcache/CacheInvalidateRelcacheByRelid(ev_class)（及相应的 GSC 失效通知）。CommandCounterIncrement 只处理已入队的失效消息，不会自动为 pg_rewrite 的写入生成失效；其他会话与备机的 relcache 会长期保留旧的视图重写规则（rd_rules），读写该视图时仍使用过期 ev_action，造成元数据不一致。",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 5691,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 12288,
+            "output_tokens": 25132,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 5691,
+              "outputTokens": 25132,
+              "cacheReadInputTokens": 12288,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.662899,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.662899,
+          "duration_ms": 164776
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "12936-12937",
+              "function": "UpdatePgrewriteForView",
+              "cited_knowledge_ids": [],
+              "root_cause": "systable_getnext() result is not checked with HeapTupleIsValid() before GETSTRUCT(rewrite_tup); if the pg_rewrite tuple for rw_oid is missing (or the scan returns no tuple), GETSTRUCT dereferences NULL and crashes instead of raising the expected elog(ERROR) (cf. lines 12873-12875 in the preceding function, which does perform this check).",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 4201,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 8320,
+            "output_tokens": 23422,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4201,
+              "outputTokens": 23422,
+              "cacheReadInputTokens": 8320,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.610715,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.610715,
+          "duration_ms": 145418
+        }
+      ]
+    }
+  ],
+  "post_fix_negatives": [
+    {
+      "id": "DTS-TABLECMDS_DDL-7a7c8e6d23",
+      "commit": "7a7c8e6d23",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "arm_A_finding_count": 2,
+      "arm_A_site_fp": true,
+      "arm_B_finding_count": 1,
+      "arm_B_site_fp": false,
+      "arm_B_cited_knowledge_ids": []
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cbec7dc9d6",
+      "commit": "cbec7dc9d6",
+      "file": "src/common/backend/catalog/index.cpp",
+      "arm_A_finding_count": 1,
+      "arm_A_site_fp": true,
+      "arm_B_finding_count": 1,
+      "arm_B_site_fp": true,
+      "arm_B_cited_knowledge_ids": [
+        "DOM-TABL-003"
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-05b72d9809",
+      "commit": "05b72d9809",
+      "file": "src/gausskernel/optimizer/commands/typecmds.cpp",
+      "arm_A_finding_count": 0,
+      "arm_A_site_fp": false,
+      "arm_B_finding_count": 1,
+      "arm_B_site_fp": true,
+      "arm_B_cited_knowledge_ids": [
+        "GLB-001"
+      ]
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cb5f5c56f5",
+      "commit": "cb5f5c56f5",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "arm_A_finding_count": 1,
+      "arm_A_site_fp": true,
+      "arm_B_finding_count": 1,
+      "arm_B_site_fp": true,
+      "arm_B_cited_knowledge_ids": []
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-93fea0250b",
+      "commit": "93fea0250b",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "arm_A_finding_count": 2,
+      "arm_A_site_fp": true,
+      "arm_B_finding_count": 1,
+      "arm_B_site_fp": true,
+      "arm_B_cited_knowledge_ids": []
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-b9c911a46d",
+      "commit": "b9c911a46d",
+      "file": "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+      "arm_A_finding_count": 2,
+      "arm_A_site_fp": true,
+      "arm_B_finding_count": 2,
+      "arm_B_site_fp": true,
+      "arm_B_cited_knowledge_ids": []
+    }
+  ]
+}

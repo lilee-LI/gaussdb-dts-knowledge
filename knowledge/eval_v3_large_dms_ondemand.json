@@ -1,0 +1,769 @@
+{
+  "schema_version": 2,
+  "domain": "dms_ondemand",
+  "k": 1,
+  "provenance": {
+    "run_date_utc": "2026-12-23T04:04:48.362073+00:00",
+    "runner": "claude_cli",
+    "claude_cli_version": "2.1.310 (Claude Code)",
+    "requested_model": "default",
+    "observed_models": [
+      "deepseek-v4.1-flash[1m]"
+    ],
+    "prompt_sha256": "c8601dccddafd077cc2e4886364090c0c2661809cd2c6fdcb3426c97090a6ad4",
+    "placebo_sha256": "28cdc8dcbdf0f558beb843d7334af172c1ef8dd837b33901a204a2f3f777b938",
+    "kb_manifest_hashes": {
+      "L1_global": "00d6f04d4316be16653aa55fb73648c94ec46a5582c12457a19d23754548dbf7",
+      "L2_dms_ondemand": "22aa8375a16aec05f69299fb691e4c7dd7de92cdf214865b5c2459ef6fb77e9f",
+      "L3_src/gausskernel/ddes/adapter/ss_dms_callback.cpp": "e0088327e9f9638506c0757f59ff2d89bd99168510ae573ebdc23913a05a0a7d"
+    },
+    "split_path": "knowledge\\audited_splits_large\\dms_ondemand.json",
+    "acceptance_gate": "B_hits > max(A_hits, C_hits) AND B_gt_C_cases > C_gt_B_cases AND B_cited_trials > 0 AND neg_B_total_findings <= neg_A_total_findings"
+  },
+  "gate": {
+    "verdict": "NO-GO",
+    "checks": {
+      "B_beats_A_and_C_hits": false,
+      "B_beats_C_cases": false,
+      "B_has_verified_citations": true,
+      "B_no_extra_negative_fp": false
+    }
+  },
+  "totals": {
+    "A_hits": 1,
+    "A_valid_trials": 3,
+    "A_parse_errors": 1,
+    "A_cost": 0.761212,
+    "B_hits": 0,
+    "B_valid_trials": 3,
+    "B_parse_errors": 1,
+    "B_cost": 1.034616,
+    "B_cited_trials": 2,
+    "C_hits": 2,
+    "C_valid_trials": 4,
+    "C_parse_errors": 0,
+    "C_cost": 0.285963,
+    "B_gt_A_cases": 0,
+    "A_gt_B_cases": 1,
+    "B_gt_C_cases": 0,
+    "C_gt_B_cases": 2,
+    "neg_A_total_findings": 0,
+    "neg_B_total_findings": 4,
+    "neg_A_site_fp": 0,
+    "neg_B_site_fp": 1,
+    "neg_cases": 2
+  },
+  "holdout_cases": [
+    {
+      "id": "DTS-DMS_ONDEMAND-bd61ee7e68",
+      "commit": "bd61ee7e68",
+      "commit_date": "2026-05-25",
+      "subject": "bugfix_drop_index_failed_after_realtime_build",
+      "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "gt_functions": [
+        "TrxnManagerAddTrxnRecord",
+        "TrxnManagerPruneAndDistributeIfRealtimeBuildFailover"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/0",
+      "arm_B_hits": "0/1",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": false,
+          "error": "Command '['C:\\\\Users\\\\HUAWEI\\\\AppData\\\\Roaming\\\\npm\\\\node_modules\\\\@anthropic-ai\\\\claude-code\\\\bin\\\\claude.exe', '-p', '--output-format', 'json', '--max-turns', '1', '--tools', '']' timed out after 180 seconds",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {},
+          "model_usage": {},
+          "cost_usd": 0.0,
+          "duration_ms": 0
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [
+            "DOM-DMS-002"
+          ],
+          "findings": [
+            {
+              "line_range": "1853-1860",
+              "function": "TrxnManagerProcHashMapPrune",
+              "cited_knowledge_ids": [
+                "DOM-DMS-002"
+              ],
+              "root_cause": "The prune loop pops trxnQueue items and calls DereferenceRedoItem without checking XactHasSegpageRelFiles / clearing g_dispatcher->segpageXactDoneFlag, unlike the equivalent prune/discard paths in TrxnManagerAddTrxnRecord (1894-1899) and TrxnManagerDistributeItemsBeforeEnd (1928-1933). If a queued record with segpage relation files is discarded here (EndRecPtr <= prunePtr), the flag remains 1, so DDL/segpage sync waits gated on segpageXactDoneFlag can stall permanently.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 7545,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 7296,
+            "output_tokens": 23403,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 7545,
+              "outputTokens": 23403,
+              "cacheReadInputTokens": 7296,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.626448,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.626448,
+          "duration_ms": 135824
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [
+            "PLC-DOM-004"
+          ],
+          "findings": [
+            {
+              "line_range": "1890-1906",
+              "function": "TrxnManagerAddTrxnRecord",
+              "cited_knowledge_ids": [
+                "PLC-DOM-004"
+              ],
+              "root_cause": "In the inRealtimeBuild && syncRecord branch, the item is unconditionally passed to DereferenceRedoItem after TrxnManagerProcHashMapPrune, without checking SS_ONDEMAND_REALTIME_BUILD_FAILOVER and without handing it off to g_dispatcher->trxnLine.redoThd first. During realtime-build failover, the trxn queue must be drained/forwarded to the redo thread before releasing sync records, otherwise the sync record is dropped and failover redo can miss it (the assert in TrxnManagerDistributeItemsBeforeEnd assumes the queue is empty at failover).",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 4589,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 714,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4589,
+              "outputTokens": 714,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.040986999999999996,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.040986999999999996,
+          "duration_ms": 6770
+        }
+      ]
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-1b9357dadf",
+      "commit": "1b9357dadf",
+      "commit_date": "2026-04-08",
+      "subject": "fix: 消除一批低风险编译告警（未使用变量、格式串、比较、THR_LOCAL、ConnectionPool、securec、postmaster、jsonb 等；保留 wchar NEON is_valid_ascii 原结构）",
+      "file": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+      "gt_functions": [
+        "SSBCastDropRelAllBufferForUnlog"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/1",
+      "arm_B_hits": "0/1",
+      "arm_C_placebo_hits": "1/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 3273,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 3734,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3273,
+              "outputTokens": 3734,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.109907,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.109907,
+          "duration_ms": 23594
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [
+            "GLB-001"
+          ],
+          "findings": [
+            {
+              "line_range": "705-713",
+              "function": "SSBCastDropRelAllBuffer",
+              "cited_knowledge_ids": [
+                "GLB-001"
+              ],
+              "root_cause": "The function saves t_thrd.postgres_cxt.whereToSendOutput, sets it to DestNone, and only restores it on the normal return path after dms_broadcast_opengauss_ddllock. If the blocking broadcast raises an ERROR/longjmp (e.g., interrupt/session kill, OOM, or DMS error), line 713 is skipped and the backend/session remains with whereToSendOutput=DestNone, suppressing subsequent client-visible output and corrupting session state. The save/restore must be protected with PG_TRY/PG_FINALLY.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 7040,
+            "output_tokens": 13029,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3,
+              "outputTokens": 13029,
+              "cacheReadInputTokens": 7040,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.32926000000000005,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.32926000000000005,
+          "duration_ms": 74430
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "698-713",
+              "function": "SSBCastDropRelAllBuffer",
+              "cited_knowledge_ids": [],
+              "root_cause": "The broadcast message buffer allocated with palloc() at lines 698-699 is never released with pfree() on either the success or failure path, leaking memory in the caller's memory context on every drop-buffer broadcast.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "723-769",
+              "function": "SSBCastDropRelAllBufferForUnlog",
+              "cited_knowledge_ids": [],
+              "root_cause": "The broadcast message buffer allocated with palloc() at lines 723-724 is never released with pfree() after the retry loop completes (success or failure), leaking memory in the caller's memory context on every invocation.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 4231,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 384,
+            "output_tokens": 3146,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4231,
+              "outputTokens": 3146,
+              "cacheReadInputTokens": 384,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.099997,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.099997,
+          "duration_ms": 22212
+        }
+      ]
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-c66ecc9d88",
+      "commit": "c66ecc9d88",
+      "commit_date": "2026-03-23",
+      "subject": "lsn_on_disk fix",
+      "file": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+      "gt_functions": [
+        "CBInvalidatePage"
+      ],
+      "gt_hunk_count": 4,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 1,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/1",
+      "arm_B_hits": "0/0",
+      "arm_C_placebo_hits": "0/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "896-918",
+              "function": "CBInvalidatePage",
+              "cited_knowledge_ids": [],
+              "root_cause": "The buffer is pinned with standard PinBuffer/SegPinBuffer, but the tag-mismatch, I/O-timeout, and invalid-page paths release it with DmsReleaseBuffer (lines 897, 904, 915) instead of the ReleaseBuffer/SegReleaseBuffer pair used in the normal path (lines 937-941). If DmsReleaseBuffer is not the counterpart of PinBuffer, the pin/refcount is not decremented correctly (pin leak or refcount corruption) on those error paths.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "915-918",
+              "function": "CBInvalidatePage",
+              "cited_knowledge_ids": [],
+              "root_cause": "In the invalid/IO-error branch the buffer is released (line 915) before buf_ctrl->lock_mode, seg_fileno, and seg_blockno are cleared (lines 916-918). Once the pin is dropped the buffer can be recycled for a different page, so these writes race with concurrent buffer reuse and can corrupt another page's DMS control state (in contrast to the primary-mode path, which mutates buf_ctrl under the buffer header lock before releasing).",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 5061,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4480,
+            "output_tokens": 21713,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 5061,
+              "outputTokens": 21713,
+              "cacheReadInputTokens": 4480,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.57037,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.57037,
+          "duration_ms": 127401
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": false,
+          "error": "Command '['C:\\\\Users\\\\HUAWEI\\\\AppData\\\\Roaming\\\\npm\\\\node_modules\\\\@anthropic-ai\\\\claude-code\\\\bin\\\\claude.exe', '-p', '--output-format', 'json', '--max-turns', '1', '--tools', '']' timed out after 180 seconds",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {},
+          "model_usage": {},
+          "cost_usd": 0.0,
+          "duration_ms": 0
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 5709,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 3721,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 5709,
+              "outputTokens": 3721,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.12157,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.12157,
+          "duration_ms": 25701
+        }
+      ]
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-d55f915694",
+      "commit": "d55f915694",
+      "commit_date": "2026-03-13",
+      "subject": "fix statup thread break down for recoverydelaylatch",
+      "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "gt_functions": [
+        "ParallelRedoThreadMain"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 4,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/1",
+      "arm_B_hits": "0/1",
+      "arm_C_placebo_hits": "0/1",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "3922-3928",
+              "function": "PageRedoQuickDie",
+              "cited_knowledge_ids": [],
+              "root_cause": "The SIGQUIT handler calls exit(status) after on_exit_reset(). exit() is not async-signal-safe and still runs atexit handlers and flushes stdio buffers; if the interrupted thread held a malloc or stdio lock, the emergency-exit path can deadlock or corrupt state. It should terminate immediately with _exit(2) (as PostgreSQL's QuickDie does), since on_exit_reset() only clears shmem-exit callbacks, not libc atexit/stdio state.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3492,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 2539,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3492,
+              "outputTokens": 2539,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.080935,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.080935,
+          "duration_ms": 18890
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2782,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4096,
+            "output_tokens": 2518,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2782,
+              "outputTokens": 2518,
+              "cacheReadInputTokens": 4096,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.07890799999999999,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.07890799999999999,
+          "duration_ms": 19517
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2402,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 415,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2402,
+              "outputTokens": 415,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.023409000000000003,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.023409000000000003,
+          "duration_ms": 6426
+        }
+      ]
+    }
+  ],
+  "post_fix_negatives": [
+    {
+      "id": "DTS-DMS_ONDEMAND-bd61ee7e68",
+      "commit": "bd61ee7e68",
+      "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "arm_A_finding_count": 0,
+      "arm_A_site_fp": false,
+      "arm_B_finding_count": 1,
+      "arm_B_site_fp": false,
+      "arm_B_cited_knowledge_ids": []
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-1b9357dadf",
+      "commit": "1b9357dadf",
+      "file": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+      "arm_A_finding_count": 0,
+      "arm_A_site_fp": false,
+      "arm_B_finding_count": 3,
+      "arm_B_site_fp": true,
+      "arm_B_cited_knowledge_ids": [
+        "GLB-001"
+      ]
+    }
+  ]
+}

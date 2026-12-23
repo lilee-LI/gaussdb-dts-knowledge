@@ -1,0 +1,271 @@
+{
+  "schema_version": 2,
+  "domain": "threadpool",
+  "repo": "D:\\lxm\\code\\openGauss-server",
+  "cutoff_date": "2026-01-01",
+  "provenance": {
+    "exclude_commit_files": [],
+    "exclude_commit_count": 0,
+    "excluded_hits": 0
+  },
+  "counts": {
+    "train": 1,
+    "holdout": 9,
+    "filtered": 32,
+    "excluded_known_commits": 0
+  },
+  "train": [],
+  "holdout": [
+    {
+      "id": "DTS-THREADPOOL-24ca926067",
+      "commit": "24ca9260679d4a96cbddbd9da4f9459b2d89d035",
+      "short_commit": "24ca926067",
+      "commit_date": "2026-05-11",
+      "subject": "bugfix btree root cache",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/knl_session.cpp",
+        "src/gausskernel/process/threadpool/threadpool_worker.cpp",
+        "src/common/backend/utils/init/postinit.cpp",
+        "src/gausskernel/storage/access/nbtree/nbtpage.cpp",
+        "src/gausskernel/storage/buffer/bufmgr.cpp",
+        "src/gausskernel/storage/ipc/ipc.cpp"
+      ],
+      "churn_lines": 248
+    },
+    {
+      "id": "DTS-THREADPOOL-b8d47ce376",
+      "commit": "b8d47ce376680bed30c450e52c8c4dbc2b04f633",
+      "short_commit": "b8d47ce376",
+      "commit_date": "2026-04-24",
+      "subject": "fix guc: avoid race condition when PGC_SIGHUP instance-level variables are written back to boot_val during thread initialization",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 42
+    },
+    {
+      "id": "DTS-THREADPOOL-c874860e1b",
+      "commit": "c874860e1b9a1092575158b6a09aa49861ad4187",
+      "short_commit": "c874860e1b",
+      "commit_date": "2026-04-14",
+      "subject": "fix lwlock",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/knl_session.cpp",
+        "src/gausskernel/process/postmaster/pgstat.cpp",
+        "src/gausskernel/process/postmaster/pgstat_shmem.cpp"
+      ],
+      "churn_lines": 481
+    },
+    {
+      "id": "DTS-THREADPOOL-e198e3586f",
+      "commit": "e198e3586f60e4f9eb9a0860314a1e364c7e4211",
+      "short_commit": "e198e3586f",
+      "commit_date": "2026-03-31",
+      "subject": "bugfix",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/threadpool_listener.cpp",
+        "src/gausskernel/storage/access/ustore/undo/knl_uundoapi.cpp",
+        "src/gausskernel/storage/ipc/procarray.cpp"
+      ],
+      "churn_lines": 28
+    },
+    {
+      "id": "DTS-THREADPOOL-d387c8a180",
+      "commit": "d387c8a1809874cb92ed3d77e1bae1d847e3186c",
+      "short_commit": "d387c8a180",
+      "commit_date": "2026-03-17",
+      "subject": "解决流水线编译问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp"
+      ],
+      "churn_lines": 1
+    },
+    {
+      "id": "DTS-THREADPOOL-d0f0734a8d",
+      "commit": "d0f0734a8d71f0b282a20f0285084c1f0248c962",
+      "short_commit": "d0f0734a8d",
+      "commit_date": "2026-02-25",
+      "subject": "修复enable_multi_charset的参数导致create function带name set时失败的问题",
+      "domain": "threadpool",
+      "files": [
+        "src/common/backend/utils/misc/guc.cpp",
+        "src/gausskernel/optimizer/commands/functioncmds.cpp"
+      ],
+      "churn_lines": 31
+    },
+    {
+      "id": "DTS-THREADPOOL-db099805c3",
+      "commit": "db099805c3426be9111ea9c9b0df864db48204e6",
+      "short_commit": "db099805c3",
+      "commit_date": "2026-02-10",
+      "subject": "修复线程池模式下b库加载顺序问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/threadpool_worker.cpp",
+        "src/gausskernel/process/tcop/postgres.cpp"
+      ],
+      "churn_lines": 10
+    },
+    {
+      "id": "DTS-THREADPOOL-cff481224c",
+      "commit": "cff481224cc4d4b2929f2b430c0b6ab41ded399c",
+      "short_commit": "cff481224c",
+      "commit_date": "2026-01-07",
+      "subject": "fix gpc problem during parameterization when enable_pbe_optimization = off",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/knl_session.cpp",
+        "src/common/backend/utils/cache/plancache.cpp",
+        "src/gausskernel/optimizer/commands/auto_parameterization.cpp",
+        "src/gausskernel/process/globalplancache/globalplancache.cpp",
+        "src/gausskernel/process/globalplancache/globalplancache_util.cpp"
+      ],
+      "churn_lines": 120
+    },
+    {
+      "id": "DTS-THREADPOOL-75f03f1338",
+      "commit": "75f03f133884c21b7be5f2519b5bd4a54f6b14c6",
+      "short_commit": "75f03f1338",
+      "commit_date": "2026-01-07",
+      "subject": "修复Query resource track memory context上下文泄露问题",
+      "domain": "threadpool",
+      "files": [
+        "src/gausskernel/process/threadpool/threadpool_worker.cpp",
+        "src/gausskernel/cbb/workload/statctl.cpp"
+      ],
+      "churn_lines": 93
+    }
+  ],
+  "filtered_sample": [
+    {
+      "commit": "58e5c2b8e8",
+      "reason": "too_many_files",
+      "subject": "bugfix"
+    },
+    {
+      "commit": "6f7bb48500",
+      "reason": "churn_745",
+      "subject": "feat(pgstat): shmem-based stats, fix shutdown write and lazy-load logic, refactor pgstat_shmem"
+    },
+    {
+      "commit": "bce0842eff",
+      "reason": "too_many_files",
+      "subject": "fix several undo problem"
+    },
+    {
+      "commit": "f5c954d9db",
+      "reason": "too_many_files",
+      "subject": "fix coredump_2"
+    },
+    {
+      "commit": "a915d36a2c",
+      "reason": "too_many_files",
+      "subject": "Reapply \"fix problems in sql engine\""
+    },
+    {
+      "commit": "ab8c142d3a",
+      "reason": "noise_subject",
+      "subject": "Revert \"fix problems in sql engine\""
+    },
+    {
+      "commit": "f9d8a3954f",
+      "reason": "too_many_files",
+      "subject": "fix storage engine problems"
+    },
+    {
+      "commit": "199d9d2c6c",
+      "reason": "too_many_files",
+      "subject": "fixbug"
+    },
+    {
+      "commit": "e438814026",
+      "reason": "too_many_files",
+      "subject": "fix problems in sql engine"
+    },
+    {
+      "commit": "3888d98a37",
+      "reason": "noise_subject",
+      "subject": "fix comment"
+    },
+    {
+      "commit": "9dcbeba5e0",
+      "reason": "noise_subject",
+      "subject": "fix comment"
+    },
+    {
+      "commit": "d7416402ae",
+      "reason": "noise_subject",
+      "subject": "[bugfix] memory leak and repair testcase"
+    },
+    {
+      "commit": "f638d15904",
+      "reason": "noise_subject",
+      "subject": "[dms revert recovery]fix ss htap delta"
+    },
+    {
+      "commit": "3c2e93b37e",
+      "reason": "noise_subject",
+      "subject": "Revert \"fix ss htap delta\""
+    },
+    {
+      "commit": "e2bf37ae56",
+      "reason": "noise_subject",
+      "subject": "codecheck fix, add cutForSearch param"
+    },
+    {
+      "commit": "b7c3afeb55",
+      "reason": "noise_subject",
+      "subject": "fix some bug and codecheck for ubtree pcr index"
+    },
+    {
+      "commit": "186f87ea74",
+      "reason": "too_many_files",
+      "subject": "【资源池化】SPQ bugfix 1.修复当gaussdb被kill时 协调线程的释放逻辑 2.修复#I8MQKM"
+    },
+    {
+      "commit": "fb4dc850bc",
+      "reason": "too_many_files",
+      "subject": "1.多机并行支持协调线程自适应扫描 2.libcomm初始化仅在spqplugin加载且是资源池化场景时打开 3.string_agg bugfix 4.新增对应spqscan是否多dop的计算"
+    },
+    {
+      "commit": "5c60de8ba4",
+      "reason": "too_many_files",
+      "subject": "解决按需回放中，未升主备机lsn校验失败的问题;删除按需回放支持升级"
+    },
+    {
+      "commit": "bd4dd160b8",
+      "reason": "too_many_files",
+      "subject": "同步极致RTO支持备机读问题修复 Offering: openGaussDev More detail:同步极致RTO支持备机读问题修复"
+    },
+    {
+      "commit": "fedcde61f3",
+      "reason": "too_many_files",
+      "subject": "fix problems of RTO STANDBY READ Offering: openGaussDevMore detail: fix problems of RTO STANDBY READ"
+    },
+    {
+      "commit": "56f19ce8bb",
+      "reason": "churn_566",
+      "subject": "SS standby nodes Consistent Read logic enhancement"
+    },
+    {
+      "commit": "827f5f412a",
+      "reason": "too_many_files",
+      "subject": "流式容灾bugfix"
+    },
+    {
+      "commit": "58e6120553",
+      "reason": "too_many_files",
+      "subject": "!2998 SRF执行优化 * fix srf factcheck case * SRF执行优化"
+    },
+    {
+      "commit": "5624f47847",
+      "reason": "too_many_files",
+      "subject": "1130 bugfix"
+    }
+  ]
+}

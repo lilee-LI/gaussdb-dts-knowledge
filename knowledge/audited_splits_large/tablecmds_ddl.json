@@ -1,0 +1,313 @@
+{
+  "schema_version": 2,
+  "domain": "tablecmds_ddl",
+  "repo": "D:\\lxm\\code\\openGauss-server",
+  "cutoff_date": "2026-01-01",
+  "provenance": {
+    "exclude_commit_files": [],
+    "exclude_commit_count": 0,
+    "excluded_hits": 0
+  },
+  "counts": {
+    "train": 1,
+    "holdout": 16,
+    "filtered": 18,
+    "excluded_known_commits": 0
+  },
+  "train": [],
+  "holdout": [
+    {
+      "id": "DTS-TABLECMDS_DDL-7a7c8e6d23",
+      "commit": "7a7c8e6d2351841497e7cc8cf3e62dd1f6e398dc",
+      "short_commit": "7a7c8e6d23",
+      "commit_date": "2026-05-21",
+      "subject": "fix: add missing return statement in ScanDeltaLogForMergePartition",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp"
+      ],
+      "churn_lines": 1
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cbec7dc9d6",
+      "commit": "cbec7dc9d6e79d67ba677dd19abaa42ca75d3e77",
+      "short_commit": "cbec7dc9d6",
+      "commit_date": "2026-05-16",
+      "subject": "Fix expression index function owner resolution",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp"
+      ],
+      "churn_lines": 26
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-05b72d9809",
+      "commit": "05b72d9809290d4735d914f49ecf39ff7fedf0d2",
+      "short_commit": "05b72d9809",
+      "commit_date": "2026-05-16",
+      "subject": "[bugfix] isprocedure in typecmds",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/typecmds.cpp"
+      ],
+      "churn_lines": 3
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-cb5f5c56f5",
+      "commit": "cb5f5c56f59c46e631209ae1b1146601c0ef8fb2",
+      "short_commit": "cb5f5c56f5",
+      "commit_date": "2026-03-16",
+      "subject": "bugfix",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp"
+      ],
+      "churn_lines": 3
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-93fea0250b",
+      "commit": "93fea0250bfd6948b8fbf04e90437831d1c0a446",
+      "short_commit": "93fea0250b",
+      "commit_date": "2026-03-14",
+      "subject": "online ddl log fix",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-b9c911a46d",
+      "commit": "b9c911a46dbedad2331b027fc59067e4f0a5ca9f",
+      "short_commit": "b9c911a46d",
+      "commit_date": "2026-03-14",
+      "subject": "fix dead loop",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp"
+      ],
+      "churn_lines": 69
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-d2462630f9",
+      "commit": "d2462630f9f6ef6983c9ee748ebd45c754af93f4",
+      "short_commit": "d2462630f9",
+      "commit_date": "2026-03-13",
+      "subject": "fix dead lock",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 7
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-5efcb3c696",
+      "commit": "5efcb3c696b29f3ea8090db56f737a74059acdb3",
+      "short_commit": "5efcb3c696",
+      "commit_date": "2026-03-12",
+      "subject": "fix lose data",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-c11c0694a6",
+      "commit": "c11c0694a6c49acba5a75141cb5cfa2b41b17e18",
+      "short_commit": "c11c0694a6",
+      "commit_date": "2026-03-02",
+      "subject": "修复添加自增列失败的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/indexcmds.cpp"
+      ],
+      "churn_lines": 2
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-a2d287969d",
+      "commit": "a2d287969d2e0995ae8e84e746cbe67deda37d06",
+      "short_commit": "a2d287969d",
+      "commit_date": "2026-02-27",
+      "subject": "bugfix online ddl append memory leak",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp"
+      ],
+      "churn_lines": 3
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-114586d245",
+      "commit": "114586d2458e2f7364dc2ee00aa9cca1b0eaefd1",
+      "short_commit": "114586d245",
+      "commit_date": "2026-02-12",
+      "subject": "bugfix AtCCI_LocalCache core",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/common/backend/utils/cache/relcache.cpp"
+      ],
+      "churn_lines": 5
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-540f7bc330",
+      "commit": "540f7bc330aa3dae9849cce70b7a14f98e937084",
+      "short_commit": "540f7bc330",
+      "commit_date": "2026-02-10",
+      "subject": "core_bugfix",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/online_ddl/online_ddl_append.cpp"
+      ],
+      "churn_lines": 8
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-f2ee7df982",
+      "commit": "f2ee7df982e4ba3d815f274ce35537b721c8be11",
+      "short_commit": "f2ee7df982",
+      "commit_date": "2026-02-07",
+      "subject": "修复default_collation和enable_multi_charset若干问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/indexcmds.cpp",
+        "src/common/backend/parser/parse_type.cpp",
+        "src/common/backend/utils/adt/varlena.cpp"
+      ],
+      "churn_lines": 12
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-1e6be99bd7",
+      "commit": "1e6be99bd7918d8907c26b3457e5a7e6bb89367a",
+      "short_commit": "1e6be99bd7",
+      "commit_date": "2026-01-20",
+      "subject": "修复部分内存泄漏问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "src/common/backend/parser/analyze.cpp",
+        "src/gausskernel/optimizer/plan/planner.cpp",
+        "src/gausskernel/process/tcop/autonomoustransaction.cpp",
+        "src/gausskernel/process/threadpool/threadpool_listener.cpp",
+        "src/gausskernel/runtime/executor/nodeWindowAgg.cpp"
+      ],
+      "churn_lines": 81
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-f0ee705f87",
+      "commit": "f0ee705f87735cf3b9dfa34ae0a75b666fe4b5ac",
+      "short_commit": "f0ee705f87",
+      "commit_date": "2026-01-05",
+      "subject": "修复reindex相关问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/common/backend/catalog/index.cpp"
+      ],
+      "churn_lines": 6
+    },
+    {
+      "id": "DTS-TABLECMDS_DDL-6ae706fd72",
+      "commit": "6ae706fd72905abb7d8b059ef83f42bcf358f709",
+      "short_commit": "6ae706fd72",
+      "commit_date": "2026-01-04",
+      "subject": "修复包含swcb的视图自动恢复失败的问题",
+      "domain": "tablecmds_ddl",
+      "files": [
+        "src/gausskernel/optimizer/commands/tablecmds.cpp"
+      ],
+      "churn_lines": 98
+    }
+  ],
+  "filtered_sample": [
+    {
+      "commit": "ea680bd70b",
+      "reason": "churn_506",
+      "subject": "Support HNSW local partition index build and planning"
+    },
+    {
+      "commit": "e65eb03cf1",
+      "reason": "churn_2228",
+      "subject": "btree分裂优化&&去重参数修复"
+    },
+    {
+      "commit": "bce0842eff",
+      "reason": "too_many_files",
+      "subject": "fix several undo problem"
+    },
+    {
+      "commit": "e157dbecca",
+      "reason": "noise_subject",
+      "subject": "fix code style"
+    },
+    {
+      "commit": "ca132e4ff3",
+      "reason": "noise_subject",
+      "subject": "fix gs_init problem in b format 3"
+    },
+    {
+      "commit": "9192a5958b",
+      "reason": "noise_subject",
+      "subject": "fix gs_init problem in b format 1"
+    },
+    {
+      "commit": "b7c3afeb55",
+      "reason": "noise_subject",
+      "subject": "fix some bug and codecheck for ubtree pcr index"
+    },
+    {
+      "commit": "081f07e7cb",
+      "reason": "too_many_files",
+      "subject": "fix review comments of segment table page compression."
+    },
+    {
+      "commit": "c93f5e203a",
+      "reason": "too_many_files",
+      "subject": "1、fix move partitions 2、optimit vacuum full"
+    },
+    {
+      "commit": "0f3cabfdb2",
+      "reason": "too_many_files",
+      "subject": "空指针访问问题修复"
+    },
+    {
+      "commit": "58e6120553",
+      "reason": "too_many_files",
+      "subject": "!2998 SRF执行优化 * fix srf factcheck case * SRF执行优化"
+    },
+    {
+      "commit": "d5fb9fb1ac",
+      "reason": "noise_subject",
+      "subject": "fix reviewer comment"
+    },
+    {
+      "commit": "c66d37c274",
+      "reason": "too_many_files",
+      "subject": "1  ustore bugfix 2  禁用段页式、USTORE压缩表使用 3  禁用压缩表页面修复 4  修复remote read功能"
+    },
+    {
+      "commit": "c7b25efcff",
+      "reason": "too_many_files",
+      "subject": "New features (and bug fixes)     1. alter large sequence     2. subpartition     2.1 split subpartition     2.2 truncate subpartition     3. 支持load     4. 支持start-with/connect-by     5. ..."
+    },
+    {
+      "commit": "3d79c59118",
+      "reason": "too_many_files",
+      "subject": "Misc bugfixes"
+    },
+    {
+      "commit": "558d01d2e9",
+      "reason": "too_many_files",
+      "subject": "MOT fixes and code cleanup"
+    },
+    {
+      "commit": "aa8a1715c3",
+      "reason": "too_many_files",
+      "subject": "fix partition bitmapand use btree with gin or gist"
+    },
+    {
+      "commit": "777fc51353",
+      "reason": "too_many_files",
+      "subject": "fix codereview"
+    }
+  ]
+}

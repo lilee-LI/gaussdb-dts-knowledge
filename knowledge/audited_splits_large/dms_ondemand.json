@@ -1,0 +1,163 @@
+{
+  "schema_version": 2,
+  "domain": "dms_ondemand",
+  "repo": "D:\\lxm\\code\\openGauss-server",
+  "cutoff_date": "2026-01-01",
+  "provenance": {
+    "exclude_commit_files": [],
+    "exclude_commit_count": 0,
+    "excluded_hits": 0
+  },
+  "counts": {
+    "train": 1,
+    "holdout": 4,
+    "filtered": 16,
+    "excluded_known_commits": 0
+  },
+  "train": [],
+  "holdout": [
+    {
+      "id": "DTS-DMS_ONDEMAND-bd61ee7e68",
+      "commit": "bd61ee7e6885dd261d94077552618b978e6c161b",
+      "short_commit": "bd61ee7e68",
+      "commit_date": "2026-05-25",
+      "subject": "bugfix_drop_index_failed_after_realtime_build",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp"
+      ],
+      "churn_lines": 26
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-1b9357dadf",
+      "commit": "1b9357dadff6876b2f69710d23537f3b060c8e33",
+      "short_commit": "1b9357dadf",
+      "commit_date": "2026-04-08",
+      "subject": "fix: 消除一批低风险编译告警（未使用变量、格式串、比较、THR_LOCAL、ConnectionPool、securec、postmaster、jsonb 等；保留 wchar NEON is_valid_ascii 原结构）",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+        "src/common/backend/utils/adt/jsonb.cpp",
+        "src/common/backend/utils/error/elog.cpp",
+        "src/gausskernel/optimizer/path/streampath_base.cpp",
+        "src/gausskernel/process/postmaster/postmaster.cpp",
+        "src/gausskernel/runtime/vecexecutor/vectorsonic/vsonichashagg.cpp",
+        "src/gausskernel/security/keymgr/localkms/security_file_enc.cpp",
+        "src/gausskernel/storage/access/datavec/diskannbuild.cpp",
+        "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+        "src/gausskernel/storage/access/transam/smb_recovery/smb_writer.cpp",
+        "src/gausskernel/storage/matrix_mem/matrix_mem.cpp"
+      ],
+      "churn_lines": 20
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-c66ecc9d88",
+      "commit": "c66ecc9d88f8fa2e0051ac08d87189b0eea2ffe8",
+      "short_commit": "c66ecc9d88",
+      "commit_date": "2026-03-23",
+      "subject": "lsn_on_disk fix",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/ddes/adapter/ss_dms_callback.cpp"
+      ],
+      "churn_lines": 4
+    },
+    {
+      "id": "DTS-DMS_ONDEMAND-d55f915694",
+      "commit": "d55f915694b3050ed06c7ba4727d806aa7e08b60",
+      "short_commit": "d55f915694",
+      "commit_date": "2026-03-13",
+      "subject": "fix statup thread break down for recoverydelaylatch",
+      "domain": "dms_ondemand",
+      "files": [
+        "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
+        "src/gausskernel/storage/access/transam/multi_redo_api.cpp",
+        "src/gausskernel/storage/access/transam/xlog.cpp"
+      ],
+      "churn_lines": 29
+    }
+  ],
+  "filtered_sample": [
+    {
+      "commit": "f5c954d9db",
+      "reason": "too_many_files",
+      "subject": "fix coredump_2"
+    },
+    {
+      "commit": "f638d15904",
+      "reason": "noise_subject",
+      "subject": "[dms revert recovery]fix ss htap delta"
+    },
+    {
+      "commit": "3c2e93b37e",
+      "reason": "noise_subject",
+      "subject": "Revert \"fix ss htap delta\""
+    },
+    {
+      "commit": "26326bb17d",
+      "reason": "noise_subject",
+      "subject": "fix codecheck"
+    },
+    {
+      "commit": "10aad9fe5d",
+      "reason": "noise_subject",
+      "subject": "Revert \"修复备机从主机获取快照时u_sess上RecentGlobalDataXmin赋值错误的问题\""
+    },
+    {
+      "commit": "529d25b1aa",
+      "reason": "no_domain_kernel_files",
+      "subject": "sync dss:dsstbox ssrepair"
+    },
+    {
+      "commit": "57510d8dd3",
+      "reason": "too_many_files",
+      "subject": "1.修复段页式的fsm页面不回放导致故障恢复后fsm中的页面号可能大于实际的物理页面号的问题"
+    },
+    {
+      "commit": "d65673e93d",
+      "reason": "no_domain_kernel_files",
+      "subject": "【资源池化】【bugfix】DMS线程退出，不向Postmaster线程发信号"
+    },
+    {
+      "commit": "f78687b40f",
+      "reason": "no_domain_kernel_files",
+      "subject": "【bugfix】mes wrork线程池化问题修复"
+    },
+    {
+      "commit": "5c60de8ba4",
+      "reason": "too_many_files",
+      "subject": "解决按需回放中，未升主备机lsn校验失败的问题;删除按需回放支持升级"
+    },
+    {
+      "commit": "fedcde61f3",
+      "reason": "too_many_files",
+      "subject": "fix problems of RTO STANDBY READ Offering: openGaussDevMore detail: fix problems of RTO STANDBY READ"
+    },
+    {
+      "commit": "56f19ce8bb",
+      "reason": "churn_566",
+      "subject": "SS standby nodes Consistent Read logic enhancement"
+    },
+    {
+      "commit": "25d099109b",
+      "reason": "no_domain_kernel_files",
+      "subject": "修复dms停库默认等待时间与gs_ctl stop不一致的问题"
+    },
+    {
+      "commit": "d2a62619d7",
+      "reason": "noise_subject",
+      "subject": "Revert \"0315 DB side fix: release ack msg recv failed\""
+    },
+    {
+      "commit": "247d5fe625",
+      "reason": "noise_subject",
+      "subject": "Revert \"修复备机在readbuffer->seg_read->lock seg head buffer卡住后主机reform卡的问题\""
+    },
+    {
+      "commit": "5624f47847",
+      "reason": "too_many_files",
+      "subject": "1130 bugfix"
+    }
+  ]
+}

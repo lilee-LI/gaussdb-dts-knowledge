@@ -1,0 +1,2478 @@
+{
+  "schema_version": 2,
+  "domain": "threadpool",
+  "k": 2,
+  "provenance": {
+    "run_date_utc": "2026-12-23T02:29:48.857354+00:00",
+    "runner": "claude_cli",
+    "claude_cli_version": "2.1.310 (Claude Code)",
+    "requested_model": "default",
+    "observed_models": [
+      "deepseek-v4.1-flash[1m]"
+    ],
+    "prompt_sha256": "c8601dccddafd077cc2e4886364090c0c2661809cd2c6fdcb3426c97090a6ad4",
+    "placebo_sha256": "28cdc8dcbdf0f558beb843d7334af172c1ef8dd837b33901a204a2f3f777b938",
+    "kb_manifest_hashes": {
+      "L1_global": "00d6f04d4316be16653aa55fb73648c94ec46a5582c12457a19d23754548dbf7",
+      "L2_threadpool": "af658d03ce1db15d0b3f1d92f0bf7217e5aec1baeb59463eb2c8d2895b2d2a4f",
+      "L3_src/common/backend/utils/misc/guc.cpp": "8b583e6a7edc111a0b69cfffbbafae8cab6c11461217befd27d9b0fa9a9bfa52"
+    },
+    "split_path": "knowledge\\audited_splits\\threadpool.json",
+    "acceptance_gate": "B_hits > max(A_hits, C_hits) AND B_gt_C_cases > C_gt_B_cases AND B_cited_trials > 0 AND neg_B_total_findings <= neg_A_total_findings"
+  },
+  "gate": {
+    "verdict": "NO-GO",
+    "checks": {
+      "B_beats_A_and_C_hits": false,
+      "B_beats_C_cases": true,
+      "B_has_verified_citations": true,
+      "B_no_extra_negative_fp": true
+    }
+  },
+  "totals": {
+    "A_hits": 7,
+    "A_valid_trials": 13,
+    "A_parse_errors": 1,
+    "A_cost": 3.421062,
+    "B_hits": 6,
+    "B_valid_trials": 14,
+    "B_parse_errors": 0,
+    "B_cost": 3.031705,
+    "B_cited_trials": 4,
+    "C_hits": 1,
+    "C_valid_trials": 14,
+    "C_parse_errors": 0,
+    "C_cost": 1.338856,
+    "B_gt_A_cases": 0,
+    "A_gt_B_cases": 1,
+    "B_gt_C_cases": 4,
+    "C_gt_B_cases": 0,
+    "neg_A_total_findings": 6,
+    "neg_B_total_findings": 2,
+    "neg_A_site_fp": 2,
+    "neg_B_site_fp": 2,
+    "neg_cases": 3
+  },
+  "holdout_cases": [
+    {
+      "id": "DTS-THREADPOOL-e198e3586f",
+      "commit": "e198e3586f",
+      "commit_date": "2026-03-31",
+      "subject": "bugfix",
+      "file": "src/gausskernel/process/threadpool/threadpool_listener.cpp",
+      "gt_functions": [
+        "ReaperAllSession"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 3,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "2/2",
+      "arm_B_hits": "1/2",
+      "arm_C_placebo_hits": "0/2",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 4,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "305-309",
+              "function": "ThreadPoolListener::SendShutDown",
+              "cited_knowledge_ids": [],
+              "root_cause": "SendShutDown calls gs_signal_send(m_tid, SIGUSR1) without the `m_tid != 0` guard used in ShutDown(). If the listener thread has not been started (or m_tid was reset), a signal to thread id 0 is invalid/process-group directed (e.g., kill(0, ...)), potentially signaling unrelated processes or failing silently instead of shutting down.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "328-367",
+              "function": "ThreadPoolListener::ReaperAllSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "In the ENABLE_DMS branch, m_sessionCount is forced to 0 while m_workerNum <= 0, but the code falls through and still drains m_idleSessionList, calling DispatchSession on sessions with no workers available; those sessions are never closed and their sockets/status remain unprocessed, and sessions in m_readySessionList or attached to workers are abandoned while the reaper reports zero sessions, breaking the session-count invariant.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "307-385",
+              "function": "ThreadPoolListener::SendShutDown / WaitTask",
+              "cited_knowledge_ids": [],
+              "root_cause": "m_reaperAllSession and m_getKilled are plain bool fields written by another thread (SendShutDown) and read in WaitTask's loop without atomics, volatile, or a defined memory barrier. This is a C++ data race; the listener may fail to observe the flag or observe it inconsistently with the signal, causing a missed reap/shutdown.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "311-315",
+              "function": "ThreadPoolListener::ShutDown",
+              "cited_knowledge_ids": [],
+              "root_cause": "ShutDown sends SIGKILL to the listener thread. SIGKILL cannot be caught or blocked and is fatal to the entire process even when delivered thread-directed (pthread_kill/kill to a tid), so this terminates the whole postmaster rather than only the listener thread, bypassing any cleanup still expected during shutdown.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 163,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 7296,
+            "output_tokens": 25128,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 163,
+              "outputTokens": 25128,
+              "cacheReadInputTokens": 7296,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.6326630000000001,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.6326630000000001,
+          "duration_ms": 167338
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 3,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "322-369",
+              "function": "ThreadPoolListener::ReaperAllSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "ReaperAllSession only drains and closes sessions from m_idleSessionList; sessions queued in m_readySessionList are never marked KNL_SESS_CLOSE or dispatched/closed, even though the comment at lines 341-342 states m_sessionCount includes ready-list sessions. If any sessions remain in m_readySessionList, m_sessionCount never reaches zero and the loop spins with pg_usleep indefinitely (the consistency check at 344 also does not fire because m_readySessionList is non-empty), hanging shutdown.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "370-370",
+              "function": "ThreadPoolListener::ReaperAllSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "The unconditional `m_reaperAllSession = false` at the end of ReaperAllSession races with SendShutDown(), which sets the same flag to true from another thread. A shutdown request arriving while ReaperAllSession is executing is overwritten and lost; the flag is also a plain bool accessed across threads without atomic/volatile synchronization, so the listener may not observe updates reliably.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "322-347",
+              "function": "ThreadPoolListener::ReaperAllSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "m_group->m_sessionCount, m_workerNum, and m_idleWorkerNum are read and written with plain non-atomic accesses here (including `m_group->m_sessionCount = 0` at lines 335 and 347), while AddNewSession and worker paths update them with pg_atomic_fetch_add/sub. The plain stores can race with concurrent atomic updates, losing increments/decrements or zeroing the count while sessions are still active, and the plain reads in the loop conditions may observe stale values.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 126,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3584,
+            "output_tokens": 7519,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 126,
+              "outputTokens": 7519,
+              "cacheReadInputTokens": 3584,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.19039699999999998,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.19039699999999998,
+          "duration_ms": 60920
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "344-369",
+              "function": "ReaperAllSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "ReaperAllSession only drains m_idleSessionList and never dispatches or closes sessions sitting in m_readySessionList. If any session is queued in m_readySessionList (e.g. no idle worker was available when shutdown began), m_sessionCount stays nonzero, the ready list remains non-empty, and the loop spins forever because the listener thread cannot return to its normal ready-session dispatch path.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 6289,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 256,
+            "output_tokens": 5257,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 6289,
+              "outputTokens": 5257,
+              "cacheReadInputTokens": 256,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.162998,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.162998,
+          "duration_ms": 45527
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 17,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 6528,
+            "output_tokens": 10580,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 17,
+              "outputTokens": 10580,
+              "cacheReadInputTokens": 6528,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.267849,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.267849,
+          "duration_ms": 67858
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 5279,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4096,
+            "output_tokens": 22852,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 5279,
+              "outputTokens": 22852,
+              "cacheReadInputTokens": 4096,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.599743,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.599743,
+          "duration_ms": 144753
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 60,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4608,
+            "output_tokens": 2798,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 60,
+              "outputTokens": 2798,
+              "cacheReadInputTokens": 4608,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.072554,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.072554,
+          "duration_ms": 20045
+        }
+      ]
+    },
+    {
+      "id": "DTS-THREADPOOL-d387c8a180",
+      "commit": "d387c8a180",
+      "commit_date": "2026-03-17",
+      "subject": "解决流水线编译问题",
+      "file": "src/common/backend/utils/misc/guc.cpp",
+      "gt_functions": [
+        "check_effective_io_concurrency"
+      ],
+      "gt_hunk_count": 1,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 3,
+        "L2_test_recipes": 0,
+        "L3_file": 1,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/2",
+      "arm_B_hits": "0/2",
+      "arm_C_placebo_hits": "0/2",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2434,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 1408,
+            "output_tokens": 265,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2434,
+              "outputTokens": 265,
+              "cacheReadInputTokens": 1408,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.019499,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.019499,
+          "duration_ms": 14923
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3840,
+            "output_tokens": 237,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2,
+              "outputTokens": 237,
+              "cacheReadInputTokens": 3840,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.007855,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.007855,
+          "duration_ms": 15090
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 7002,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 70,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 7002,
+              "outputTokens": 70,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.03676,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.03676,
+          "duration_ms": 11635
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 90,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 6912,
+            "output_tokens": 57,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 90,
+              "outputTokens": 57,
+              "cacheReadInputTokens": 6912,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.005331,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.005331,
+          "duration_ms": 5239
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 4800,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 24,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4800,
+              "outputTokens": 24,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.024599999999999997,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.024599999999999997,
+          "duration_ms": 4969
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 64,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4736,
+            "output_tokens": 38,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 64,
+              "outputTokens": 38,
+              "cacheReadInputTokens": 4736,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.0036379999999999997,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.0036379999999999997,
+          "duration_ms": 4655
+        }
+      ]
+    },
+    {
+      "id": "DTS-THREADPOOL-d0f0734a8d",
+      "commit": "d0f0734a8d",
+      "commit_date": "2026-02-25",
+      "subject": "修复enable_multi_charset的参数导致create function带name set时失败的问题",
+      "file": "src/common/backend/utils/misc/guc.cpp",
+      "gt_functions": [
+        "process_set_global_trans_args",
+        "process_set_names_collate"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 3,
+        "L2_test_recipes": 0,
+        "L3_file": 1,
+        "exclusions": 3
+      },
+      "arm_A_hits": "2/2",
+      "arm_B_hits": "2/2",
+      "arm_C_placebo_hits": "1/2",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "12178-12191",
+              "function": "check_gpc_syscache_threshold",
+              "cited_knowledge_ids": [],
+              "root_cause": "The GUC check hook mutates another session GUC (u_sess->attr.attr_memory.local_syscache_threshold) directly as a side effect. Check hooks are validation-only and may be invoked before the candidate value is committed (and again on rollback, SET LOCAL, or failed/aborted SET). Writing the field bypasses set_config_option/assign hooks and source tracking, and if the SET that triggered the check is later rolled back or fails, the forced 16MB change persists in the session, breaking GUC transactional/rollback invariants. The adjustment should be applied in the assign hook or via a proper set_config_option call.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 5663,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 18238,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 5663,
+              "outputTokens": 18238,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.48528899999999997,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.48528899999999997,
+          "duration_ms": 112451
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "12178-12190",
+              "function": "check_gpc_syscache_threshold",
+              "cited_knowledge_ids": [],
+              "root_cause": "The GUC check hook directly mutates another GUC variable (`u_sess->attr.attr_memory.local_syscache_threshold`) as a side effect. Check hooks are validation-only and can run speculatively or be followed by rejection/transaction rollback, so this write bypasses GUC source tracking, assign hooks, and transaction rollback semantics, permanently altering `local_syscache_threshold` even if enabling GPC fails or is rolled back.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 543,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 7168,
+            "output_tokens": 24013,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 543,
+              "outputTokens": 24013,
+              "cacheReadInputTokens": 7168,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.606624,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.606624,
+          "duration_ms": 146142
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [
+            "DOM-THRE-002",
+            "FIL-THRE-001"
+          ],
+          "findings": [
+            {
+              "line_range": "12178-12191",
+              "function": "check_gpc_syscache_threshold",
+              "cited_knowledge_ids": [
+                "DOM-THRE-002",
+                "FIL-THRE-001"
+              ],
+              "root_cause": "The check hook for one GUC directly writes another GUC's session variable (u_sess->attr.attr_memory.local_syscache_threshold = 16 * 1024), bypassing the GUC machinery's assign hooks, GUC stack, and transaction rollback. If the triggering SET enable_gpc fails later or its transaction aborts, local_syscache_threshold remains mutated even though the GUC that forced it is rolled back, and the change is also applied during validation-only (GUC_S_TEST) or RESET paths, leaving session GUC state inconsistent with the GUC stack.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "12193-12200",
+              "function": "assign_global_plancache",
+              "cited_knowledge_ids": [
+                "DOM-THRE-002"
+              ],
+              "root_cause": "In restore mode the assign hook sets the process-global g_instance.attr.attr_common.enable_global_plancache to false from a session-level GUC assign callback, while the GUC machinery still stores the requested newval into the GUC's own variable after the hook runs (or, if that variable is the same g_instance field, the subsequent assignment immediately overwrites false with newval). The restore-mode suppression is therefore either overwritten/inconsistent with the reported GUC value, or it permanently mutates global state across sessions in thread-pool mode without any reset path.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 2767,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 11264,
+            "output_tokens": 23537,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2767,
+              "outputTokens": 23537,
+              "cacheReadInputTokens": 11264,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.607892,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.607892,
+          "duration_ms": 138852
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [
+            "DOM-THRE-001",
+            "DOM-THRE-002",
+            "FIL-THRE-001",
+            "GLB-001"
+          ],
+          "findings": [
+            {
+              "line_range": "12178-12191",
+              "function": "check_gpc_syscache_threshold",
+              "cited_knowledge_ids": [
+                "DOM-THRE-002",
+                "FIL-THRE-001"
+              ],
+              "root_cause": "The check hook mutates another GUC's live session variable (u_sess->attr.attr_memory.local_syscache_threshold) directly instead of going through set_config_option. This bypasses GUC bookkeeping: no source is recorded, no stack entry is pushed, so RESET/SET LOCAL/transaction abort will not restore the forced 16MB value, and the side effect fires even when the candidate enable_global_plancache value is later rejected or during rollback/reset re-checks, leaving the two GUCs permanently inconsistent.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "12193-12200",
+              "function": "assign_global_plancache",
+              "cited_knowledge_ids": [
+                "GLB-001",
+                "DOM-THRE-001",
+                "DOM-THRE-002"
+              ],
+              "root_cause": "A GUC assign callback invoked from session context writes to the global instance field g_instance.attr.attr_common.enable_global_plancache (thread/session-crossing state), so any session setting the GUC in restore mode silently changes the value observed by all other sessions/threads, while the GUC's own stored/session value remains newval (true), creating a mismatch between the reported GUC value and the effective global flag.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 84,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 6912,
+            "output_tokens": 2806,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 84,
+              "outputTokens": 2806,
+              "cacheReadInputTokens": 6912,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.07402600000000001,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.07402600000000001,
+          "duration_ms": 20819
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2746,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 2960,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2746,
+              "outputTokens": 2960,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.088754,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.088754,
+          "duration_ms": 22026
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "12178-12191",
+              "function": "check_gpc_syscache_threshold",
+              "cited_knowledge_ids": [],
+              "root_cause": "The GUC check hook directly mutates session state (u_sess->attr.attr_memory.local_syscache_threshold = 16 * 1024) as a side effect of validating a candidate value. Check hooks may run for values that are later rejected, during non-session sources, or inside a transaction that aborts; because this write bypasses set_config_option/GUC stack bookkeeping, the mutation is not rolled back or undone and can persist even though enable_global_plancache was never actually applied. It also skips local_syscache_threshold's own assign hooks.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "12193-12200",
+              "function": "assign_global_plancache",
+              "cited_knowledge_ids": [],
+              "root_cause": "The assign hook ignores newval and instead writes g_instance.attr.attr_common.enable_global_plancache = false from per-session GUC assignment context when isRestoreMode is set. This mutates global/shared instance state (in threadpool mode shared across all sessions) from one session's SET, creating a cross-session race and leaving the GUC variable's value (newval) inconsistent with the instance flag it is supposed to control.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 2746,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 2777,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2746,
+              "outputTokens": 2777,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.084179,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.084179,
+          "duration_ms": 21354
+        }
+      ]
+    },
+    {
+      "id": "DTS-THREADPOOL-db099805c3",
+      "commit": "db099805c3",
+      "commit_date": "2026-02-10",
+      "subject": "修复线程池模式下b库加载顺序问题",
+      "file": "src/gausskernel/process/threadpool/threadpool_worker.cpp",
+      "gt_functions": [
+        "InitSession"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 3,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "1/2",
+      "arm_B_hits": "1/2",
+      "arm_C_placebo_hits": "0/2",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 4527,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 19857,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4527,
+              "outputTokens": 19857,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.520084,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.520084,
+          "duration_ms": 114521
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "911-917",
+              "function": "InitSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "The MB conversion in the ereport detail shifts by `(chunkSizeInBits - BITS_IN_MB)`. Since `chunkSizeInBits` (~13 for an 8KB chunk) is smaller than `BITS_IN_MB` (20), this is a negative shift count, which is undefined behavior and yields incorrect memory-usage values. Converting chunk count to MB requires a right shift by `(BITS_IN_MB - chunkSizeInBits)`.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 68,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3200,
+            "output_tokens": 3722,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 68,
+              "outputTokens": 3722,
+              "cacheReadInputTokens": 3200,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.09499,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.09499,
+          "duration_ms": 27169
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [
+            "DOM-THRE-002"
+          ],
+          "findings": [
+            {
+              "line_range": "901-901",
+              "function": "InitSession",
+              "cited_knowledge_ids": [
+                "DOM-THRE-002"
+              ],
+              "root_cause": "BeginReportingGUCOptions() is invoked during thread-pool session startup with no active transaction context (InitSession/InitPostgres has already ended its internal transaction and no start_xact_command/finish_xact_command wrapper is present). Reporting GUC_REPORT options such as b_format_behavior_compat_options can invoke show callbacks that access the system catalog, which fails without a transaction and can crash the worker/session.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 6103,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 6637,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 6103,
+              "outputTokens": 6637,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.19644,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.19644,
+          "duration_ms": 50895
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 1,
+          "cited_knowledge_ids": [
+            "DOM-THRE-002"
+          ],
+          "findings": [
+            {
+              "line_range": "901-901",
+              "function": "InitSession (threadpool worker session init)",
+              "cited_knowledge_ids": [
+                "DOM-THRE-002"
+              ],
+              "root_cause": "BeginReportingGUCOptions() is invoked during worker session initialization without an enclosing start_xact_command()/finish_xact_command() pair. Its GUC_REPORT callbacks (e.g. b_format_behavior_compat_options show/assign paths) can trigger SearchSysCache, which requires an active transaction; on a pooled worker thread this can raise a no-transaction error or crash during connection setup.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 597,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 11648,
+            "output_tokens": 17883,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 597,
+              "outputTokens": 17883,
+              "cacheReadInputTokens": 11648,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.45588400000000007,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.45588400000000007,
+          "duration_ms": 102569
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 4226,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 2402,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4226,
+              "outputTokens": 2402,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.08118,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.08118,
+          "duration_ms": 17572
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4224,
+            "output_tokens": 1359,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2,
+              "outputTokens": 1359,
+              "cacheReadInputTokens": 4224,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.036097000000000004,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.036097000000000004,
+          "duration_ms": 10793
+        }
+      ]
+    },
+    {
+      "id": "DTS-THREADPOOL-1e6be99bd7",
+      "commit": "1e6be99bd7",
+      "commit_date": "2026-01-20",
+      "subject": "修复部分内存泄漏问题",
+      "file": "src/gausskernel/process/threadpool/threadpool_listener.cpp",
+      "gt_functions": [
+        "ReaperAllSession"
+      ],
+      "gt_hunk_count": 2,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 3,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "2/2",
+      "arm_B_hits": "2/2",
+      "arm_C_placebo_hits": "0/2",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "322-347",
+              "function": "ThreadPoolListener::ReaperAllSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "ReaperAllSession reads m_sessionCount, m_workerNum, and m_idleWorkerNum with plain non-atomic loads and assigns m_sessionCount = 0 with plain stores, while those counters are concurrently modified with pg_atomic_fetch_add/sub elsewhere (e.g., lines 290 and 298). The pg_memory_barrier() at line 342 does not make these accesses atomic or synchronize them with the atomic RMWs. A plain store of 0 can race with an in-flight atomic decrement/increment, losing a session count; if a worker's atomic fetch_sub executes after the forced reset, the unsigned m_sessionCount underflows to UINT32_MAX and the while (m_sessionCount > 0) loop spins indefinitely. Inconsistent plain reads can also trigger the zeroing branch at lines 343-347 while sessions are still being closed.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 3200,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 256,
+            "output_tokens": 12515,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3200,
+              "outputTokens": 12515,
+              "cacheReadInputTokens": 256,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.32900300000000005,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.32900300000000005,
+          "duration_ms": 84485
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "322-368",
+              "function": "ReaperAllSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "The shutdown loop only drains and dispatches sessions from m_idleSessionList, while the invariant in the comment states m_sessionCount also covers m_readySessionList and worker-attached sessions. Sessions already queued in m_readySessionList are never marked KNL_SESS_CLOSE or removed by this loop, so m_sessionCount can remain nonzero while RemoveHead on the idle list repeatedly returns NULL, causing the reaper to spin indefinitely instead of completing shutdown.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "322-347",
+              "function": "ReaperAllSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "m_sessionCount, m_workerNum, and m_idleWorkerNum are updated atomically elsewhere (e.g. pg_atomic_fetch_add_u32 in AddNewSession and line 290), but ReaperAllSession reads them as plain fields, performs a non-atomic subtraction of two counters, and writes m_sessionCount = 0 directly. This is a data race/undefined behavior with concurrent atomic updates and can observe inconsistent counter snapshots, prematurely zeroing sessionCount and abandoning live sessions or failing to terminate the loop.",
+              "confidence": "high"
+            }
+          ],
+          "usage": {
+            "input_tokens": 0,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3456,
+            "output_tokens": 4973,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 0,
+              "outputTokens": 4973,
+              "cacheReadInputTokens": 3456,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.126053,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.126053,
+          "duration_ms": 43576
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 1,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "322-346",
+              "function": "ThreadPoolListener::ReaperAllSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "m_group->m_sessionCount, m_workerNum and m_idleWorkerNum are mutated atomically elsewhere (e.g. pg_atomic_fetch_add_u32 at lines 290/298) but here are read and written as plain non-atomic fields. In particular, ReaperAllSession unconditionally assigns m_sessionCount = 0 (lines 335 and 346) while workers/session-add paths may concurrently perform atomic updates, so an increment or decrement can be lost and the reaper can exit (or loop) on a stale count, abandoning still-live sessions. The plain reads in the loop condition and the workerNum - idleWorkerNum check likewise race with concurrent atomic updates, making the termination detection unreliable.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 2637,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 9984,
+            "output_tokens": 23327,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2637,
+              "outputTokens": 23327,
+              "cacheReadInputTokens": 9984,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.601352,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.601352,
+          "duration_ms": 150486
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": true,
+          "finding_count": 2,
+          "cited_knowledge_ids": [],
+          "findings": [
+            {
+              "line_range": "335-346",
+              "function": "ThreadPoolListener::ReaperAllSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "m_group->m_sessionCount is updated elsewhere with atomic operations (e.g. pg_atomic_fetch_add_u32 in AddNewSession), but here it is reset with plain non-atomic stores (lines 335 and 346) while the same field is concurrently read in the loop condition and decremented on session close by other threads. A concurrent atomic increment/decrement can be lost or underflow after the clobber (wrapping the unsigned counter to a huge value), causing the reaper loop to spin indefinitely or to exit while sessions are still live.",
+              "confidence": "medium"
+            },
+            {
+              "line_range": "334-364",
+              "function": "ThreadPoolListener::ReaperAllSession",
+              "cited_knowledge_ids": [],
+              "root_cause": "In the ENABLE_DMS branch the code forces m_sessionCount to 0 because no worker remains, but then falls through and still drains m_idleSessionList, removes sessions from epoll and calls DispatchSession on them. With m_workerNum <= 0 there is no consumer to pick up the dispatched sessions, so they are left stranded on m_readySessionList with status KNL_SESS_CLOSE and are never reaped; the function should return/break immediately after zeroing the count instead of dispatching to non-existent workers.",
+              "confidence": "medium"
+            }
+          ],
+          "usage": {
+            "input_tokens": 19,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 6272,
+            "output_tokens": 5311,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 19,
+              "outputTokens": 5311,
+              "cacheReadInputTokens": 6272,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.13600600000000002,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.13600600000000002,
+          "duration_ms": 39008
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2366,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 2970,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2366,
+              "outputTokens": 2970,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.08710399999999999,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.08710399999999999,
+          "duration_ms": 22202
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 62,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4352,
+            "output_tokens": 4301,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 62,
+              "outputTokens": 4301,
+              "cacheReadInputTokens": 4352,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.11001100000000001,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.11001100000000001,
+          "duration_ms": 30423
+        }
+      ]
+    },
+    {
+      "id": "DTS-THREADPOOL-cff481224c",
+      "commit": "cff481224c",
+      "commit_date": "2026-01-07",
+      "subject": "fix gpc problem during parameterization when enable_pbe_optimization = off",
+      "file": "src/gausskernel/process/threadpool/knl_session.cpp",
+      "gt_functions": [
+        "knl_u_parameterization_init"
+      ],
+      "gt_hunk_count": 1,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 3,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/2",
+      "arm_B_hits": "0/2",
+      "arm_C_placebo_hits": "0/2",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 3249,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 615,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3249,
+              "outputTokens": 615,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.03162,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.03162,
+          "duration_ms": 13395
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 3501,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 332,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 3501,
+              "outputTokens": 332,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.025805,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.025805,
+          "duration_ms": 15763
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 6336,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 346,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 6336,
+              "outputTokens": 346,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.04033,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.04033,
+          "duration_ms": 14757
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 64,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 6272,
+            "output_tokens": 751,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 64,
+              "outputTokens": 751,
+              "cacheReadInputTokens": 6272,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.022231,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.022231,
+          "duration_ms": 8976
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 4203,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 256,
+            "output_tokens": 72,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 4203,
+              "outputTokens": 72,
+              "cacheReadInputTokens": 256,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.022942999999999998,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.022942999999999998,
+          "duration_ms": 5936
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 107,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4352,
+            "output_tokens": 72,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 107,
+              "outputTokens": 72,
+              "cacheReadInputTokens": 4352,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.004510999999999999,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.004510999999999999,
+          "duration_ms": 5600
+        }
+      ]
+    },
+    {
+      "id": "DTS-THREADPOOL-75f03f1338",
+      "commit": "75f03f1338",
+      "commit_date": "2026-01-07",
+      "subject": "修复Query resource track memory context上下文泄露问题",
+      "file": "src/gausskernel/process/threadpool/threadpool_worker.cpp",
+      "gt_functions": [
+        "AttachSessionToThread"
+      ],
+      "gt_hunk_count": 1,
+      "routed_counts": {
+        "L1_global": 5,
+        "L2_domain": 3,
+        "L2_test_recipes": 0,
+        "L3_file": 0,
+        "exclusions": 3
+      },
+      "arm_A_hits": "0/1",
+      "arm_B_hits": "0/2",
+      "arm_C_placebo_hits": "0/2",
+      "arm_A": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 16,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3200,
+            "output_tokens": 13980,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 16,
+              "outputTokens": 13980,
+              "cacheReadInputTokens": 3200,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.35118,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.35118,
+          "duration_ms": 81626
+        },
+        {
+          "parse_ok": false,
+          "error": "Command '['C:\\\\Users\\\\HUAWEI\\\\AppData\\\\Roaming\\\\npm\\\\node_modules\\\\@anthropic-ai\\\\claude-code\\\\bin\\\\claude.exe', '-p', '--output-format', 'json', '--max-turns', '1', '--tools', '']' timed out after 180 seconds",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {},
+          "model_usage": {},
+          "cost_usd": 0.0,
+          "duration_ms": 0
+        }
+      ],
+      "arm_B": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 1955,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4096,
+            "output_tokens": 15325,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 1955,
+              "outputTokens": 15325,
+              "cacheReadInputTokens": 4096,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.39494799999999997,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.39494799999999997,
+          "duration_ms": 93950
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 35,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 6016,
+            "output_tokens": 1059,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 35,
+              "outputTokens": 1059,
+              "cacheReadInputTokens": 6016,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.029658000000000004,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.029658000000000004,
+          "duration_ms": 10551
+        }
+      ],
+      "arm_C": [
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 2126,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2048,
+            "output_tokens": 1536,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 2126,
+              "outputTokens": 1536,
+              "cacheReadInputTokens": 2048,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.050054,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.050054,
+          "duration_ms": 12589
+        },
+        {
+          "parse_ok": true,
+          "error": "",
+          "hit_gt": false,
+          "finding_count": 0,
+          "cited_knowledge_ids": [],
+          "findings": [],
+          "usage": {
+            "input_tokens": 78,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 4096,
+            "output_tokens": 2842,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": "standard",
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": "",
+            "iterations": [],
+            "speed": "standard",
+            "fallback_credit": null
+          },
+          "model_usage": {
+            "deepseek-v4.1-flash[1m]": {
+              "inputTokens": 78,
+              "outputTokens": 2842,
+              "cacheReadInputTokens": 4096,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.073488,
+              "contextWindow": 1000000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": "deepseek-v4.1-flash[1m]",
+              "provider": "firstParty",
+              "costBasis": "unknown"
+            }
+          },
+          "cost_usd": 0.073488,
+          "duration_ms": 21227
+        }
+      ]
+    }
+  ],
+  "post_fix_negatives": [
+    {
+      "id": "DTS-THREADPOOL-e198e3586f",
+      "commit": "e198e3586f",
+      "file": "src/gausskernel/process/threadpool/threadpool_listener.cpp",
+      "arm_A_finding_count": 3,
+      "arm_A_site_fp": true,
+      "arm_B_finding_count": 1,
+      "arm_B_site_fp": true,
+      "arm_B_cited_knowledge_ids": []
+    },
+    {
+      "id": "DTS-THREADPOOL-d387c8a180",
+      "commit": "d387c8a180",
+      "file": "src/common/backend/utils/misc/guc.cpp",
+      "arm_A_finding_count": 0,
+      "arm_A_site_fp": false,
+      "arm_B_finding_count": 0,
+      "arm_B_site_fp": false,
+      "arm_B_cited_knowledge_ids": []
+    },
+    {
+      "id": "DTS-THREADPOOL-d0f0734a8d",
+      "commit": "d0f0734a8d",
+      "file": "src/common/backend/utils/misc/guc.cpp",
+      "arm_A_finding_count": 3,
+      "arm_A_site_fp": true,
+      "arm_B_finding_count": 1,
+      "arm_B_site_fp": true,
+      "arm_B_cited_knowledge_ids": []
+    }
+  ]
+}

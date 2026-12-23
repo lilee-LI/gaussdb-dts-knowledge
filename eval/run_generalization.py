@@ -100,11 +100,11 @@ def select_sibling_split(
 
     for m in members:
         rec = ev_index.get(m["id"])
-        if not rec or m["commit"] in train_commits:
+        if not rec or not m.get("commit") or m.get("incident_id", m["commit"]) in train_commits:
             continue
         if len(train) < train_size:
             train.append(rec)
-            train_commits.add(m["commit"])
+            train_commits.add(m.get("incident_id", m["commit"]))
             train_funcs.update(fn.lower() for fn in (rec.get("functions") or []) if fn)
 
     siblings: list[dict[str, Any]] = []
@@ -112,7 +112,7 @@ def select_sibling_split(
     # Prefer unseen sibling commits touching DIFFERENT functions (true generalization test!)
     for m in reversed(members):
         rec = ev_index.get(m["id"])
-        if not rec or m["commit"] in train_commits or m["commit"] in seen_test_commits:
+        if not rec or not m.get("commit") or m.get("incident_id", m["commit"]) in train_commits or m.get("incident_id", m["commit"]) in seen_test_commits:
             continue
         rec_funcs = {fn.lower() for fn in (rec.get("functions") or []) if fn}
         if rec_funcs and (rec_funcs & train_funcs):
@@ -120,7 +120,7 @@ def select_sibling_split(
         if not rec.get("files"):
             continue
         siblings.append(rec)
-        seen_test_commits.add(m["commit"])
+        seen_test_commits.add(m.get("incident_id", m["commit"]))
         if len(siblings) >= test_size:
             break
 
@@ -163,6 +163,7 @@ def run_sibling_generalization_eval(
     negatives_out: list[dict[str, Any]] = []
     distilled_rules: list[dict[str, Any]] = []
 
+    scored_incidents = set()
     for idx, cobj in enumerate(selected, start=1):
         train_recs, sibling_recs = select_sibling_split(
             cobj, ev_index, train_size=train_size, test_size=test_size
@@ -194,7 +195,13 @@ def run_sibling_generalization_eval(
 
         # 2. Evaluate on UNSEEN sibling commits (different functions/files!)
         for sib in sibling_recs:
-            sha = str(sib["full_commit"])
+            identity = next(m.get("incident_id") or m["commit"] for m in cobj["members"] if m["id"] == sib["id"])
+            if identity in scored_incidents:
+                continue
+            sha = str(sib.get("full_commit") or (sib.get("commits") or [""])[0])
+            if not sha:
+                continue
+            scored_incidents.add(identity)
             rel = str(sib["files"][0])
             try:
                 excerpt_pre = run_ab.build_commit_excerpt(repo, sha, rel, pre_fix=True, stoplist=stoplist)
@@ -240,6 +247,7 @@ def run_sibling_generalization_eval(
                 "file": rel,
                 "gt_functions": excerpt_pre["functions"],
                 "rule_id": rule["id"],
+                "valid_knowledge_ids": [rule["id"]],
                 "arm_A_hits": _fmt(arm_map["A"]),
                 "arm_B_hits": _fmt(arm_map["B"]),
                 "arm_C_placebo_hits": _fmt(arm_map["C"]),
@@ -256,6 +264,7 @@ def run_sibling_generalization_eval(
                 "pattern_key": cobj["pattern_key"],
                 "commit": sha[:10],
                 "file": rel,
+                "paired_parse_ok": r_a["parse_ok"] and r_b["parse_ok"],
                 "arm_A_finding_count": r_a["finding_count"],
                 "arm_A_site_fp": r_a["hit_gt"],
                 "arm_B_finding_count": r_b["finding_count"],
@@ -263,11 +272,14 @@ def run_sibling_generalization_eval(
                 "arm_B_cited_knowledge_ids": r_b["cited_knowledge_ids"],
             })
 
+    queue = run_ab.score_causes(cases_out)
     totals = run_ab._summarize_totals(cases_out, negatives_out)
     gate = run_ab.evaluate_acceptance_gate(totals)
     return {
         "schema_version": 2,
-        "experiment": "sibling_generalization_v2",
+        "experiment": "sibling_generalization_v5",
+        "review_queue": queue,
+        "provenance": {"acceptance_gate": "v5_paired_location_and_independent_cause_review"},
         "run_date_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "k": k,
         "train_size_per_cluster": train_size,

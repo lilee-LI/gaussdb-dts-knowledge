@@ -18,9 +18,14 @@ FUNC_NAME_RE = re.compile(r"([A-Za-z_~][A-Za-z0-9_:]*)\s*\(")
 
 
 def extract_diff_and_anchors(
-    repo: Path, sha: str, files: list[str], max_diff_lines: int = 120
+    repo: Path, sha: str, files: list[str], max_diff_lines: int = 120,
+    *, patch_ids: list[str] | None = None,
 ) -> tuple[str, list[str], list[str]]:
     diff_text = common.run_git(repo, ["show", "--format=", "-U3", sha, "--", *files])
+    if patch_ids is not None:
+        patch = common.patch_identity(diff_text)
+        if patch:
+            patch_ids.append(patch)
     funcs: list[str] = []
     for line in diff_text.splitlines():
         m = FUNC_HUNK_RE.match(line)
@@ -54,6 +59,10 @@ def link_tickets(split: dict[str, Any], tickets: list[dict[str, Any]]) -> dict[s
     held = {row["commit"].lower() for row in split.get("holdout", [])}
     linked: dict[str, dict[str, Any]] = {}
     by_ticket: dict[str, set[str]] = {}
+    by_prefix = {}
+    for target in train | held:
+        for length in range(7, len(target) + 1):
+            by_prefix.setdefault(target[:length], []).append(target)
     for ticket in tickets:
         tid = str(ticket.get("dts_id") or "").strip()
         commits = ticket.get("mr_commits")
@@ -64,7 +73,7 @@ def link_tickets(split: dict[str, Any], tickets: list[dict[str, Any]]) -> dict[s
             sha = str(value).strip().lower()
             if not re.fullmatch("[0-9a-f]{7,40}", sha):
                 raise ValueError(f"Invalid commit reference for {tid}")
-            found = [s for s in train | held if s.startswith(sha)]
+            found = by_prefix.get(sha, [])
             if len(found) > 1:
                 raise ValueError(f"Ambiguous commit for {tid}: {sha}")
             matched.update(found)
@@ -100,7 +109,10 @@ def extract_records_from_split(
     ev_path = kdir / "evidence" / f"{domain}.jsonl"
     existing = load_evidence(ev_path)
     by_id = {str(r.get("id")): r for r in existing}
-    by_commit = {c[:10]: r for r in existing for c in (r.get("commits") or [])}
+    # Direct imports retain a ticket-scoped ID. A Git row is separate source
+    # evidence linked by its commit, never a reason to overwrite that ticket.
+    by_commit = {c[:10]: r for r in existing if not r.get("ticket_import")
+                 for c in (r.get("commits") or [])}
     linked = link_tickets(split_data, tickets or [])
     updated = 0
 
@@ -113,7 +125,7 @@ def extract_records_from_split(
         attrs.update(_ticket_fields(linked.get(short_sha, {})))
         previous = by_id.get(rid) or by_commit.get(short_sha)
         if previous:
-            if short_sha not in previous["commits"]:
+            if not any(c.lower().startswith(short_sha) for c in previous["commits"]):
                 raise ValueError(f"Incident ID {rid} already belongs to another commit")
             if attrs and any(previous.get(k) != v for k,v in attrs.items()):
                 previous.update(attrs, source_quality="ticket_enriched")
@@ -130,6 +142,7 @@ def extract_records_from_split(
             "domain": domain,
             "commits": [short_sha],
             "full_commit": str(item["commit"]),
+            "patch_id": item.get("patch_id"),
             "commit_date": str(item.get("commit_date") or ""),
             "source_quality": "ticket_enriched" if attrs else "commit_only",
             "title": str(item.get("subject") or ""),
@@ -146,6 +159,13 @@ def extract_records_from_split(
         by_id[rid] = by_commit[short_sha] = record
         added += 1
 
+    reserved = load_evidence(kdir / "holdout" / "tickets.jsonl")
+    if reserved:
+        import incidents
+        training = [r for r in incidents.records(kdir) if r["domain"] != domain] + existing
+        groups = incidents.identities(training + reserved)
+        if {groups[r["id"]] for r in training} & {groups[r["id"]] for r in reserved}:
+            raise ValueError("Git training overlaps reserved DTS incident")
     ev_path.parent.mkdir(parents=True, exist_ok=True)
     text = "\n".join(json.dumps(r, ensure_ascii=False) for r in existing) + ("\n" if existing else "")
     common.atomic_write_text(ev_path, text)

@@ -43,11 +43,12 @@ class EvidenceFlowTests(unittest.TestCase):
         self.assertEqual(data[0]["diff_excerpt"], "+abc")
         self.assertEqual(data[0]["ticket_id"], "ISSUE-112")
         self.assertEqual(data[0]["source_quality"], "ticket_enriched")
-        env = {"result": '{"L1_global":[],"L2_domain":[],"L3_files":[],"exclusions":[],"test_recipes":[]}',
-               "usage": {}, "model_usage": {}, "duration_ms": 0, "total_cost_usd": 0}
-        with patch.object(common, "invoke_claude_cli", return_value=env) as call:
-            synthesize.synthesize_domain(domain=self.domain, repo=self.root, knowledge_dir=self.root)
-        prompt = call.call_args.args[0]
+        # A singleton is previewable, but must not trigger a model call or a formal rule.
+        with patch.object(common, "invoke_claude_cli") as call:
+            rep = synthesize.synthesize_domain(domain=self.domain, repo=self.root, knowledge_dir=self.root)
+            call.assert_not_called()
+            self.assertEqual(rep["published"], [])
+        prompt = synthesize.build_synthesis_prompt(domain=self.domain, knowledge_dir=self.root)["prompt"]
         for field in ("dts_id", "title", "scenario", "repro", "expected_result", "dev_rca"):
             self.assertIn(self.ticket[field], prompt)
         self.assertIn("+abc", prompt)

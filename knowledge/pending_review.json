@@ -1,0 +1,87 @@
+{
+  "items": [
+    {
+      "domain": "threadpool",
+      "section": "exclusions",
+      "item": {
+        "id": "EXC-THRE-001",
+        "title": "事务类 GUC 禁止 RESET 是设计约束",
+        "rationale": "transaction_read_only / transaction_deferrable / transaction_isolation 显式设置 GUC_NO_RESET，防止通过 RESET 或函数内 SET LOCAL 破坏当前事务语义，不可当作功能缺失去放开。",
+        "evidence": [
+          "DTS-THREADPOOL-38a7680cf9"
+        ]
+      },
+      "reason": "仅一份独立事故证据"
+    },
+    {
+      "domain": "threadpool",
+      "section": "exclusions",
+      "item": {
+        "id": "EXC-THRE-002",
+        "title": "max_stack_depth_bytes 放在 u_sess 是线程池有意设计",
+        "rationale": "max_stack_depth 需要按会话生效，迁移到 u_sess->attr.attr_common 是解决线程池会话复用污染的预期架构，不应因为 t_thrd 不再持有该值而误报遗漏。",
+        "evidence": [
+          "DTS-THREADPOOL-afa989e2d0"
+        ]
+      },
+      "reason": "仅一份独立事故证据"
+    },
+    {
+      "domain": "dms_ondemand",
+      "section": "exclusions",
+      "item": {
+        "id": "EXC-DMS-002",
+        "title": "CBInvalidatePage 主机侧忽略 USAGECOUNT 是有意放宽",
+        "rationale": "主机侧 DRC 回收失效页只要求 REFCOUNT==0 且 BufferTag 匹配，不再要求 USAGECOUNT==0，目的是防止 DRC 满，不是漏判引用。",
+        "evidence": [
+          "DTS-DMS_ONDEMAND-298f2f656c"
+        ]
+      },
+      "reason": "仅一份独立事故证据"
+    },
+    {
+      "domain": "dms_ondemand",
+      "section": "exclusions",
+      "item": {
+        "id": "EXC-DMS-003",
+        "title": "DispatchUBTree3/4Record 恒返回 false 是 PCR 暂不支持极致 RTO",
+        "rationale": "三个 dispatcher 为 RM_UBTREE3_ID/RM_UBTREE4_ID 注册的回调无条件返回 false，属于明确设计边界而非空实现遗漏。",
+        "evidence": [
+          "DTS-DMS_ONDEMAND-6db85b0a50"
+        ]
+      },
+      "reason": "仅一份独立事故证据"
+    },
+    {
+      "domain": "tablecmds_ddl",
+      "section": "test_recipes",
+      "item": {
+        "id": "TST-TABL-002",
+        "feature_combo": "ha:dms_shared_storage × storage:segment_page × inplace_upgrade/initdb",
+        "runtime_lane": "单节点 + DMS 共享存储 + 就地升级/initdb 重建系统表",
+        "preconditions": "开启 ENABLE_DMS 与 EnableInitDBSegment，分别处于 initdb 与 IsInplaceUpgrade 会话态，准备普通表、UNLOGGED 表、分区表与系统表重建。",
+        "boundary_inputs": "relpersistence=unlogged/permanent；storage_type 显式指定与默认；分区/子分区建表；升级模式下 DMS 强校验触发边界。",
+        "oracle": "initdb 与升级场景均落为段页式持久化存储且不报“不支持 segment storage”；普通模式仍严格执行 DMS 存储类型校验。",
+        "evidence": [
+          "DTS-TABLECMDS_DDL-1408a19b79",
+          "DTS-TABLECMDS_DDL-d0b229ec13"
+        ]
+      },
+      "reason": "d0b229ec13 修复分区键反解析，未印证 DMS 升级约束"
+    },
+    {
+      "domain": "tablecmds_ddl",
+      "section": "exclusions",
+      "item": {
+        "id": "EXC-TABL-003",
+        "title": "Why-Not：就地升级期间不得对 DMS 走普通建表的存储强校验",
+        "rationale": "共享存储升级重建系统表时必须允许持久化段页式对象并绕过常规 DMS 行列存限制；把该豁免当作临时补丁删除会导致升级重建直接失败，看起来“不一致”的豁免实际是升级状态机的必要分支。",
+        "evidence": [
+          "DTS-TABLECMDS_DDL-1408a19b79",
+          "DTS-TABLECMDS_DDL-d0b229ec13"
+        ]
+      },
+      "reason": "d0b229ec13 修复分区键反解析，未印证 DMS 升级约束"
+    }
+  ]
+}

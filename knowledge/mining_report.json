@@ -1,22 +1,58 @@
 {
-  "schema_version": 2,
+  "schema_version": 5,
   "summary": {
     "raw_evidence_scanned": 180,
-    "rejected_non_learnable": 21,
-    "unique_learnable_commits": 154,
+    "rejected_non_learnable": 5,
+    "unique_learnable_commits": 170,
+    "independent_incidents": 170,
     "grade_a_ticket_enriched": 0,
-    "grade_b_commit_only": 154,
-    "co_change_coupling_pairs": 61,
+    "grade_b_commit_only": 170,
+    "co_change_coupling_pairs": 63,
     "l3_hotspot_candidates": 25,
-    "feature_matrix_combos": 14
+    "feature_matrix_combos": 0,
+    "discovery_rows": 16,
+    "discovered_patterns": 52,
+    "unmatched_rows": 8
+  },
+  "scope": "all",
+  "independent_incidents": 170,
+  "oversized_rows_excluded_from_pairs": 0,
+  "ticket_profile": {
+    "with_field": {
+      "version": 0,
+      "severity": 0,
+      "trigger_conditions": 0,
+      "repro": 0,
+      "dev_rca": 0,
+      "mechanism": 0,
+      "fix_shape": 0,
+      "test_gap": 0,
+      "expected_result": 0,
+      "actual_result": 0
+    },
+    "repeated_values": {
+      "version": [],
+      "severity": [],
+      "trigger_conditions": [],
+      "repro": [],
+      "dev_rca": [],
+      "mechanism": [],
+      "fix_shape": [],
+      "test_gap": [],
+      "expected_result": [],
+      "actual_result": []
+    }
   },
   "co_change_couplings": [
     {
       "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
       "file_b": "src/gausskernel/process/postmaster/postmaster.cpp",
       "support": 7,
+      "a_count": 24,
+      "b_count": 10,
       "conf_a_to_b": 0.292,
       "conf_b_to_a": 0.7,
+      "lift": 4.958,
       "domains": [
         "dms_ondemand",
         "threadpool"
@@ -26,8 +62,11 @@
       "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
       "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
       "support": 7,
+      "a_count": 24,
+      "b_count": 15,
       "conf_a_to_b": 0.292,
       "conf_b_to_a": 0.467,
+      "lift": 3.306,
       "domains": [
         "dms_ondemand",
         "threadpool"
@@ -37,30 +76,11 @@
       "file_a": "src/gausskernel/process/postmaster/postmaster.cpp",
       "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
       "support": 6,
+      "a_count": 10,
+      "b_count": 15,
       "conf_a_to_b": 0.6,
       "conf_b_to_a": 0.4,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ]
-    },
-    {
-      "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
-      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
-      "support": 6,
-      "conf_a_to_b": 0.286,
-      "conf_b_to_a": 0.545,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ]
-    },
-    {
-      "file_a": "src/gausskernel/process/threadpool/knl_instance.cpp",
-      "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
-      "support": 6,
-      "conf_a_to_b": 0.4,
-      "conf_b_to_a": 0.6,
+      "lift": 6.8,
       "domains": [
         "dms_ondemand",
         "threadpool"
@@ -70,20 +90,64 @@
       "file_a": "src/gausskernel/process/tcop/postgres.cpp",
       "file_b": "src/gausskernel/process/threadpool/knl_session.cpp",
       "support": 6,
+      "a_count": 9,
+      "b_count": 12,
       "conf_a_to_b": 0.667,
       "conf_b_to_a": 0.5,
+      "lift": 9.444,
+      "domains": [
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/process/threadpool/knl_instance.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+      "support": 6,
+      "a_count": 15,
+      "b_count": 10,
+      "conf_a_to_b": 0.4,
+      "conf_b_to_a": 0.6,
+      "lift": 6.8,
       "domains": [
         "dms_ondemand",
-        "tablecmds_ddl",
         "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+      "support": 6,
+      "a_count": 21,
+      "b_count": 11,
+      "conf_a_to_b": 0.286,
+      "conf_b_to_a": 0.545,
+      "lift": 4.416,
+      "domains": [
+        "dms_ondemand"
+      ]
+    },
+    {
+      "file_a": "src/common/backend/utils/adt/ruleutils.cpp",
+      "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "support": 5,
+      "a_count": 6,
+      "b_count": 40,
+      "conf_a_to_b": 0.833,
+      "conf_b_to_a": 0.125,
+      "lift": 3.542,
+      "domains": [
+        "tablecmds_ddl"
       ]
     },
     {
       "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
       "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
       "support": 5,
+      "a_count": 24,
+      "b_count": 10,
       "conf_a_to_b": 0.208,
       "conf_b_to_a": 0.5,
+      "lift": 3.542,
       "domains": [
         "dms_ondemand",
         "threadpool"
@@ -93,32 +157,40 @@
       "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
       "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
       "support": 5,
+      "a_count": 8,
+      "b_count": 21,
       "conf_a_to_b": 0.625,
       "conf_b_to_a": 0.238,
+      "lift": 5.06,
       "domains": [
         "dms_ondemand",
         "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/common/backend/catalog/heap.cpp",
+      "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "support": 4,
+      "a_count": 4,
+      "b_count": 40,
+      "conf_a_to_b": 1.0,
+      "conf_b_to_a": 0.1,
+      "lift": 4.25,
+      "domains": [
+        "tablecmds_ddl"
       ]
     },
     {
       "file_a": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
       "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
       "support": 4,
+      "a_count": 7,
+      "b_count": 15,
       "conf_a_to_b": 0.571,
       "conf_b_to_a": 0.267,
+      "lift": 6.476,
       "domains": [
         "dms_ondemand",
-        "threadpool"
-      ]
-    },
-    {
-      "file_a": "src/common/backend/utils/adt/ruleutils.cpp",
-      "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
-      "support": 4,
-      "conf_a_to_b": 0.8,
-      "conf_b_to_a": 0.118,
-      "domains": [
-        "tablecmds_ddl",
         "threadpool"
       ]
     },
@@ -126,41 +198,11 @@
       "file_a": "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
       "file_b": "src/gausskernel/storage/buffer/bufmgr.cpp",
       "support": 3,
+      "a_count": 5,
+      "b_count": 7,
       "conf_a_to_b": 0.6,
-      "conf_b_to_a": 0.5,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ]
-    },
-    {
-      "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/batch_redo.cpp",
-      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
-      "support": 3,
-      "conf_a_to_b": 1.0,
-      "conf_b_to_a": 0.143,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ]
-    },
-    {
-      "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
-      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp",
-      "support": 3,
-      "conf_a_to_b": 0.143,
-      "conf_b_to_a": 1.0,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ]
-    },
-    {
-      "file_a": "src/gausskernel/process/postmaster/postmaster.cpp",
-      "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
-      "support": 3,
-      "conf_a_to_b": 0.3,
-      "conf_b_to_a": 0.3,
+      "conf_b_to_a": 0.429,
+      "lift": 14.571,
       "domains": [
         "dms_ondemand",
         "threadpool"
@@ -170,116 +212,209 @@
       "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
       "file_b": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
       "support": 3,
+      "a_count": 24,
+      "b_count": 7,
       "conf_a_to_b": 0.125,
       "conf_b_to_a": 0.429,
+      "lift": 3.036,
       "domains": [
         "dms_ondemand",
         "threadpool"
-      ]
-    },
-    {
-      "file_a": "src/common/backend/catalog/heap.cpp",
-      "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
-      "support": 3,
-      "conf_a_to_b": 1.0,
-      "conf_b_to_a": 0.088,
-      "domains": [
-        "tablecmds_ddl"
       ]
     },
     {
       "file_a": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
       "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
       "support": 3,
+      "a_count": 7,
+      "b_count": 10,
       "conf_a_to_b": 0.429,
       "conf_b_to_a": 0.3,
+      "lift": 7.286,
+      "domains": [
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/process/postmaster/postmaster.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+      "support": 3,
+      "a_count": 10,
+      "b_count": 10,
+      "conf_a_to_b": 0.3,
+      "conf_b_to_a": 0.3,
+      "lift": 5.1,
       "domains": [
         "dms_ondemand",
         "threadpool"
       ]
     },
     {
-      "file_a": "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
-      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
-      "support": 2,
-      "conf_a_to_b": 0.667,
-      "conf_b_to_a": 0.182,
+      "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/batch_redo.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "support": 3,
+      "a_count": 3,
+      "b_count": 21,
+      "conf_a_to_b": 1.0,
+      "conf_b_to_a": 0.143,
+      "lift": 8.095,
       "domains": [
         "dms_ondemand"
       ]
     },
     {
-      "file_a": "src/gausskernel/storage/buffer/bufmgr.cpp",
-      "file_b": "src/gausskernel/storage/smgr/segment/segxlog.cpp",
-      "support": 2,
-      "conf_a_to_b": 0.333,
-      "conf_b_to_a": 0.667,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ]
-    },
-    {
-      "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
-      "file_b": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
-      "support": 2,
-      "conf_a_to_b": 0.083,
-      "conf_b_to_a": 0.25,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ]
-    },
-    {
-      "file_a": "src/gausskernel/process/threadpool/knl_session.cpp",
-      "file_b": "src/gausskernel/storage/htap/imcstore_am.cpp",
-      "support": 2,
-      "conf_a_to_b": 0.167,
+      "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp",
+      "support": 3,
+      "a_count": 21,
+      "b_count": 3,
+      "conf_a_to_b": 0.143,
       "conf_b_to_a": 1.0,
+      "lift": 8.095,
       "domains": [
-        "dms_ondemand",
-        "threadpool"
+        "dms_ondemand"
       ]
     },
     {
-      "file_a": "src/gausskernel/storage/access/transam/extreme_rto/dispatcher.cpp",
-      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+      "file_a": "src/common/backend/catalog/index.cpp",
+      "file_b": "src/common/backend/utils/cache/relcache.cpp",
       "support": 2,
-      "conf_a_to_b": 1.0,
-      "conf_b_to_a": 0.25,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ]
-    },
-    {
-      "file_a": "src/gausskernel/storage/access/transam/extreme_rto/dispatcher.cpp",
-      "file_b": "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp",
-      "support": 2,
-      "conf_a_to_b": 1.0,
+      "a_count": 11,
+      "b_count": 3,
+      "conf_a_to_b": 0.182,
       "conf_b_to_a": 0.667,
+      "lift": 10.303,
       "domains": [
-        "dms_ondemand",
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/common/backend/parser/parse_expr.cpp",
+      "file_b": "src/common/backend/utils/misc/guc.cpp",
+      "support": 2,
+      "a_count": 4,
+      "b_count": 21,
+      "conf_a_to_b": 0.5,
+      "conf_b_to_a": 0.095,
+      "lift": 4.048,
+      "domains": [
         "threadpool"
       ]
     },
     {
-      "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
-      "file_b": "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp",
+      "file_a": "src/common/backend/parser/parse_expr.cpp",
+      "file_b": "src/gausskernel/optimizer/util/clauses.cpp",
       "support": 2,
-      "conf_a_to_b": 0.25,
+      "a_count": 4,
+      "b_count": 2,
+      "conf_a_to_b": 0.5,
+      "conf_b_to_a": 1.0,
+      "lift": 42.5,
+      "domains": [
+        "tablecmds_ddl",
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/common/backend/parser/parse_relation.cpp",
+      "file_b": "src/common/backend/utils/adt/ruleutils.cpp",
+      "support": 2,
+      "a_count": 2,
+      "b_count": 6,
+      "conf_a_to_b": 1.0,
+      "conf_b_to_a": 0.333,
+      "lift": 28.333,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/common/backend/parser/parse_relation.cpp",
+      "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "support": 2,
+      "a_count": 2,
+      "b_count": 40,
+      "conf_a_to_b": 1.0,
+      "conf_b_to_a": 0.05,
+      "lift": 4.25,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/common/backend/utils/misc/guc.cpp",
+      "file_b": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+      "support": 2,
+      "a_count": 21,
+      "b_count": 5,
+      "conf_a_to_b": 0.095,
+      "conf_b_to_a": 0.4,
+      "lift": 3.238,
+      "domains": [
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/common/backend/utils/misc/guc.cpp",
+      "file_b": "src/gausskernel/optimizer/rewrite/rewriteHandler.cpp",
+      "support": 2,
+      "a_count": 21,
+      "b_count": 3,
+      "conf_a_to_b": 0.095,
       "conf_b_to_a": 0.667,
+      "lift": 5.397,
       "domains": [
-        "dms_ondemand",
         "threadpool"
       ]
     },
     {
-      "file_a": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
-      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+      "file_a": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+      "file_b": "src/gausskernel/optimizer/commands/indexcmds.cpp",
       "support": 2,
-      "conf_a_to_b": 0.286,
-      "conf_b_to_a": 0.182,
+      "a_count": 5,
+      "b_count": 9,
+      "conf_a_to_b": 0.4,
+      "conf_b_to_a": 0.222,
+      "lift": 7.556,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+      "file_b": "src/gausskernel/storage/access/datavec/bm25.cpp",
+      "support": 2,
+      "a_count": 5,
+      "b_count": 2,
+      "conf_a_to_b": 0.4,
+      "conf_b_to_a": 1.0,
+      "lift": 34.0,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+      "file_b": "src/gausskernel/storage/access/datavec/bm25build.cpp",
+      "support": 2,
+      "a_count": 5,
+      "b_count": 2,
+      "conf_a_to_b": 0.4,
+      "conf_b_to_a": 1.0,
+      "lift": 34.0,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "support": 2,
+      "a_count": 5,
+      "b_count": 21,
+      "conf_a_to_b": 0.4,
+      "conf_b_to_a": 0.095,
+      "lift": 3.238,
       "domains": [
         "dms_ondemand",
         "threadpool"
@@ -289,19 +424,65 @@
       "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
       "file_b": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
       "support": 2,
+      "a_count": 24,
+      "b_count": 7,
       "conf_a_to_b": 0.083,
       "conf_b_to_a": 0.286,
+      "lift": 2.024,
       "domains": [
         "dms_ondemand",
         "threadpool"
       ]
     },
     {
+      "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+      "file_b": "src/gausskernel/ddes/adapter/ss_init.cpp",
+      "support": 2,
+      "a_count": 24,
+      "b_count": 2,
+      "conf_a_to_b": 0.083,
+      "conf_b_to_a": 1.0,
+      "lift": 7.083,
+      "domains": [
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+      "file_b": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+      "support": 2,
+      "a_count": 24,
+      "b_count": 8,
+      "conf_a_to_b": 0.083,
+      "conf_b_to_a": 0.25,
+      "lift": 1.771,
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+      "support": 2,
+      "a_count": 24,
+      "b_count": 11,
+      "conf_a_to_b": 0.083,
+      "conf_b_to_a": 0.182,
+      "lift": 1.288,
+      "domains": [
+        "dms_ondemand"
+      ]
+    },
+    {
       "file_a": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
       "file_b": "src/gausskernel/process/postmaster/postmaster.cpp",
       "support": 2,
+      "a_count": 7,
+      "b_count": 10,
       "conf_a_to_b": 0.286,
       "conf_b_to_a": 0.2,
+      "lift": 4.857,
       "domains": [
         "dms_ondemand",
         "threadpool"
@@ -311,312 +492,434 @@
       "file_a": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
       "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
       "support": 2,
+      "a_count": 7,
+      "b_count": 15,
       "conf_a_to_b": 0.286,
       "conf_b_to_a": 0.133,
+      "lift": 3.238,
       "domains": [
         "dms_ondemand",
         "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+      "support": 2,
+      "a_count": 7,
+      "b_count": 8,
+      "conf_a_to_b": 0.286,
+      "conf_b_to_a": 0.25,
+      "lift": 6.071,
+      "domains": [
+        "dms_ondemand"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+      "support": 2,
+      "a_count": 7,
+      "b_count": 11,
+      "conf_a_to_b": 0.286,
+      "conf_b_to_a": 0.182,
+      "lift": 4.416,
+      "domains": [
+        "dms_ondemand"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/ddes/adapter/ss_init.cpp",
+      "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+      "support": 2,
+      "a_count": 2,
+      "b_count": 15,
+      "conf_a_to_b": 1.0,
+      "conf_b_to_a": 0.133,
+      "lift": 11.333,
+      "domains": [
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+      "file_b": "src/gausskernel/process/postmaster/postmaster.cpp",
+      "support": 2,
+      "a_count": 7,
+      "b_count": 10,
+      "conf_a_to_b": 0.286,
+      "conf_b_to_a": 0.2,
+      "lift": 4.857,
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/twophase.cpp",
+      "support": 2,
+      "a_count": 8,
+      "b_count": 2,
+      "conf_a_to_b": 0.25,
+      "conf_b_to_a": 1.0,
+      "lift": 21.25,
+      "domains": [
+        "dms_ondemand"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/optimizer/commands/functioncmds.cpp",
+      "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "support": 2,
+      "a_count": 2,
+      "b_count": 40,
+      "conf_a_to_b": 1.0,
+      "conf_b_to_a": 0.05,
+      "lift": 4.25,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+      "file_b": "src/gausskernel/storage/access/datavec/bm25.cpp",
+      "support": 2,
+      "a_count": 9,
+      "b_count": 2,
+      "conf_a_to_b": 0.222,
+      "conf_b_to_a": 1.0,
+      "lift": 18.889,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+      "file_b": "src/gausskernel/storage/access/datavec/bm25build.cpp",
+      "support": 2,
+      "a_count": 9,
+      "b_count": 2,
+      "conf_a_to_b": 0.222,
+      "conf_b_to_a": 1.0,
+      "lift": 18.889,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "file_b": "src/gausskernel/optimizer/commands/typecmds.cpp",
+      "support": 2,
+      "a_count": 40,
+      "b_count": 4,
+      "conf_a_to_b": 0.05,
+      "conf_b_to_a": 0.5,
+      "lift": 2.125,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "file_b": "src/gausskernel/storage/access/common/reloptions.cpp",
+      "support": 2,
+      "a_count": 40,
+      "b_count": 2,
+      "conf_a_to_b": 0.05,
+      "conf_b_to_a": 1.0,
+      "lift": 4.25,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "file_b": "src/gausskernel/storage/access/heap/heapam.cpp",
+      "support": 2,
+      "a_count": 40,
+      "b_count": 3,
+      "conf_a_to_b": 0.05,
+      "conf_b_to_a": 0.667,
+      "lift": 2.833,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+      "file_b": "src/gausskernel/storage/htap/imcs_ctlg.cpp",
+      "support": 2,
+      "a_count": 40,
+      "b_count": 2,
+      "conf_a_to_b": 0.05,
+      "conf_b_to_a": 1.0,
+      "lift": 4.25,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/optimizer/plan/planner.cpp",
+      "file_b": "src/gausskernel/process/threadpool/knl_session.cpp",
+      "support": 2,
+      "a_count": 3,
+      "b_count": 12,
+      "conf_a_to_b": 0.667,
+      "conf_b_to_a": 0.167,
+      "lift": 9.444,
+      "domains": [
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/process/tcop/postgres.cpp",
+      "file_b": "src/gausskernel/process/threadpool/knl_thread.cpp",
+      "support": 2,
+      "a_count": 9,
+      "b_count": 7,
+      "conf_a_to_b": 0.222,
+      "conf_b_to_a": 0.286,
+      "lift": 5.397,
+      "domains": [
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/process/threadpool/knl_instance.cpp",
+      "file_b": "src/gausskernel/storage/replication/walsender.cpp",
+      "support": 2,
+      "a_count": 15,
+      "b_count": 2,
+      "conf_a_to_b": 0.133,
+      "conf_b_to_a": 1.0,
+      "lift": 11.333,
+      "domains": [
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/process/threadpool/knl_session.cpp",
+      "file_b": "src/gausskernel/storage/htap/imcstore_am.cpp",
+      "support": 2,
+      "a_count": 12,
+      "b_count": 2,
+      "conf_a_to_b": 0.167,
+      "conf_b_to_a": 1.0,
+      "lift": 14.167,
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/process/threadpool/knl_thread.cpp",
+      "file_b": "src/gausskernel/storage/replication/pgoutput/pgoutput.cpp",
+      "support": 2,
+      "a_count": 7,
+      "b_count": 2,
+      "conf_a_to_b": 0.286,
+      "conf_b_to_a": 1.0,
+      "lift": 24.286,
+      "domains": [
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/storage/access/datavec/bm25.cpp",
+      "file_b": "src/gausskernel/storage/access/datavec/bm25build.cpp",
+      "support": 2,
+      "a_count": 2,
+      "b_count": 2,
+      "conf_a_to_b": 1.0,
+      "conf_b_to_a": 1.0,
+      "lift": 85.0,
+      "domains": [
+        "tablecmds_ddl"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+      "support": 2,
+      "a_count": 3,
+      "b_count": 11,
+      "conf_a_to_b": 0.667,
+      "conf_b_to_a": 0.182,
+      "lift": 10.303,
+      "domains": [
+        "dms_ondemand"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/storage/access/transam/extreme_rto/batch_redo.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "support": 2,
+      "a_count": 2,
+      "b_count": 21,
+      "conf_a_to_b": 1.0,
+      "conf_b_to_a": 0.095,
+      "lift": 8.095,
+      "domains": [
+        "dms_ondemand"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/storage/access/transam/extreme_rto/dispatcher.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+      "support": 2,
+      "a_count": 2,
+      "b_count": 8,
+      "conf_a_to_b": 1.0,
+      "conf_b_to_a": 0.25,
+      "lift": 21.25,
+      "domains": [
+        "dms_ondemand"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/storage/access/transam/extreme_rto/dispatcher.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp",
+      "support": 2,
+      "a_count": 2,
+      "b_count": 3,
+      "conf_a_to_b": 1.0,
+      "conf_b_to_a": 0.667,
+      "lift": 56.667,
+      "domains": [
+        "dms_ondemand"
       ]
     },
     {
       "file_a": "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
       "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
       "support": 2,
+      "a_count": 2,
+      "b_count": 21,
       "conf_a_to_b": 1.0,
       "conf_b_to_a": 0.095,
+      "lift": 8.095,
       "domains": [
-        "dms_ondemand",
-        "threadpool"
+        "dms_ondemand"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp",
+      "support": 2,
+      "a_count": 8,
+      "b_count": 3,
+      "conf_a_to_b": 0.25,
+      "conf_b_to_a": 0.667,
+      "lift": 14.167,
+      "domains": [
+        "dms_ondemand"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp",
+      "support": 2,
+      "a_count": 8,
+      "b_count": 3,
+      "conf_a_to_b": 0.25,
+      "conf_b_to_a": 0.667,
+      "lift": 14.167,
+      "domains": [
+        "dms_ondemand"
       ]
     },
     {
       "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
       "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
       "support": 2,
+      "a_count": 8,
+      "b_count": 10,
       "conf_a_to_b": 0.25,
       "conf_b_to_a": 0.2,
+      "lift": 4.25,
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+      "support": 2,
+      "a_count": 21,
+      "b_count": 10,
+      "conf_a_to_b": 0.095,
+      "conf_b_to_a": 0.2,
+      "lift": 1.619,
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "file_b": "src/gausskernel/storage/buffer/bufmgr.cpp",
+      "support": 2,
+      "a_count": 21,
+      "b_count": 7,
+      "conf_a_to_b": 0.095,
+      "conf_b_to_a": 0.286,
+      "lift": 2.313,
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ]
+    },
+    {
+      "file_a": "src/gausskernel/storage/buffer/bufmgr.cpp",
+      "file_b": "src/gausskernel/storage/smgr/segment/segxlog.cpp",
+      "support": 2,
+      "a_count": 7,
+      "b_count": 3,
+      "conf_a_to_b": 0.286,
+      "conf_b_to_a": 0.667,
+      "lift": 16.19,
       "domains": [
         "dms_ondemand",
         "threadpool"
       ]
     }
   ],
-  "per_domain_couplings": {
-    "dms_ondemand": [
-      {
-        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
-        "file_b": "src/gausskernel/process/postmaster/postmaster.cpp",
-        "support": 7,
-        "conf_a_to_b": 0.292,
-        "conf_b_to_a": 0.7,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
-        "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
-        "support": 7,
-        "conf_a_to_b": 0.292,
-        "conf_b_to_a": 0.467,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/process/postmaster/postmaster.cpp",
-        "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
-        "support": 6,
-        "conf_a_to_b": 0.6,
-        "conf_b_to_a": 0.4,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
-        "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
-        "support": 6,
-        "conf_a_to_b": 0.286,
-        "conf_b_to_a": 0.545,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/process/threadpool/knl_instance.cpp",
-        "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
-        "support": 6,
-        "conf_a_to_b": 0.4,
-        "conf_b_to_a": 0.6,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/process/tcop/postgres.cpp",
-        "file_b": "src/gausskernel/process/threadpool/knl_session.cpp",
-        "support": 6,
-        "conf_a_to_b": 0.667,
-        "conf_b_to_a": 0.5,
-        "domains": [
-          "dms_ondemand",
-          "tablecmds_ddl",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
-        "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
-        "support": 5,
-        "conf_a_to_b": 0.208,
-        "conf_b_to_a": 0.5,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
-        "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
-        "support": 5,
-        "conf_a_to_b": 0.625,
-        "conf_b_to_a": 0.238,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      }
-    ],
-    "tablecmds_ddl": [
-      {
-        "file_a": "src/gausskernel/process/tcop/postgres.cpp",
-        "file_b": "src/gausskernel/process/threadpool/knl_session.cpp",
-        "support": 6,
-        "conf_a_to_b": 0.667,
-        "conf_b_to_a": 0.5,
-        "domains": [
-          "dms_ondemand",
-          "tablecmds_ddl",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/common/backend/utils/adt/ruleutils.cpp",
-        "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
-        "support": 4,
-        "conf_a_to_b": 0.8,
-        "conf_b_to_a": 0.118,
-        "domains": [
-          "tablecmds_ddl",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/common/backend/catalog/heap.cpp",
-        "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
-        "support": 3,
-        "conf_a_to_b": 1.0,
-        "conf_b_to_a": 0.088,
-        "domains": [
-          "tablecmds_ddl"
-        ]
-      },
-      {
-        "file_a": "src/common/backend/catalog/index.cpp",
-        "file_b": "src/common/backend/utils/cache/relcache.cpp",
-        "support": 2,
-        "conf_a_to_b": 0.25,
-        "conf_b_to_a": 0.667,
-        "domains": [
-          "tablecmds_ddl"
-        ]
-      },
-      {
-        "file_a": "src/common/backend/parser/parse_expr.cpp",
-        "file_b": "src/gausskernel/optimizer/util/clauses.cpp",
-        "support": 2,
-        "conf_a_to_b": 0.5,
-        "conf_b_to_a": 1.0,
-        "domains": [
-          "tablecmds_ddl",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/optimizer/commands/tablecmds.cpp",
-        "file_b": "src/gausskernel/storage/access/common/reloptions.cpp",
-        "support": 2,
-        "conf_a_to_b": 0.059,
-        "conf_b_to_a": 1.0,
-        "domains": [
-          "tablecmds_ddl"
-        ]
-      },
-      {
-        "file_a": "src/common/backend/utils/misc/guc/guc_sql.cpp",
-        "file_b": "src/gausskernel/optimizer/commands/indexcmds.cpp",
-        "support": 2,
-        "conf_a_to_b": 0.4,
-        "conf_b_to_a": 0.333,
-        "domains": [
-          "tablecmds_ddl",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/common/backend/utils/misc/guc/guc_sql.cpp",
-        "file_b": "src/gausskernel/storage/access/datavec/bm25.cpp",
-        "support": 2,
-        "conf_a_to_b": 0.4,
-        "conf_b_to_a": 1.0,
-        "domains": [
-          "tablecmds_ddl",
-          "threadpool"
-        ]
-      }
-    ],
-    "threadpool": [
-      {
-        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
-        "file_b": "src/gausskernel/process/postmaster/postmaster.cpp",
-        "support": 7,
-        "conf_a_to_b": 0.292,
-        "conf_b_to_a": 0.7,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
-        "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
-        "support": 7,
-        "conf_a_to_b": 0.292,
-        "conf_b_to_a": 0.467,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/process/postmaster/postmaster.cpp",
-        "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
-        "support": 6,
-        "conf_a_to_b": 0.6,
-        "conf_b_to_a": 0.4,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
-        "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
-        "support": 6,
-        "conf_a_to_b": 0.286,
-        "conf_b_to_a": 0.545,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/process/threadpool/knl_instance.cpp",
-        "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
-        "support": 6,
-        "conf_a_to_b": 0.4,
-        "conf_b_to_a": 0.6,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/process/tcop/postgres.cpp",
-        "file_b": "src/gausskernel/process/threadpool/knl_session.cpp",
-        "support": 6,
-        "conf_a_to_b": 0.667,
-        "conf_b_to_a": 0.5,
-        "domains": [
-          "dms_ondemand",
-          "tablecmds_ddl",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
-        "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
-        "support": 5,
-        "conf_a_to_b": 0.208,
-        "conf_b_to_a": 0.5,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      },
-      {
-        "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
-        "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
-        "support": 5,
-        "conf_a_to_b": 0.625,
-        "conf_b_to_a": 0.238,
-        "domains": [
-          "dms_ondemand",
-          "threadpool"
-        ]
-      }
-    ]
+  "feature_matrix": [],
+  "code_only_signals": {
+    "ha:ondemand_rto": 7,
+    "ha:reform_failover": 26,
+    "runtime:concurrent_ddl": 2,
+    "storage:ustore": 3,
+    "ha:dms_shared_storage": 13,
+    "storage:partition": 13,
+    "runtime:view_catalog": 15,
+    "runtime:relcache_gsc": 4,
+    "ha:2pc_xact": 1,
+    "compat:D_format": 3,
+    "storage:cstore_imcs": 9,
+    "runtime:stream_spq": 9,
+    "storage:segment_page": 4,
+    "compat:B_format": 7,
+    "storage:subpartition": 2,
+    "runtime:guc_config": 17,
+    "runtime:threadpool": 7
+  },
+  "path_only_signals": {
+    "ha:dms_shared_storage": 20,
+    "runtime:threadpool": 26,
+    "ha:ondemand_rto": 2,
+    "runtime:relcache_gsc": 1,
+    "runtime:guc_config": 9,
+    "storage:ustore": 2,
+    "storage:subpartition": 1,
+    "ha:reform_failover": 1
   },
   "file_hotspots": [
     {
       "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
-      "dts_count": 34,
+      "dts_count": 40,
       "domains": [
         "tablecmds_ddl"
       ],
@@ -632,18 +935,18 @@
       "l3_candidate": true
     },
     {
-      "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "file": "src/common/backend/utils/misc/guc.cpp",
       "dts_count": 21,
       "domains": [
-        "dms_ondemand",
         "threadpool"
       ],
       "l3_candidate": true
     },
     {
-      "file": "src/common/backend/utils/misc/guc.cpp",
-      "dts_count": 19,
+      "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+      "dts_count": 21,
       "domains": [
+        "dms_ondemand",
         "threadpool"
       ],
       "l3_candidate": true
@@ -663,6 +966,14 @@
       "domains": [
         "dms_ondemand",
         "threadpool"
+      ],
+      "l3_candidate": true
+    },
+    {
+      "file": "src/common/backend/catalog/index.cpp",
+      "dts_count": 11,
+      "domains": [
+        "tablecmds_ddl"
       ],
       "l3_candidate": true
     },
@@ -693,6 +1004,14 @@
       "l3_candidate": true
     },
     {
+      "file": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+      "dts_count": 9,
+      "domains": [
+        "tablecmds_ddl"
+      ],
+      "l3_candidate": true
+    },
+    {
       "file": "src/gausskernel/process/tcop/postgres.cpp",
       "dts_count": 9,
       "domains": [
@@ -705,7 +1024,8 @@
       "file": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
       "dts_count": 8,
       "domains": [
-        "dms_ondemand"
+        "dms_ondemand",
+        "threadpool"
       ],
       "l3_candidate": true
     },
@@ -715,14 +1035,6 @@
       "domains": [
         "dms_ondemand",
         "threadpool"
-      ],
-      "l3_candidate": true
-    },
-    {
-      "file": "src/common/backend/catalog/index.cpp",
-      "dts_count": 8,
-      "domains": [
-        "tablecmds_ddl"
       ],
       "l3_candidate": true
     },
@@ -754,24 +1066,7 @@
     },
     {
       "file": "src/gausskernel/storage/buffer/bufmgr.cpp",
-      "dts_count": 6,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ],
-      "l3_candidate": true
-    },
-    {
-      "file": "src/gausskernel/optimizer/commands/indexcmds.cpp",
-      "dts_count": 6,
-      "domains": [
-        "tablecmds_ddl"
-      ],
-      "l3_candidate": true
-    },
-    {
-      "file": "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
-      "dts_count": 5,
+      "dts_count": 7,
       "domains": [
         "dms_ondemand",
         "threadpool"
@@ -780,7 +1075,7 @@
     },
     {
       "file": "src/common/backend/utils/adt/ruleutils.cpp",
-      "dts_count": 5,
+      "dts_count": 6,
       "domains": [
         "tablecmds_ddl",
         "threadpool"
@@ -797,6 +1092,23 @@
       "l3_candidate": true
     },
     {
+      "file": "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+      "dts_count": 5,
+      "domains": [
+        "dms_ondemand",
+        "threadpool"
+      ],
+      "l3_candidate": true
+    },
+    {
+      "file": "src/common/backend/catalog/heap.cpp",
+      "dts_count": 4,
+      "domains": [
+        "tablecmds_ddl"
+      ],
+      "l3_candidate": true
+    },
+    {
       "file": "src/common/backend/parser/parse_expr.cpp",
       "dts_count": 4,
       "domains": [
@@ -806,28 +1118,18 @@
       "l3_candidate": true
     },
     {
-      "file": "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+      "file": "src/gausskernel/optimizer/commands/typecmds.cpp",
+      "dts_count": 4,
+      "domains": [
+        "tablecmds_ddl"
+      ],
+      "l3_candidate": true
+    },
+    {
+      "file": "src/common/backend/utils/adt/pgstatfuncs.cpp",
       "dts_count": 3,
       "domains": [
         "dms_ondemand"
-      ],
-      "l3_candidate": true
-    },
-    {
-      "file": "src/gausskernel/storage/lmgr/proc.cpp",
-      "dts_count": 3,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ],
-      "l3_candidate": true
-    },
-    {
-      "file": "src/gausskernel/storage/smgr/segment/segxlog.cpp",
-      "dts_count": 3,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
       ],
       "l3_candidate": true
     }
@@ -842,23 +1144,19 @@
       "dts_count": 7
     },
     {
-      "function": "StartupXLOG",
-      "dts_count": 5
+      "function": "DefineIndex",
+      "dts_count": 6
     },
     {
       "function": "PostgresMain",
       "dts_count": 5
     },
     {
+      "function": "StartupXLOG",
+      "dts_count": 5
+    },
+    {
       "function": "CBReformDoneNotify",
-      "dts_count": 4
-    },
-    {
-      "function": "PageManagerProcLsnForwarder",
-      "dts_count": 4
-    },
-    {
-      "function": "TrxnManagerDistributeItemsBeforeEnd",
       "dts_count": 4
     },
     {
@@ -870,12 +1168,28 @@
       "dts_count": 4
     },
     {
-      "function": "DefineIndex",
+      "function": "PageManagerProcLsnForwarder",
+      "dts_count": 4
+    },
+    {
+      "function": "TrxnManagerDistributeItemsBeforeEnd",
       "dts_count": 4
     },
     {
       "function": "knl_u_spq_init",
       "dts_count": 4
+    },
+    {
+      "function": "CBOndemandRedoPageForStandby",
+      "dts_count": 3
+    },
+    {
+      "function": "InitConfigureNamesBool",
+      "dts_count": 3
+    },
+    {
+      "function": "PageManagerPruneIfRealtimeBuildFailover",
+      "dts_count": 3
     },
     {
       "function": "PageManagerRedoParseState",
@@ -890,18 +1204,6 @@
       "dts_count": 3
     },
     {
-      "function": "CBOndemandRedoPageForStandby",
-      "dts_count": 3
-    },
-    {
-      "function": "PageManagerPruneIfRealtimeBuildFailover",
-      "dts_count": 3
-    },
-    {
-      "function": "sigusr1_handler",
-      "dts_count": 3
-    },
-    {
       "function": "heap_create_with_catalog",
       "dts_count": 3
     },
@@ -910,7 +1212,7 @@
       "dts_count": 3
     },
     {
-      "function": "InitConfigureNamesBool",
+      "function": "reindex_index",
       "dts_count": 3
     },
     {
@@ -918,324 +1220,3543 @@
       "dts_count": 3
     },
     {
-      "function": "SSCountAndPrintChildren",
+      "function": "sigusr1_handler",
+      "dts_count": 3
+    },
+    {
+      "function": "ATExecAddColumn",
       "dts_count": 2
     },
     {
-      "function": "RedoForOndemandExtremeRTOQuery",
+      "function": "ATExecIMCSTORED",
       "dts_count": 2
     },
     {
-      "function": "ReadBuffer_common",
-      "dts_count": 2
-    },
-    {
-      "function": "SSNeedTerminateRequestPageInReform",
+      "function": "ATExecModifyPartitionIMCSTORED",
       "dts_count": 2
     }
   ],
-  "feature_matrix": [
-    {
-      "feature_a": "ha:dms_shared_storage",
-      "feature_b": "runtime:threadpool",
-      "support": 18,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
+  "per_domain": {
+    "dms_ondemand": {
+      "scope": "dms_ondemand",
+      "independent_incidents": 59,
+      "oversized_rows_excluded_from_pairs": 0,
+      "ticket_profile": {
+        "with_field": {
+          "version": 0,
+          "severity": 0,
+          "trigger_conditions": 0,
+          "repro": 0,
+          "dev_rca": 0,
+          "mechanism": 0,
+          "fix_shape": 0,
+          "test_gap": 0,
+          "expected_result": 0,
+          "actual_result": 0
+        },
+        "repeated_values": {
+          "version": [],
+          "severity": [],
+          "trigger_conditions": [],
+          "repro": [],
+          "dev_rca": [],
+          "mechanism": [],
+          "fix_shape": [],
+          "test_gap": [],
+          "expected_result": [],
+          "actual_result": []
+        }
+      },
+      "co_change_couplings": [
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/process/postmaster/postmaster.cpp",
+          "support": 6,
+          "a_count": 21,
+          "b_count": 6,
+          "conf_a_to_b": 0.286,
+          "conf_b_to_a": 1.0,
+          "lift": 2.81,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+          "support": 6,
+          "a_count": 20,
+          "b_count": 11,
+          "conf_a_to_b": 0.3,
+          "conf_b_to_a": 0.545,
+          "lift": 1.609,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+          "support": 4,
+          "a_count": 21,
+          "b_count": 4,
+          "conf_a_to_b": 0.19,
+          "conf_b_to_a": 1.0,
+          "lift": 2.81,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+          "support": 4,
+          "a_count": 7,
+          "b_count": 20,
+          "conf_a_to_b": 0.571,
+          "conf_b_to_a": 0.2,
+          "lift": 1.686,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+          "support": 3,
+          "a_count": 21,
+          "b_count": 5,
+          "conf_a_to_b": 0.143,
+          "conf_b_to_a": 0.6,
+          "lift": 1.686,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/process/postmaster/postmaster.cpp",
+          "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+          "support": 3,
+          "a_count": 6,
+          "b_count": 4,
+          "conf_a_to_b": 0.5,
+          "conf_b_to_a": 0.75,
+          "lift": 7.375,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/batch_redo.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+          "support": 3,
+          "a_count": 3,
+          "b_count": 20,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.15,
+          "lift": 2.95,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp",
+          "support": 3,
+          "a_count": 20,
+          "b_count": 3,
+          "conf_a_to_b": 0.15,
+          "conf_b_to_a": 1.0,
+          "lift": 2.95,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+          "file_b": "src/gausskernel/storage/buffer/bufmgr.cpp",
+          "support": 2,
+          "a_count": 4,
+          "b_count": 4,
+          "conf_a_to_b": 0.5,
+          "conf_b_to_a": 0.5,
+          "lift": 7.375,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+          "support": 2,
+          "a_count": 21,
+          "b_count": 4,
+          "conf_a_to_b": 0.095,
+          "conf_b_to_a": 0.5,
+          "lift": 1.405,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+          "support": 2,
+          "a_count": 21,
+          "b_count": 8,
+          "conf_a_to_b": 0.095,
+          "conf_b_to_a": 0.25,
+          "lift": 0.702,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+          "support": 2,
+          "a_count": 21,
+          "b_count": 11,
+          "conf_a_to_b": 0.095,
+          "conf_b_to_a": 0.182,
+          "lift": 0.511,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+          "support": 2,
+          "a_count": 6,
+          "b_count": 7,
+          "conf_a_to_b": 0.333,
+          "conf_b_to_a": 0.286,
+          "lift": 2.81,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+          "support": 2,
+          "a_count": 6,
+          "b_count": 11,
+          "conf_a_to_b": 0.333,
+          "conf_b_to_a": 0.182,
+          "lift": 1.788,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/twophase.cpp",
+          "support": 2,
+          "a_count": 8,
+          "b_count": 2,
+          "conf_a_to_b": 0.25,
+          "conf_b_to_a": 1.0,
+          "lift": 7.375,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/process/postmaster/postmaster.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+          "support": 2,
+          "a_count": 6,
+          "b_count": 5,
+          "conf_a_to_b": 0.333,
+          "conf_b_to_a": 0.4,
+          "lift": 3.933,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+          "support": 2,
+          "a_count": 3,
+          "b_count": 11,
+          "conf_a_to_b": 0.667,
+          "conf_b_to_a": 0.182,
+          "lift": 3.576,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/transam/extreme_rto/batch_redo.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 20,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.1,
+          "lift": 2.95,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/transam/extreme_rto/dispatcher.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 7,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.286,
+          "lift": 8.429,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/transam/extreme_rto/dispatcher.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 2,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 1.0,
+          "lift": 29.5,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 20,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.1,
+          "lift": 2.95,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp",
+          "support": 2,
+          "a_count": 7,
+          "b_count": 3,
+          "conf_a_to_b": 0.286,
+          "conf_b_to_a": 0.667,
+          "lift": 5.619,
+          "domains": [
+            "dms_ondemand"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp",
+          "support": 2,
+          "a_count": 7,
+          "b_count": 2,
+          "conf_a_to_b": 0.286,
+          "conf_b_to_a": 1.0,
+          "lift": 8.429,
+          "domains": [
+            "dms_ondemand"
+          ]
+        }
+      ],
+      "feature_matrix": [],
+      "code_only_signals": {
+        "ha:ondemand_rto": 5,
+        "ha:reform_failover": 22,
+        "runtime:concurrent_ddl": 1,
+        "storage:ustore": 3,
+        "ha:dms_shared_storage": 7,
+        "storage:partition": 3,
+        "runtime:view_catalog": 4,
+        "runtime:relcache_gsc": 1,
+        "ha:2pc_xact": 1
+      },
+      "path_only_signals": {
+        "ha:dms_shared_storage": 20,
+        "runtime:threadpool": 5,
+        "ha:ondemand_rto": 2
+      },
+      "file_hotspots": [
+        {
+          "file": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "dts_count": 21,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+          "dts_count": 20,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+          "dts_count": 11,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+          "dts_count": 8,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+          "dts_count": 7,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+          "dts_count": 6,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/process/postmaster/postmaster.cpp",
+          "dts_count": 6,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/xlog.cpp",
+          "dts_count": 5,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/ddes/adapter/ss_dms_bufmgr.cpp",
+          "dts_count": 4,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+          "dts_count": 4,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/process/threadpool/knl_instance.cpp",
+          "dts_count": 4,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/storage/buffer/bufmgr.cpp",
+          "dts_count": 4,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/common/backend/utils/adt/pgstatfuncs.cpp",
+          "dts_count": 3,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/storage/access/redo/redo_xlogutils.cpp",
+          "dts_count": 3,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/batch_redo.cpp",
+          "dts_count": 3,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp",
+          "dts_count": 3,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/extreme_rto/batch_redo.cpp",
+          "dts_count": 2,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/extreme_rto/dispatcher.cpp",
+          "dts_count": 2,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/extreme_rto/page_redo.cpp",
+          "dts_count": 2,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/parallel_recovery/dispatcher.cpp",
+          "dts_count": 2,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/twophase.cpp",
+          "dts_count": 2,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/xlogutils.cpp",
+          "dts_count": 2,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/smgr/segment/segxlog.cpp",
+          "dts_count": 2,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/utils/adt/vector.cpp",
+          "dts_count": 1,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/utils/cache/knl_globalsysdbcache.cpp",
+          "dts_count": 1,
+          "domains": [
+            "dms_ondemand"
+          ],
+          "l3_candidate": false
+        }
+      ],
+      "function_hotspots": [
+        {
+          "function": "CBReformDoneNotify",
+          "dts_count": 4
+        },
+        {
+          "function": "HashMapManagerMain",
+          "dts_count": 4
+        },
+        {
+          "function": "TrxnManagerDistributeItemsBeforeEnd",
+          "dts_count": 4
+        },
+        {
+          "function": "knl_g_dms_init",
+          "dts_count": 4
+        },
+        {
+          "function": "CBOndemandRedoPageForStandby",
+          "dts_count": 3
+        },
+        {
+          "function": "CBReformStartNotify",
+          "dts_count": 3
+        },
+        {
+          "function": "PageManagerProcLsnForwarder",
+          "dts_count": 3
+        },
+        {
+          "function": "PageManagerPruneIfRealtimeBuildFailover",
+          "dts_count": 3
+        },
+        {
+          "function": "PageManagerRedoParseState",
+          "dts_count": 3
+        },
+        {
+          "function": "RedoPageManagerDistributeBlockRecord",
+          "dts_count": 3
+        },
+        {
+          "function": "WaitSegRedoWorkersQueueEmpty",
+          "dts_count": 3
+        },
+        {
+          "function": "BatchRedoSendMarkToPageRedoManager",
+          "dts_count": 2
+        },
+        {
+          "function": "CBDMSMemFree",
+          "dts_count": 2
+        },
+        {
+          "function": "CBDoCheckpointImmediately",
+          "dts_count": 2
+        },
+        {
+          "function": "CBProcessBroadcast",
+          "dts_count": 2
+        },
+        {
+          "function": "CBSwitchoverDemote",
+          "dts_count": 2
+        },
+        {
+          "function": "CBSwitchoverResult",
+          "dts_count": 2
+        },
+        {
+          "function": "DispatchUBTree2Record",
+          "dts_count": 2
+        },
+        {
+          "function": "DmsInitCallback",
+          "dts_count": 2
+        },
+        {
+          "function": "GetOndemandRecoveryStatus",
+          "dts_count": 2
+        },
+        {
+          "function": "GetRedoLocInCheckpointRecord",
+          "dts_count": 2
+        },
+        {
+          "function": "HandleStartupInterruptsForExtremeRto",
+          "dts_count": 2
+        },
+        {
+          "function": "OndemandRealtimeBuildHandleFailover",
+          "dts_count": 2
+        },
+        {
+          "function": "PRRedoItemHashInitialize",
+          "dts_count": 2
+        },
+        {
+          "function": "PRTrackRemoveEntry",
+          "dts_count": 2
+        }
       ]
     },
-    {
-      "feature_a": "ha:reform_failover",
-      "feature_b": "runtime:threadpool",
-      "support": 12,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
+    "tablecmds_ddl": {
+      "scope": "tablecmds_ddl",
+      "independent_incidents": 59,
+      "oversized_rows_excluded_from_pairs": 0,
+      "ticket_profile": {
+        "with_field": {
+          "version": 0,
+          "severity": 0,
+          "trigger_conditions": 0,
+          "repro": 0,
+          "dev_rca": 0,
+          "mechanism": 0,
+          "fix_shape": 0,
+          "test_gap": 0,
+          "expected_result": 0,
+          "actual_result": 0
+        },
+        "repeated_values": {
+          "version": [],
+          "severity": [],
+          "trigger_conditions": [],
+          "repro": [],
+          "dev_rca": [],
+          "mechanism": [],
+          "fix_shape": [],
+          "test_gap": [],
+          "expected_result": [],
+          "actual_result": []
+        }
+      },
+      "co_change_couplings": [
+        {
+          "file_a": "src/common/backend/utils/adt/ruleutils.cpp",
+          "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+          "support": 5,
+          "a_count": 5,
+          "b_count": 40,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.125,
+          "lift": 1.475,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/common/backend/catalog/heap.cpp",
+          "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+          "support": 4,
+          "a_count": 4,
+          "b_count": 40,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.1,
+          "lift": 1.475,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/common/backend/catalog/index.cpp",
+          "file_b": "src/common/backend/utils/cache/relcache.cpp",
+          "support": 2,
+          "a_count": 11,
+          "b_count": 3,
+          "conf_a_to_b": 0.182,
+          "conf_b_to_a": 0.667,
+          "lift": 3.576,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/common/backend/parser/parse_relation.cpp",
+          "file_b": "src/common/backend/utils/adt/ruleutils.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 5,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.4,
+          "lift": 11.8,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/common/backend/parser/parse_relation.cpp",
+          "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 40,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.05,
+          "lift": 1.475,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+          "file_b": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 9,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.222,
+          "lift": 6.556,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+          "file_b": "src/gausskernel/storage/access/datavec/bm25.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 2,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 1.0,
+          "lift": 29.5,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+          "file_b": "src/gausskernel/storage/access/datavec/bm25build.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 2,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 1.0,
+          "lift": 29.5,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/optimizer/commands/functioncmds.cpp",
+          "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 40,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.05,
+          "lift": 1.475,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+          "file_b": "src/gausskernel/storage/access/datavec/bm25.cpp",
+          "support": 2,
+          "a_count": 9,
+          "b_count": 2,
+          "conf_a_to_b": 0.222,
+          "conf_b_to_a": 1.0,
+          "lift": 6.556,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+          "file_b": "src/gausskernel/storage/access/datavec/bm25build.cpp",
+          "support": 2,
+          "a_count": 9,
+          "b_count": 2,
+          "conf_a_to_b": 0.222,
+          "conf_b_to_a": 1.0,
+          "lift": 6.556,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+          "file_b": "src/gausskernel/optimizer/commands/typecmds.cpp",
+          "support": 2,
+          "a_count": 40,
+          "b_count": 4,
+          "conf_a_to_b": 0.05,
+          "conf_b_to_a": 0.5,
+          "lift": 0.738,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+          "file_b": "src/gausskernel/storage/access/common/reloptions.cpp",
+          "support": 2,
+          "a_count": 40,
+          "b_count": 2,
+          "conf_a_to_b": 0.05,
+          "conf_b_to_a": 1.0,
+          "lift": 1.475,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+          "file_b": "src/gausskernel/storage/access/heap/heapam.cpp",
+          "support": 2,
+          "a_count": 40,
+          "b_count": 2,
+          "conf_a_to_b": 0.05,
+          "conf_b_to_a": 1.0,
+          "lift": 1.475,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+          "file_b": "src/gausskernel/storage/htap/imcs_ctlg.cpp",
+          "support": 2,
+          "a_count": 40,
+          "b_count": 2,
+          "conf_a_to_b": 0.05,
+          "conf_b_to_a": 1.0,
+          "lift": 1.475,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/storage/access/datavec/bm25.cpp",
+          "file_b": "src/gausskernel/storage/access/datavec/bm25build.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 2,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 1.0,
+          "lift": 29.5,
+          "domains": [
+            "tablecmds_ddl"
+          ]
+        }
+      ],
+      "feature_matrix": [],
+      "code_only_signals": {
+        "compat:D_format": 2,
+        "storage:cstore_imcs": 7,
+        "runtime:view_catalog": 8,
+        "runtime:concurrent_ddl": 1,
+        "storage:partition": 10,
+        "runtime:stream_spq": 1,
+        "storage:segment_page": 4,
+        "ha:reform_failover": 1,
+        "compat:B_format": 2,
+        "runtime:relcache_gsc": 3,
+        "ha:dms_shared_storage": 2,
+        "storage:subpartition": 2
+      },
+      "path_only_signals": {
+        "runtime:relcache_gsc": 1,
+        "runtime:guc_config": 2,
+        "storage:ustore": 2,
+        "storage:subpartition": 1
+      },
+      "file_hotspots": [
+        {
+          "file": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+          "dts_count": 40,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/common/backend/catalog/index.cpp",
+          "dts_count": 11,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+          "dts_count": 9,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/common/backend/utils/adt/ruleutils.cpp",
+          "dts_count": 5,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/common/backend/catalog/heap.cpp",
+          "dts_count": 4,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/optimizer/commands/typecmds.cpp",
+          "dts_count": 4,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/common/backend/utils/cache/relcache.cpp",
+          "dts_count": 3,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/common/backend/parser/parse_expr.cpp",
+          "dts_count": 2,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/parser/parse_relation.cpp",
+          "dts_count": 2,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+          "dts_count": 2,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/optimizer/commands/copy.cpp",
+          "dts_count": 2,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/optimizer/commands/functioncmds.cpp",
+          "dts_count": 2,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/access/common/reloptions.cpp",
+          "dts_count": 2,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/access/datavec/bm25.cpp",
+          "dts_count": 2,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/access/datavec/bm25build.cpp",
+          "dts_count": 2,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/access/heap/heapam.cpp",
+          "dts_count": 2,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/htap/imcs_ctlg.cpp",
+          "dts_count": 2,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/catalog/indexing.cpp",
+          "dts_count": 1,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/catalog/pg_object.cpp",
+          "dts_count": 1,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/catalog/pg_partition.cpp",
+          "dts_count": 1,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/parser/parse_func.cpp",
+          "dts_count": 1,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/parser/parse_target.cpp",
+          "dts_count": 1,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/utils/adt/genfile.cpp",
+          "dts_count": 1,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/utils/adt/pgundostatfuncs.cpp",
+          "dts_count": 1,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/utils/cache/knl_globaltabdefcache.cpp",
+          "dts_count": 1,
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "l3_candidate": false
+        }
+      ],
+      "function_hotspots": [
+        {
+          "function": "DefineRelation",
+          "dts_count": 7
+        },
+        {
+          "function": "DefineIndex",
+          "dts_count": 6
+        },
+        {
+          "function": "heap_create_with_catalog",
+          "dts_count": 3
+        },
+        {
+          "function": "reindex_index",
+          "dts_count": 3
+        },
+        {
+          "function": "ATExecAddColumn",
+          "dts_count": 2
+        },
+        {
+          "function": "ATExecIMCSTORED",
+          "dts_count": 2
+        },
+        {
+          "function": "ATExecModifyPartitionIMCSTORED",
+          "dts_count": 2
+        },
+        {
+          "function": "ATExecModifyPartitionUNIMCSTORED",
+          "dts_count": 2
+        },
+        {
+          "function": "ATExecUNIMCSTORED",
+          "dts_count": 2
+        },
+        {
+          "function": "AddDefaultOptionsIfNeed",
+          "dts_count": 2
+        },
+        {
+          "function": "FormIndexDatum",
+          "dts_count": 2
+        },
+        {
+          "function": "ReindexRelation",
+          "dts_count": 2
+        },
+        {
+          "function": "SendImcstoredRequest",
+          "dts_count": 2
+        },
+        {
+          "function": "SendUnImcstoredRequest",
+          "dts_count": 2
+        },
+        {
+          "function": "ValidateDependView",
+          "dts_count": 2
+        },
+        {
+          "function": "addNewPartitionTupleForValuePartitionedTable",
+          "dts_count": 2
+        },
+        {
+          "function": "atexecset_table_space_internal",
+          "dts_count": 2
+        },
+        {
+          "function": "bm25bulkdelete",
+          "dts_count": 2
+        },
+        {
+          "function": "index_concurrently_part_swap",
+          "dts_count": 2
+        },
+        {
+          "function": "ATExecAddIndex",
+          "dts_count": 1
+        },
+        {
+          "function": "ATExecAlterColumnType",
+          "dts_count": 1
+        },
+        {
+          "function": "ATExecAlterModifyColumn",
+          "dts_count": 1
+        },
+        {
+          "function": "ATExecChangeOwner",
+          "dts_count": 1
+        },
+        {
+          "function": "ATExecCmd",
+          "dts_count": 1
+        },
+        {
+          "function": "ATExecEnableIndex",
+          "dts_count": 1
+        }
       ]
     },
-    {
-      "feature_a": "ha:ondemand_rto",
-      "feature_b": "runtime:threadpool",
-      "support": 5,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ]
-    },
-    {
-      "feature_a": "ha:dms_shared_storage",
-      "feature_b": "storage:segment_page",
-      "support": 5,
-      "domains": [
-        "dms_ondemand",
-        "tablecmds_ddl"
-      ]
-    },
-    {
-      "feature_a": "compat:B_format",
-      "feature_b": "runtime:guc_config",
-      "support": 5,
-      "domains": [
-        "threadpool"
-      ]
-    },
-    {
-      "feature_a": "compat:B_format",
-      "feature_b": "runtime:threadpool",
-      "support": 5,
-      "domains": [
-        "threadpool"
-      ]
-    },
-    {
-      "feature_a": "runtime:threadpool",
-      "feature_b": "storage:cstore_imcs",
-      "support": 4,
-      "domains": [
-        "dms_ondemand",
-        "threadpool"
-      ]
-    },
-    {
-      "feature_a": "runtime:view_catalog",
-      "feature_b": "storage:cstore_imcs",
-      "support": 4,
-      "domains": [
-        "tablecmds_ddl",
-        "threadpool"
-      ]
-    },
-    {
-      "feature_a": "ha:ondemand_rto",
-      "feature_b": "storage:ustore",
-      "support": 3,
-      "domains": [
-        "dms_ondemand"
-      ]
-    },
-    {
-      "feature_a": "ha:dms_shared_storage",
-      "feature_b": "storage:partition",
-      "support": 3,
-      "domains": [
-        "dms_ondemand",
-        "tablecmds_ddl"
-      ]
-    },
-    {
-      "feature_a": "ha:reform_failover",
-      "feature_b": "storage:partition",
-      "support": 3,
-      "domains": [
-        "dms_ondemand",
-        "tablecmds_ddl"
-      ]
-    },
-    {
-      "feature_a": "runtime:view_catalog",
-      "feature_b": "storage:partition",
-      "support": 3,
-      "domains": [
-        "tablecmds_ddl"
-      ]
-    },
-    {
-      "feature_a": "compat:B_format",
-      "feature_b": "runtime:view_catalog",
-      "support": 3,
-      "domains": [
-        "tablecmds_ddl",
-        "threadpool"
-      ]
-    },
-    {
-      "feature_a": "compat:B_format",
-      "feature_b": "runtime:stream_spq",
-      "support": 3,
-      "domains": [
-        "threadpool"
+    "threadpool": {
+      "scope": "threadpool",
+      "independent_incidents": 57,
+      "oversized_rows_excluded_from_pairs": 0,
+      "ticket_profile": {
+        "with_field": {
+          "version": 0,
+          "severity": 0,
+          "trigger_conditions": 0,
+          "repro": 0,
+          "dev_rca": 0,
+          "mechanism": 0,
+          "fix_shape": 0,
+          "test_gap": 0,
+          "expected_result": 0,
+          "actual_result": 0
+        },
+        "repeated_values": {
+          "version": [],
+          "severity": [],
+          "trigger_conditions": [],
+          "repro": [],
+          "dev_rca": [],
+          "mechanism": [],
+          "fix_shape": [],
+          "test_gap": [],
+          "expected_result": [],
+          "actual_result": []
+        }
+      },
+      "co_change_couplings": [
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+          "support": 7,
+          "a_count": 8,
+          "b_count": 15,
+          "conf_a_to_b": 0.875,
+          "conf_b_to_a": 0.467,
+          "lift": 3.325,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/process/postmaster/postmaster.cpp",
+          "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+          "support": 6,
+          "a_count": 7,
+          "b_count": 15,
+          "conf_a_to_b": 0.857,
+          "conf_b_to_a": 0.4,
+          "lift": 3.257,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/process/tcop/postgres.cpp",
+          "file_b": "src/gausskernel/process/threadpool/knl_session.cpp",
+          "support": 6,
+          "a_count": 8,
+          "b_count": 12,
+          "conf_a_to_b": 0.75,
+          "conf_b_to_a": 0.5,
+          "lift": 3.562,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/process/threadpool/knl_instance.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+          "support": 6,
+          "a_count": 15,
+          "b_count": 6,
+          "conf_a_to_b": 0.4,
+          "conf_b_to_a": 1.0,
+          "lift": 3.8,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/process/postmaster/postmaster.cpp",
+          "support": 4,
+          "a_count": 8,
+          "b_count": 7,
+          "conf_a_to_b": 0.5,
+          "conf_b_to_a": 0.571,
+          "lift": 4.071,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+          "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+          "support": 4,
+          "a_count": 4,
+          "b_count": 15,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.267,
+          "lift": 3.8,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+          "support": 3,
+          "a_count": 8,
+          "b_count": 6,
+          "conf_a_to_b": 0.375,
+          "conf_b_to_a": 0.5,
+          "lift": 3.562,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+          "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+          "support": 3,
+          "a_count": 4,
+          "b_count": 6,
+          "conf_a_to_b": 0.75,
+          "conf_b_to_a": 0.5,
+          "lift": 7.125,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/common/backend/parser/parse_expr.cpp",
+          "file_b": "src/common/backend/utils/misc/guc.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 21,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.095,
+          "lift": 2.714,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/common/backend/utils/misc/guc.cpp",
+          "file_b": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+          "support": 2,
+          "a_count": 21,
+          "b_count": 3,
+          "conf_a_to_b": 0.095,
+          "conf_b_to_a": 0.667,
+          "lift": 1.81,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/common/backend/utils/misc/guc.cpp",
+          "file_b": "src/gausskernel/optimizer/rewrite/rewriteHandler.cpp",
+          "support": 2,
+          "a_count": 21,
+          "b_count": 2,
+          "conf_a_to_b": 0.095,
+          "conf_b_to_a": 1.0,
+          "lift": 2.714,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+          "support": 2,
+          "a_count": 8,
+          "b_count": 2,
+          "conf_a_to_b": 0.25,
+          "conf_b_to_a": 1.0,
+          "lift": 7.125,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/ddes/adapter/ss_init.cpp",
+          "support": 2,
+          "a_count": 8,
+          "b_count": 2,
+          "conf_a_to_b": 0.25,
+          "conf_b_to_a": 1.0,
+          "lift": 7.125,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+          "support": 2,
+          "a_count": 8,
+          "b_count": 4,
+          "conf_a_to_b": 0.25,
+          "conf_b_to_a": 0.5,
+          "lift": 3.562,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "file_b": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+          "support": 2,
+          "a_count": 8,
+          "b_count": 2,
+          "conf_a_to_b": 0.25,
+          "conf_b_to_a": 1.0,
+          "lift": 7.125,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+          "file_b": "src/gausskernel/process/postmaster/postmaster.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 7,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.286,
+          "lift": 8.143,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+          "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 15,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.133,
+          "lift": 3.8,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_init.cpp",
+          "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 15,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.133,
+          "lift": 3.8,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+          "file_b": "src/gausskernel/process/postmaster/postmaster.cpp",
+          "support": 2,
+          "a_count": 4,
+          "b_count": 7,
+          "conf_a_to_b": 0.5,
+          "conf_b_to_a": 0.286,
+          "lift": 4.071,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/optimizer/plan/planner.cpp",
+          "file_b": "src/gausskernel/process/threadpool/knl_session.cpp",
+          "support": 2,
+          "a_count": 2,
+          "b_count": 12,
+          "conf_a_to_b": 1.0,
+          "conf_b_to_a": 0.167,
+          "lift": 4.75,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/process/tcop/postgres.cpp",
+          "file_b": "src/gausskernel/process/threadpool/knl_thread.cpp",
+          "support": 2,
+          "a_count": 8,
+          "b_count": 7,
+          "conf_a_to_b": 0.25,
+          "conf_b_to_a": 0.286,
+          "lift": 2.036,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/process/threadpool/knl_instance.cpp",
+          "file_b": "src/gausskernel/storage/replication/walsender.cpp",
+          "support": 2,
+          "a_count": 15,
+          "b_count": 2,
+          "conf_a_to_b": 0.133,
+          "conf_b_to_a": 1.0,
+          "lift": 3.8,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/process/threadpool/knl_session.cpp",
+          "file_b": "src/gausskernel/storage/htap/imcstore_am.cpp",
+          "support": 2,
+          "a_count": 12,
+          "b_count": 2,
+          "conf_a_to_b": 0.167,
+          "conf_b_to_a": 1.0,
+          "lift": 4.75,
+          "domains": [
+            "threadpool"
+          ]
+        },
+        {
+          "file_a": "src/gausskernel/process/threadpool/knl_thread.cpp",
+          "file_b": "src/gausskernel/storage/replication/pgoutput/pgoutput.cpp",
+          "support": 2,
+          "a_count": 7,
+          "b_count": 2,
+          "conf_a_to_b": 0.286,
+          "conf_b_to_a": 1.0,
+          "lift": 8.143,
+          "domains": [
+            "threadpool"
+          ]
+        }
+      ],
+      "feature_matrix": [],
+      "code_only_signals": {
+        "compat:D_format": 1,
+        "runtime:guc_config": 17,
+        "runtime:stream_spq": 8,
+        "runtime:threadpool": 7,
+        "ha:dms_shared_storage": 6,
+        "ha:reform_failover": 5,
+        "compat:B_format": 5,
+        "storage:cstore_imcs": 2,
+        "runtime:view_catalog": 3,
+        "ha:ondemand_rto": 2
+      },
+      "path_only_signals": {
+        "runtime:threadpool": 26,
+        "ha:dms_shared_storage": 2,
+        "runtime:guc_config": 7,
+        "ha:reform_failover": 1
+      },
+      "file_hotspots": [
+        {
+          "file": "src/common/backend/utils/misc/guc.cpp",
+          "dts_count": 21,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/process/threadpool/knl_instance.cpp",
+          "dts_count": 15,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/process/threadpool/knl_session.cpp",
+          "dts_count": 12,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+          "dts_count": 8,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/process/tcop/postgres.cpp",
+          "dts_count": 8,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/process/postmaster/postmaster.cpp",
+          "dts_count": 7,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/process/threadpool/knl_thread.cpp",
+          "dts_count": 7,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/storage/access/transam/xlog.cpp",
+          "dts_count": 6,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+          "dts_count": 4,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/common/backend/utils/error/elog.cpp",
+          "dts_count": 3,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+          "dts_count": 3,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/gausskernel/storage/buffer/bufmgr.cpp",
+          "dts_count": 3,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": true
+        },
+        {
+          "file": "src/common/backend/libpq/hba.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/parser/parse_expr.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/pgxc_single/pool/execRemote.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/common/backend/utils/misc/guc/guc_storage.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/ddes/adapter/ss_dms_recovery.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/ddes/adapter/ss_init.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/ddes/adapter/ss_transaction.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/optimizer/plan/planner.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/optimizer/rewrite/rewriteHandler.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/runtime/executor/execQual.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/htap/imcstore_am.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/lmgr/proc.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        },
+        {
+          "file": "src/gausskernel/storage/replication/pgoutput/pgoutput.cpp",
+          "dts_count": 2,
+          "domains": [
+            "threadpool"
+          ],
+          "l3_candidate": false
+        }
+      ],
+      "function_hotspots": [
+        {
+          "function": "knl_g_dms_init",
+          "dts_count": 10
+        },
+        {
+          "function": "PostgresMain",
+          "dts_count": 4
+        },
+        {
+          "function": "StartupXLOG",
+          "dts_count": 4
+        },
+        {
+          "function": "knl_u_spq_init",
+          "dts_count": 4
+        },
+        {
+          "function": "CBReformDoneNotify",
+          "dts_count": 3
+        },
+        {
+          "function": "InitConfigureNamesBool",
+          "dts_count": 3
+        },
+        {
+          "function": "knl_instance_init",
+          "dts_count": 3
+        },
+        {
+          "function": "replace_config_value",
+          "dts_count": 3
+        },
+        {
+          "function": "sigusr1_handler",
+          "dts_count": 3
+        },
+        {
+          "function": "BeginReportingGUCOptions",
+          "dts_count": 2
+        },
+        {
+          "function": "CBProcessBroadcast",
+          "dts_count": 2
+        },
+        {
+          "function": "CBReformStartNotify",
+          "dts_count": 2
+        },
+        {
+          "function": "CBSwitchoverDemote",
+          "dts_count": 2
+        },
+        {
+          "function": "CreateCheckPoint",
+          "dts_count": 2
+        },
+        {
+          "function": "ExecInitExprByRecursion",
+          "dts_count": 2
+        },
+        {
+          "function": "ExecSetVariableStmt",
+          "dts_count": 2
+        },
+        {
+          "function": "IMCStore::GetCUDeleteMaskIfNeed",
+          "dts_count": 2
+        },
+        {
+          "function": "IMCStore::LoadCUDesc",
+          "dts_count": 2
+        },
+        {
+          "function": "InitConfigureNamesInt",
+          "dts_count": 2
+        },
+        {
+          "function": "InitConfigureNamesString",
+          "dts_count": 2
+        },
+        {
+          "function": "InitSqlConfigureNamesString",
+          "dts_count": 2
+        },
+        {
+          "function": "KnlLscContextInit",
+          "dts_count": 2
+        },
+        {
+          "function": "KnlTPublicationInit",
+          "dts_count": 2
+        },
+        {
+          "function": "SearchUserHostName",
+          "dts_count": 2
+        },
+        {
+          "function": "check_variable_value_info",
+          "dts_count": 2
+        }
       ]
     }
-  ],
+  },
+  "per_domain_couplings": {
+    "dms_ondemand": [
+      {
+        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "file_b": "src/gausskernel/process/postmaster/postmaster.cpp",
+        "support": 6,
+        "a_count": 21,
+        "b_count": 6,
+        "conf_a_to_b": 0.286,
+        "conf_b_to_a": 1.0,
+        "lift": 2.81,
+        "domains": [
+          "dms_ondemand"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/redo_utils.cpp",
+        "support": 6,
+        "a_count": 20,
+        "b_count": 11,
+        "conf_a_to_b": 0.3,
+        "conf_b_to_a": 0.545,
+        "lift": 1.609,
+        "domains": [
+          "dms_ondemand"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "support": 4,
+        "a_count": 21,
+        "b_count": 4,
+        "conf_a_to_b": 0.19,
+        "conf_b_to_a": 1.0,
+        "lift": 2.81,
+        "domains": [
+          "dms_ondemand"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/dispatcher.cpp",
+        "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "support": 4,
+        "a_count": 7,
+        "b_count": 20,
+        "conf_a_to_b": 0.571,
+        "conf_b_to_a": 0.2,
+        "lift": 1.686,
+        "domains": [
+          "dms_ondemand"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+        "support": 3,
+        "a_count": 21,
+        "b_count": 5,
+        "conf_a_to_b": 0.143,
+        "conf_b_to_a": 0.6,
+        "lift": 1.686,
+        "domains": [
+          "dms_ondemand"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/process/postmaster/postmaster.cpp",
+        "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "support": 3,
+        "a_count": 6,
+        "b_count": 4,
+        "conf_a_to_b": 0.5,
+        "conf_b_to_a": 0.75,
+        "lift": 7.375,
+        "domains": [
+          "dms_ondemand"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/batch_redo.cpp",
+        "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "support": 3,
+        "a_count": 3,
+        "b_count": 20,
+        "conf_a_to_b": 1.0,
+        "conf_b_to_a": 0.15,
+        "lift": 2.95,
+        "domains": [
+          "dms_ondemand"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/page_redo.cpp",
+        "file_b": "src/gausskernel/storage/access/transam/ondemand_extreme_rto/xlog_read.cpp",
+        "support": 3,
+        "a_count": 20,
+        "b_count": 3,
+        "conf_a_to_b": 0.15,
+        "conf_b_to_a": 1.0,
+        "lift": 2.95,
+        "domains": [
+          "dms_ondemand"
+        ]
+      }
+    ],
+    "tablecmds_ddl": [
+      {
+        "file_a": "src/common/backend/utils/adt/ruleutils.cpp",
+        "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "support": 5,
+        "a_count": 5,
+        "b_count": 40,
+        "conf_a_to_b": 1.0,
+        "conf_b_to_a": 0.125,
+        "lift": 1.475,
+        "domains": [
+          "tablecmds_ddl"
+        ]
+      },
+      {
+        "file_a": "src/common/backend/catalog/heap.cpp",
+        "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "support": 4,
+        "a_count": 4,
+        "b_count": 40,
+        "conf_a_to_b": 1.0,
+        "conf_b_to_a": 0.1,
+        "lift": 1.475,
+        "domains": [
+          "tablecmds_ddl"
+        ]
+      },
+      {
+        "file_a": "src/common/backend/catalog/index.cpp",
+        "file_b": "src/common/backend/utils/cache/relcache.cpp",
+        "support": 2,
+        "a_count": 11,
+        "b_count": 3,
+        "conf_a_to_b": 0.182,
+        "conf_b_to_a": 0.667,
+        "lift": 3.576,
+        "domains": [
+          "tablecmds_ddl"
+        ]
+      },
+      {
+        "file_a": "src/common/backend/parser/parse_relation.cpp",
+        "file_b": "src/common/backend/utils/adt/ruleutils.cpp",
+        "support": 2,
+        "a_count": 2,
+        "b_count": 5,
+        "conf_a_to_b": 1.0,
+        "conf_b_to_a": 0.4,
+        "lift": 11.8,
+        "domains": [
+          "tablecmds_ddl"
+        ]
+      },
+      {
+        "file_a": "src/common/backend/parser/parse_relation.cpp",
+        "file_b": "src/gausskernel/optimizer/commands/tablecmds.cpp",
+        "support": 2,
+        "a_count": 2,
+        "b_count": 40,
+        "conf_a_to_b": 1.0,
+        "conf_b_to_a": 0.05,
+        "lift": 1.475,
+        "domains": [
+          "tablecmds_ddl"
+        ]
+      },
+      {
+        "file_a": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+        "file_b": "src/gausskernel/optimizer/commands/indexcmds.cpp",
+        "support": 2,
+        "a_count": 2,
+        "b_count": 9,
+        "conf_a_to_b": 1.0,
+        "conf_b_to_a": 0.222,
+        "lift": 6.556,
+        "domains": [
+          "tablecmds_ddl"
+        ]
+      },
+      {
+        "file_a": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+        "file_b": "src/gausskernel/storage/access/datavec/bm25.cpp",
+        "support": 2,
+        "a_count": 2,
+        "b_count": 2,
+        "conf_a_to_b": 1.0,
+        "conf_b_to_a": 1.0,
+        "lift": 29.5,
+        "domains": [
+          "tablecmds_ddl"
+        ]
+      },
+      {
+        "file_a": "src/common/backend/utils/misc/guc/guc_sql.cpp",
+        "file_b": "src/gausskernel/storage/access/datavec/bm25build.cpp",
+        "support": 2,
+        "a_count": 2,
+        "b_count": 2,
+        "conf_a_to_b": 1.0,
+        "conf_b_to_a": 1.0,
+        "lift": 29.5,
+        "domains": [
+          "tablecmds_ddl"
+        ]
+      }
+    ],
+    "threadpool": [
+      {
+        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "support": 7,
+        "a_count": 8,
+        "b_count": 15,
+        "conf_a_to_b": 0.875,
+        "conf_b_to_a": 0.467,
+        "lift": 3.325,
+        "domains": [
+          "threadpool"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/process/postmaster/postmaster.cpp",
+        "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "support": 6,
+        "a_count": 7,
+        "b_count": 15,
+        "conf_a_to_b": 0.857,
+        "conf_b_to_a": 0.4,
+        "lift": 3.257,
+        "domains": [
+          "threadpool"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/process/tcop/postgres.cpp",
+        "file_b": "src/gausskernel/process/threadpool/knl_session.cpp",
+        "support": 6,
+        "a_count": 8,
+        "b_count": 12,
+        "conf_a_to_b": 0.75,
+        "conf_b_to_a": 0.5,
+        "lift": 3.562,
+        "domains": [
+          "threadpool"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+        "support": 6,
+        "a_count": 15,
+        "b_count": 6,
+        "conf_a_to_b": 0.4,
+        "conf_b_to_a": 1.0,
+        "lift": 3.8,
+        "domains": [
+          "threadpool"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "file_b": "src/gausskernel/process/postmaster/postmaster.cpp",
+        "support": 4,
+        "a_count": 8,
+        "b_count": 7,
+        "conf_a_to_b": 0.5,
+        "conf_b_to_a": 0.571,
+        "lift": 4.071,
+        "domains": [
+          "threadpool"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+        "file_b": "src/gausskernel/process/threadpool/knl_instance.cpp",
+        "support": 4,
+        "a_count": 4,
+        "b_count": 15,
+        "conf_a_to_b": 1.0,
+        "conf_b_to_a": 0.267,
+        "lift": 3.8,
+        "domains": [
+          "threadpool"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/ddes/adapter/ss_dms_callback.cpp",
+        "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+        "support": 3,
+        "a_count": 8,
+        "b_count": 6,
+        "conf_a_to_b": 0.375,
+        "conf_b_to_a": 0.5,
+        "lift": 3.562,
+        "domains": [
+          "threadpool"
+        ]
+      },
+      {
+        "file_a": "src/gausskernel/ddes/adapter/ss_reform_common.cpp",
+        "file_b": "src/gausskernel/storage/access/transam/xlog.cpp",
+        "support": 3,
+        "a_count": 4,
+        "b_count": 6,
+        "conf_a_to_b": 0.75,
+        "conf_b_to_a": 0.5,
+        "lift": 7.125,
+        "domains": [
+          "threadpool"
+        ]
+      }
+    ]
+  },
   "sampled_clusters": {
     "promoted_L1": [
       {
         "pattern_key": "catalog_metadata_and_cache_sync",
         "name": "系统表元组修改、元数据重排与 Relcache/GSC 失效联动",
+        "origin": "configured",
         "domains": [
           "dms_ondemand",
-          "tablecmds_ddl"
+          "tablecmds_ddl",
+          "threadpool"
         ],
-        "support_count": 11,
+        "support_count": 19,
         "representative_ids": [
+          "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+          "DTS-THREADPOOL-c7a059f94f",
           "DTS-TABLECMDS_DDL-10d71a23e4",
-          "DTS-TABLECMDS_DDL-cdc368587d",
-          "DTS-TABLECMDS_DDL-36fa0a84fa",
-          "DTS-TABLECMDS_DDL-97e9e6ae66",
-          "DTS-TABLECMDS_DDL-7914224bb1",
-          "DTS-TABLECMDS_DDL-863ac3619e",
-          "DTS-DMS_ONDEMAND-211dba76b8",
-          "DTS-TABLECMDS_DDL-4ebd232745",
-          "DTS-TABLECMDS_DDL-7e8f72d08c",
+          "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+          "DTS-TABLECMDS_DDL-7436e1cbef",
+          "DTS-TABLECMDS_DDL-623efdb73e",
           "DTS-TABLECMDS_DDL-127eefd7cc",
-          "DTS-TABLECMDS_DDL-623efdb73e"
+          "DTS-TABLECMDS_DDL-54a66623d6",
+          "DTS-THREADPOOL-e6fa13aeb0",
+          "DTS-TABLECMDS_DDL-7e8f72d08c",
+          "DTS-TABLECMDS_DDL-4ebd232745",
+          "DTS-TABLECMDS_DDL-e0a4925a79"
         ],
-        "representative_count": 11
+        "representative_count": 12
       },
       {
         "pattern_key": "compat_mode_semantic_branch",
         "name": "A/B/D 兼容模式语义与初始化分支契约",
+        "origin": "configured",
         "domains": [
           "tablecmds_ddl",
           "threadpool"
         ],
-        "support_count": 10,
+        "support_count": 20,
         "representative_ids": [
-          "DTS-TABLECMDS_DDL-d0b229ec13",
-          "DTS-THREADPOOL-5680cf8431",
-          "DTS-THREADPOOL-12f4b8ecdd",
-          "DTS-TABLECMDS_DDL-7436e1cbef",
-          "DTS-THREADPOOL-c7a059f94f",
-          "DTS-THREADPOOL-88b2c2d648",
-          "DTS-TABLECMDS_DDL-f6e7cfe2e9",
-          "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+          "DTS-TABLECMDS_DDL-380abb0dea",
           "DTS-THREADPOOL-570ba68b98",
-          "DTS-TABLECMDS_DDL-380abb0dea"
+          "DTS-TABLECMDS_DDL-d0b229ec13",
+          "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+          "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+          "DTS-THREADPOOL-88b2c2d648",
+          "DTS-THREADPOOL-46ad779db7",
+          "DTS-THREADPOOL-c7a059f94f",
+          "DTS-TABLECMDS_DDL-7436e1cbef",
+          "DTS-TABLECMDS_DDL-7e8f72d08c",
+          "DTS-THREADPOOL-afacd6c03a",
+          "DTS-THREADPOOL-12f4b8ecdd"
         ],
-        "representative_count": 10
+        "representative_count": 12
       },
       {
-        "pattern_key": "dms_reform_failover_lifecycle",
-        "name": "资源池化 DMS Reform/Failover/Switchover 状态机与早退门控",
+        "pattern_key": "discovered_013d18479e0f3e3c",
+        "name": "sshandlestartupwhenreformstart × reform",
+        "origin": "discovered",
         "domains": [
           "dms_ondemand",
           "threadpool"
         ],
-        "support_count": 37,
+        "support_count": 3,
         "representative_ids": [
-          "DTS-THREADPOOL-88d8d07346",
-          "DTS-DMS_ONDEMAND-07d7a0eb5b",
-          "DTS-DMS_ONDEMAND-3a1bd80a5b",
-          "DTS-DMS_ONDEMAND-4800db1bcc",
-          "DTS-DMS_ONDEMAND-4da11ac9fb",
+          "DTS-THREADPOOL-f8c51c94bd",
           "DTS-DMS_ONDEMAND-5219061b2b",
-          "DTS-DMS_ONDEMAND-6bcb754afd",
-          "DTS-DMS_ONDEMAND-7119d44e32",
-          "DTS-DMS_ONDEMAND-8f1e170229",
-          "DTS-DMS_ONDEMAND-b460379918",
-          "DTS-DMS_ONDEMAND-e1212c6170",
           "DTS-THREADPOOL-57e758a4b2"
+        ],
+        "representative_count": 3
+      },
+      {
+        "pattern_key": "discovered_18d5260d8662238a",
+        "name": "disaster_cluster_promoting × ss_disaster_standby_cluster",
+        "origin": "discovered",
+        "domains": [
+          "dms_ondemand",
+          "threadpool"
+        ],
+        "support_count": 2,
+        "representative_ids": [
+          "DTS-DMS_ONDEMAND-147691ea9c",
+          "DTS-THREADPOOL-8be04df6ab"
+        ],
+        "representative_count": 2
+      },
+      {
+        "pattern_key": "discovered_82a7b6c6b5ce1f72",
+        "name": "recoveryinprogress × 双集",
+        "origin": "discovered",
+        "domains": [
+          "dms_ondemand",
+          "threadpool"
+        ],
+        "support_count": 2,
+        "representative_ids": [
+          "DTS-THREADPOOL-f2e9811864",
+          "DTS-DMS_ONDEMAND-147691ea9c"
+        ],
+        "representative_count": 2
+      },
+      {
+        "pattern_key": "discovered_8d4f0eff12efd307",
+        "name": "pg_usleep × reform_wait_time",
+        "origin": "discovered",
+        "domains": [
+          "dms_ondemand",
+          "threadpool"
+        ],
+        "support_count": 2,
+        "representative_ids": [
+          "DTS-DMS_ONDEMAND-7ff21cd4b0",
+          "DTS-THREADPOOL-b0a69f6e9f"
+        ],
+        "representative_count": 2
+      },
+      {
+        "pattern_key": "discovered_8db249c8bbaa8192",
+        "name": "sshandlestartupwhenreformstart × sswaitstartupexit",
+        "origin": "discovered",
+        "domains": [
+          "dms_ondemand",
+          "threadpool"
+        ],
+        "support_count": 2,
+        "representative_ids": [
+          "DTS-THREADPOOL-57e758a4b2",
+          "DTS-DMS_ONDEMAND-7119d44e32"
+        ],
+        "representative_count": 2
+      },
+      {
+        "pattern_key": "discovered_ca258ebbd95d59ae",
+        "name": "pagemanagerproclsnforwarder × hashmap",
+        "origin": "discovered",
+        "domains": [
+          "dms_ondemand",
+          "threadpool"
+        ],
+        "support_count": 2,
+        "representative_ids": [
+          "DTS-DMS_ONDEMAND-184c1cb677",
+          "DTS-THREADPOOL-3651349b69"
+        ],
+        "representative_count": 2
+      },
+      {
+        "pattern_key": "dms_reform_failover_lifecycle",
+        "name": "资源池化 DMS Reform/Failover/Switchover 状态机与早退门控",
+        "origin": "configured",
+        "domains": [
+          "dms_ondemand",
+          "tablecmds_ddl",
+          "threadpool"
+        ],
+        "support_count": 63,
+        "representative_ids": [
+          "DTS-DMS_ONDEMAND-8e552868a4",
+          "DTS-THREADPOOL-37a0727e6e",
+          "DTS-TABLECMDS_DDL-1408a19b79",
+          "DTS-DMS_ONDEMAND-da29dc8618",
+          "DTS-DMS_ONDEMAND-0bc08be2ea",
+          "DTS-DMS_ONDEMAND-8a0af607ab",
+          "DTS-DMS_ONDEMAND-6db85b0a50",
+          "DTS-DMS_ONDEMAND-00e3773aef",
+          "DTS-THREADPOOL-a17d25668d",
+          "DTS-DMS_ONDEMAND-941ba20134",
+          "DTS-DMS_ONDEMAND-bcad338108",
+          "DTS-DMS_ONDEMAND-a7ed79f63e"
         ],
         "representative_count": 12
       },
       {
         "pattern_key": "knl_context_init_and_session_isolation",
         "name": "内核全局/线程/会话上下文初始化与复用隔离",
+        "origin": "configured",
         "domains": [
           "dms_ondemand",
           "tablecmds_ddl",
           "threadpool"
         ],
-        "support_count": 55,
+        "support_count": 99,
         "representative_ids": [
-          "DTS-THREADPOOL-7be67ae4b0",
+          "DTS-DMS_ONDEMAND-8e552868a4",
+          "DTS-THREADPOOL-570ba68b98",
           "DTS-THREADPOOL-7df7d95e84",
-          "DTS-TABLECMDS_DDL-1408a19b79",
-          "DTS-THREADPOOL-4ed1ca2310",
-          "DTS-THREADPOOL-b0a69f6e9f",
-          "DTS-THREADPOOL-c1a393d612",
-          "DTS-THREADPOOL-584e63c382",
-          "DTS-THREADPOOL-823c7bb891",
-          "DTS-THREADPOOL-3651349b69",
-          "DTS-THREADPOOL-656e011efd",
-          "DTS-THREADPOOL-cee1cfe056",
-          "DTS-THREADPOOL-edec1b6edd"
+          "DTS-TABLECMDS_DDL-6391850ad2",
+          "DTS-DMS_ONDEMAND-0bc08be2ea",
+          "DTS-THREADPOOL-afa989e2d0",
+          "DTS-TABLECMDS_DDL-c33938eeb0",
+          "DTS-TABLECMDS_DDL-2a7d236a84",
+          "DTS-THREADPOOL-ec6f1aa2d5",
+          "DTS-THREADPOOL-a90117c7ff",
+          "DTS-THREADPOOL-f2ece59e68",
+          "DTS-THREADPOOL-5507d96ecd"
         ],
         "representative_count": 12
       },
       {
         "pattern_key": "lock_and_resource_cleanup_on_exit",
         "name": "异常退出/并发路径下的锁与内存资源释放及防重入",
+        "origin": "configured",
         "domains": [
           "dms_ondemand",
           "tablecmds_ddl",
           "threadpool"
         ],
-        "support_count": 21,
+        "support_count": 56,
         "representative_ids": [
+          "DTS-TABLECMDS_DDL-2fa1ec6adb",
+          "DTS-THREADPOOL-570ba68b98",
           "DTS-TABLECMDS_DDL-e3d4a7464e",
-          "DTS-THREADPOOL-e2534061de",
-          "DTS-DMS_ONDEMAND-ec7c7ce04a",
-          "DTS-TABLECMDS_DDL-ecfc504975",
-          "DTS-DMS_ONDEMAND-147691ea9c",
-          "DTS-DMS_ONDEMAND-803a046200",
-          "DTS-DMS_ONDEMAND-4e9893f926",
-          "DTS-DMS_ONDEMAND-c36364b1ba",
-          "DTS-THREADPOOL-b649bc8191",
-          "DTS-DMS_ONDEMAND-298f2f656c",
-          "DTS-TABLECMDS_DDL-a943dd7151",
-          "DTS-DMS_ONDEMAND-ccbe80f44a"
+          "DTS-DMS_ONDEMAND-fd8849bc9e",
+          "DTS-DMS_ONDEMAND-da29dc8618",
+          "DTS-DMS_ONDEMAND-0bc08be2ea",
+          "DTS-TABLECMDS_DDL-f719cef962",
+          "DTS-THREADPOOL-ec6f1aa2d5",
+          "DTS-THREADPOOL-5507d96ecd",
+          "DTS-THREADPOOL-37a0727e6e",
+          "DTS-TABLECMDS_DDL-6e8f02f3cc",
+          "DTS-THREADPOOL-46ad779db7"
         ],
         "representative_count": 12
       },
       {
-        "pattern_key": "xlog_redo_and_expr_eval_contract",
-        "name": "XLOG/Redo 块级解析与索引表达式不可变性求值契约",
+        "pattern_key": "partition_and_storage_variant_dispatch",
+        "name": "分区/二级分区/段页式/列存多存储形态分支覆盖",
+        "origin": "configured",
         "domains": [
           "dms_ondemand",
-          "tablecmds_ddl"
+          "tablecmds_ddl",
+          "threadpool"
         ],
-        "support_count": 2,
+        "support_count": 23,
         "representative_ids": [
-          "DTS-DMS_ONDEMAND-41ca29ebd3",
-          "DTS-TABLECMDS_DDL-f719cef962"
+          "DTS-TABLECMDS_DDL-380abb0dea",
+          "DTS-THREADPOOL-37a0727e6e",
+          "DTS-TABLECMDS_DDL-1408a19b79",
+          "DTS-TABLECMDS_DDL-2fa1ec6adb",
+          "DTS-TABLECMDS_DDL-1d06e514e5",
+          "DTS-THREADPOOL-d65e447034",
+          "DTS-THREADPOOL-c7a059f94f",
+          "DTS-TABLECMDS_DDL-70be0dddf2",
+          "DTS-TABLECMDS_DDL-30efa49896",
+          "DTS-TABLECMDS_DDL-b1db900d11",
+          "DTS-TABLECMDS_DDL-54a66623d6",
+          "DTS-THREADPOOL-b649bc8191"
         ],
-        "representative_count": 2
+        "representative_count": 12
       }
     ],
     "qualified_L2": {
-      "threadpool": [
-        {
-          "pattern_key": "guc_callback_and_config_safety",
-          "name": "GUC 校验/赋值回调与配置文件更新安全",
-          "domains": [
-            "threadpool"
-          ],
-          "support_count": 6,
-          "representative_ids": [
-            "DTS-THREADPOOL-47c7468376",
-            "DTS-THREADPOOL-eada31bc13",
-            "DTS-THREADPOOL-1bc47d2d91",
-            "DTS-THREADPOOL-38a7680cf9",
-            "DTS-THREADPOOL-d2394b6c8a",
-            "DTS-THREADPOOL-a90117c7ff"
-          ],
-          "representative_count": 6
-        }
-      ],
       "tablecmds_ddl": [
         {
-          "pattern_key": "partition_and_storage_variant_dispatch",
-          "name": "分区/二级分区/段页式/列存多存储形态分支覆盖",
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "name": "系统表元组修改、元数据重排与 Relcache/GSC 失效联动",
+          "origin": "configured",
           "domains": [
             "tablecmds_ddl"
           ],
-          "support_count": 14,
+          "support_count": 16,
           "representative_ids": [
-            "DTS-TABLECMDS_DDL-084dc95144",
-            "DTS-TABLECMDS_DDL-c7608820e1",
-            "DTS-TABLECMDS_DDL-d683bcb5b4",
-            "DTS-TABLECMDS_DDL-3b19b4076c",
-            "DTS-TABLECMDS_DDL-19e3f4caba",
-            "DTS-TABLECMDS_DDL-2bc1b621c3",
-            "DTS-TABLECMDS_DDL-8eeec8f530",
+            "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+            "DTS-TABLECMDS_DDL-10d71a23e4",
+            "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+            "DTS-TABLECMDS_DDL-7436e1cbef",
+            "DTS-TABLECMDS_DDL-623efdb73e",
+            "DTS-TABLECMDS_DDL-127eefd7cc",
             "DTS-TABLECMDS_DDL-54a66623d6",
-            "DTS-TABLECMDS_DDL-b1db900d11",
-            "DTS-TABLECMDS_DDL-30efa49896",
-            "DTS-TABLECMDS_DDL-70be0dddf2",
-            "DTS-TABLECMDS_DDL-1d06e514e5"
+            "DTS-TABLECMDS_DDL-7e8f72d08c",
+            "DTS-TABLECMDS_DDL-4ebd232745",
+            "DTS-TABLECMDS_DDL-e0a4925a79",
+            "DTS-TABLECMDS_DDL-863ac3619e",
+            "DTS-TABLECMDS_DDL-7914224bb1"
           ],
           "representative_count": 12
+        },
+        {
+          "pattern_key": "compat_mode_semantic_branch",
+          "name": "A/B/D 兼容模式语义与初始化分支契约",
+          "origin": "configured",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 8,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-380abb0dea",
+            "DTS-TABLECMDS_DDL-d0b229ec13",
+            "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+            "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+            "DTS-TABLECMDS_DDL-7436e1cbef",
+            "DTS-TABLECMDS_DDL-7e8f72d08c",
+            "DTS-TABLECMDS_DDL-e0a4925a79",
+            "DTS-TABLECMDS_DDL-315df77d06"
+          ],
+          "representative_count": 8
+        },
+        {
+          "pattern_key": "discovered_218c7f8232d318de",
+          "name": "heaptupleisvalid × 依赖",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-127eefd7cc",
+            "DTS-TABLECMDS_DDL-c945aff921"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_399e553dab526a93",
+          "name": "checksegmentisinlimittablespace × 有限",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-d683bcb5b4",
+            "DTS-TABLECMDS_DDL-c7608820e1"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_476eec42f59dbbc2",
+          "name": "shareupdateexclusivelock × concurrently",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-0da2e04438",
+            "DTS-TABLECMDS_DDL-8919fa77c6"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_55b09b04564ddbf7",
+          "name": "validatedependview × 询视",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-127eefd7cc",
+            "DTS-TABLECMDS_DDL-36fa0a84fa"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_7d8861bf4f88c9dc",
+          "name": "reindex_index × reindex",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-0da2e04438",
+            "DTS-TABLECMDS_DDL-863ac3619e"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_8acd827b96fbdf5f",
+          "name": "isinplaceupgrade × 共享",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-c33938eeb0",
+            "DTS-TABLECMDS_DDL-1408a19b79"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_972165e6f0ec83ea",
+          "name": "natts_pg_class × natts_pg_index",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-7e8f72d08c",
+            "DTS-TABLECMDS_DDL-4ebd232745"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_a8ab6d24e1b39cfb",
+          "name": "atexecmodifypartitionunimcstored × 列转",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-30efa49896",
+            "DTS-TABLECMDS_DDL-b1db900d11"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_b0caf3516557b6ca",
+          "name": "partkeyisfunc × 区键",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-a943dd7151",
+            "DTS-TABLECMDS_DDL-d0b229ec13"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_b9ce62616128a83a",
+          "name": "relpersistence_permanent × enable_recyclebin",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-8eeec8f530",
+            "DTS-TABLECMDS_DDL-d36f56fc40"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_ba40033beee8114e",
+          "name": "attisdropped × attrnumber",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+            "DTS-TABLECMDS_DDL-36fa0a84fa"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_bace869e601fd51b",
+          "name": "relationisindex × 分区",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-cdc368587d",
+            "DTS-TABLECMDS_DDL-10d71a23e4"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_bb509a6d235d54ae",
+          "name": "accessmethod × relationispartitioned",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-661811eb6c",
+            "DTS-TABLECMDS_DDL-2fc65f0f11"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_c3ea868c5ddad63d",
+          "name": "indisunique × rd_index",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-1d06e514e5",
+            "DTS-TABLECMDS_DDL-8299f58521"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_c5470a6fd0b0403a",
+          "name": "reindexrelation × reindex",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-1d06e514e5",
+            "DTS-TABLECMDS_DDL-863ac3619e"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_c8ca7439a8484908",
+          "name": "compress_type_none × 压缩",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-6e8f02f3cc",
+            "DTS-TABLECMDS_DDL-19e3f4caba"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_e6990302135400be",
+          "name": "accesssharelock × heaptupleisvalid",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-127eefd7cc",
+            "DTS-TABLECMDS_DDL-ed85fbe832"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_f3f1a9baf69012c1",
+          "name": "conflict × errcode",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-2bc1b621c3",
+            "DTS-TABLECMDS_DDL-eef59c0735"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_f90e21c51538b631",
+          "name": "attrnumber × invalidoid",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+            "DTS-TABLECMDS_DDL-54a66623d6"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_f95456e61efad30a",
+          "name": "errcode_cache_lookup_failed × heaptupleisvalid",
+          "origin": "discovered",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-70be0dddf2",
+            "DTS-TABLECMDS_DDL-ed85fbe832"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "name": "资源池化 DMS Reform/Failover/Switchover 状态机与早退门控",
+          "origin": "configured",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-c7608820e1",
+            "DTS-TABLECMDS_DDL-1408a19b79"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "expression_index_evaluation",
+          "name": "表达式索引的求值上下文",
+          "origin": "configured",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-f719cef962",
+            "DTS-TABLECMDS_DDL-f6e7cfe2e9"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "name": "内核全局/线程/会话上下文初始化与复用隔离",
+          "origin": "configured",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 21,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-6391850ad2",
+            "DTS-TABLECMDS_DDL-1408a19b79",
+            "DTS-TABLECMDS_DDL-c33938eeb0",
+            "DTS-TABLECMDS_DDL-2a7d236a84",
+            "DTS-TABLECMDS_DDL-661811eb6c",
+            "DTS-TABLECMDS_DDL-2fc65f0f11",
+            "DTS-TABLECMDS_DDL-30efa49896",
+            "DTS-TABLECMDS_DDL-b1db900d11",
+            "DTS-TABLECMDS_DDL-54a66623d6",
+            "DTS-TABLECMDS_DDL-e0a4925a79",
+            "DTS-TABLECMDS_DDL-8eeec8f530",
+            "DTS-TABLECMDS_DDL-b372df81e4"
+          ],
+          "representative_count": 12
+        },
+        {
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "name": "异常退出/并发路径下的锁与内存资源释放及防重入",
+          "origin": "configured",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 12,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-2fa1ec6adb",
+            "DTS-TABLECMDS_DDL-e3d4a7464e",
+            "DTS-TABLECMDS_DDL-f719cef962",
+            "DTS-TABLECMDS_DDL-6e8f02f3cc",
+            "DTS-TABLECMDS_DDL-2fc65f0f11",
+            "DTS-TABLECMDS_DDL-30efa49896",
+            "DTS-TABLECMDS_DDL-127eefd7cc",
+            "DTS-TABLECMDS_DDL-c327145822",
+            "DTS-TABLECMDS_DDL-a943dd7151",
+            "DTS-TABLECMDS_DDL-ecfc504975",
+            "DTS-TABLECMDS_DDL-36fa0a84fa",
+            "DTS-TABLECMDS_DDL-cdc368587d"
+          ],
+          "representative_count": 12
+        },
+        {
+          "pattern_key": "partition_and_storage_variant_dispatch",
+          "name": "分区/二级分区/段页式/列存多存储形态分支覆盖",
+          "origin": "configured",
+          "domains": [
+            "tablecmds_ddl"
+          ],
+          "support_count": 19,
+          "representative_ids": [
+            "DTS-TABLECMDS_DDL-380abb0dea",
+            "DTS-TABLECMDS_DDL-1408a19b79",
+            "DTS-TABLECMDS_DDL-2fa1ec6adb",
+            "DTS-TABLECMDS_DDL-1d06e514e5",
+            "DTS-TABLECMDS_DDL-70be0dddf2",
+            "DTS-TABLECMDS_DDL-30efa49896",
+            "DTS-TABLECMDS_DDL-b1db900d11",
+            "DTS-TABLECMDS_DDL-54a66623d6",
+            "DTS-TABLECMDS_DDL-8eeec8f530",
+            "DTS-TABLECMDS_DDL-2bc1b621c3",
+            "DTS-TABLECMDS_DDL-19e3f4caba",
+            "DTS-TABLECMDS_DDL-3b19b4076c"
+          ],
+          "representative_count": 12
+        }
+      ],
+      "threadpool": [
+        {
+          "pattern_key": "catalog_metadata_and_cache_sync",
+          "name": "系统表元组修改、元数据重排与 Relcache/GSC 失效联动",
+          "origin": "configured",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-THREADPOOL-c7a059f94f",
+            "DTS-THREADPOOL-e6fa13aeb0"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "compat_mode_semantic_branch",
+          "name": "A/B/D 兼容模式语义与初始化分支契约",
+          "origin": "configured",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 12,
+          "representative_ids": [
+            "DTS-THREADPOOL-570ba68b98",
+            "DTS-THREADPOOL-c1a393d612",
+            "DTS-THREADPOOL-88b2c2d648",
+            "DTS-THREADPOOL-46ad779db7",
+            "DTS-THREADPOOL-c7a059f94f",
+            "DTS-THREADPOOL-afacd6c03a",
+            "DTS-THREADPOOL-12f4b8ecdd",
+            "DTS-THREADPOOL-078cd82511",
+            "DTS-THREADPOOL-656e011efd",
+            "DTS-THREADPOOL-eada31bc13",
+            "DTS-THREADPOOL-5680cf8431",
+            "DTS-THREADPOOL-47c7468376"
+          ],
+          "representative_count": 12
+        },
+        {
+          "pattern_key": "discovered_013d18479e0f3e3c",
+          "name": "sshandlestartupwhenreformstart × reform",
+          "origin": "discovered",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-THREADPOOL-f8c51c94bd",
+            "DTS-THREADPOOL-57e758a4b2"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_0f2e71139b9da0a2",
+          "name": "direction × 扫描",
+          "origin": "discovered",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-THREADPOOL-d1fae9abb0",
+            "DTS-THREADPOOL-cee1cfe056"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_6c7fe28b8b2f8b25",
+          "name": "initconfigurenamesint × 参数",
+          "origin": "discovered",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-THREADPOOL-823c7bb891",
+            "DTS-THREADPOOL-584e63c382"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_912ab79d8d75dfe1",
+          "name": "beginreportinggucoptions × 连接",
+          "origin": "discovered",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-THREADPOOL-88b2c2d648",
+            "DTS-THREADPOOL-826fa98ecd"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_9eb6e16a0353221c",
+          "name": "initconfigurenamesstring × shared_preload_libraries",
+          "origin": "discovered",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-THREADPOOL-a90117c7ff",
+            "DTS-THREADPOOL-d2394b6c8a"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_d2f7b0dd7894e187",
+          "name": "has_equal_uservar × parser_cxt",
+          "origin": "discovered",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-THREADPOOL-46ad779db7",
+            "DTS-THREADPOOL-d65e447034"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_d584200f210720b2",
+          "name": "replace_config_value × audit_data_format",
+          "origin": "discovered",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-THREADPOOL-eada31bc13",
+            "DTS-THREADPOOL-47c7468376"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_e3776cd98e6da239",
+          "name": "check_variable_value_info × 定义",
+          "origin": "discovered",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-THREADPOOL-45d580b699",
+            "DTS-THREADPOOL-cab8b1b673"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_e7826491fd472e97",
+          "name": "sshandlestartupwhenreformstart × startup",
+          "origin": "discovered",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-THREADPOOL-f8c51c94bd",
+            "DTS-THREADPOOL-57e758a4b2"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_fc1c82b6cb08a0d0",
+          "name": "errcode × parameter",
+          "origin": "discovered",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 3,
+          "representative_ids": [
+            "DTS-THREADPOOL-38a7680cf9",
+            "DTS-THREADPOOL-eada31bc13",
+            "DTS-THREADPOOL-47c7468376"
+          ],
+          "representative_count": 3
+        },
+        {
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "name": "资源池化 DMS Reform/Failover/Switchover 状态机与早退门控",
+          "origin": "configured",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 12,
+          "representative_ids": [
+            "DTS-THREADPOOL-37a0727e6e",
+            "DTS-THREADPOOL-b0a69f6e9f",
+            "DTS-THREADPOOL-a17d25668d",
+            "DTS-THREADPOOL-4a73c44359",
+            "DTS-THREADPOOL-5160109b25",
+            "DTS-THREADPOOL-e0bf2f88f7",
+            "DTS-THREADPOOL-f8c51c94bd",
+            "DTS-THREADPOOL-65afd2923a",
+            "DTS-THREADPOOL-57e758a4b2",
+            "DTS-THREADPOOL-8be04df6ab",
+            "DTS-THREADPOOL-3651349b69",
+            "DTS-THREADPOOL-88d8d07346"
+          ],
+          "representative_count": 12
+        },
+        {
+          "pattern_key": "guc_callback_and_config_safety",
+          "name": "GUC 校验/赋值回调与配置文件更新安全",
+          "origin": "configured",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 18,
+          "representative_ids": [
+            "DTS-THREADPOOL-570ba68b98",
+            "DTS-THREADPOOL-7df7d95e84",
+            "DTS-THREADPOOL-a90117c7ff",
+            "DTS-THREADPOOL-f2ece59e68",
+            "DTS-THREADPOOL-88b2c2d648",
+            "DTS-THREADPOOL-38a7680cf9",
+            "DTS-THREADPOOL-d65e447034",
+            "DTS-THREADPOOL-294812d0ea",
+            "DTS-THREADPOOL-afacd6c03a",
+            "DTS-THREADPOOL-12f4b8ecdd",
+            "DTS-THREADPOOL-1bc47d2d91",
+            "DTS-THREADPOOL-823c7bb891"
+          ],
+          "representative_count": 12
+        },
+        {
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "name": "内核全局/线程/会话上下文初始化与复用隔离",
+          "origin": "configured",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 48,
+          "representative_ids": [
+            "DTS-THREADPOOL-570ba68b98",
+            "DTS-THREADPOOL-7df7d95e84",
+            "DTS-THREADPOOL-afa989e2d0",
+            "DTS-THREADPOOL-ec6f1aa2d5",
+            "DTS-THREADPOOL-a90117c7ff",
+            "DTS-THREADPOOL-f2ece59e68",
+            "DTS-THREADPOOL-5507d96ecd",
+            "DTS-THREADPOOL-37a0727e6e",
+            "DTS-THREADPOOL-88b2c2d648",
+            "DTS-THREADPOOL-46ad779db7",
+            "DTS-THREADPOOL-38a7680cf9",
+            "DTS-THREADPOOL-d65e447034"
+          ],
+          "representative_count": 12
+        },
+        {
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "name": "异常退出/并发路径下的锁与内存资源释放及防重入",
+          "origin": "configured",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 24,
+          "representative_ids": [
+            "DTS-THREADPOOL-570ba68b98",
+            "DTS-THREADPOOL-c1a393d612",
+            "DTS-THREADPOOL-ec6f1aa2d5",
+            "DTS-THREADPOOL-5507d96ecd",
+            "DTS-THREADPOOL-37a0727e6e",
+            "DTS-THREADPOOL-46ad779db7",
+            "DTS-THREADPOOL-294812d0ea",
+            "DTS-THREADPOOL-45d580b699",
+            "DTS-THREADPOOL-b649bc8191",
+            "DTS-THREADPOOL-12f4b8ecdd",
+            "DTS-THREADPOOL-f2e9811864",
+            "DTS-THREADPOOL-57e758a4b2"
+          ],
+          "representative_count": 12
+        },
+        {
+          "pattern_key": "partition_and_storage_variant_dispatch",
+          "name": "分区/二级分区/段页式/列存多存储形态分支覆盖",
+          "origin": "configured",
+          "domains": [
+            "threadpool"
+          ],
+          "support_count": 4,
+          "representative_ids": [
+            "DTS-THREADPOOL-37a0727e6e",
+            "DTS-THREADPOOL-b649bc8191",
+            "DTS-THREADPOOL-d65e447034",
+            "DTS-THREADPOOL-c7a059f94f"
+          ],
+          "representative_count": 4
+        }
+      ],
+      "dms_ondemand": [
+        {
+          "pattern_key": "discovered_013d18479e0f3e3c",
+          "name": "sshandlestartupwhenreformstart × reform",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-f8c51c94bd",
+            "DTS-DMS_ONDEMAND-5219061b2b"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_01817553f309b4d2",
+          "name": "ss_in_ondemand_recovery × redo",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-00e3773aef",
+            "DTS-DMS_ONDEMAND-5219061b2b"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_04f8188b6a5bf868",
+          "name": "blocksegfullsyncrec × prtrackremoveentry",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-4da11ac9fb",
+            "DTS-DMS_ONDEMAND-3a1bd80a5b"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_08b63072b34f188e",
+          "name": "pagemanagerpruneifrealtimebuildfailover × 不足",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-6d30346834",
+            "DTS-DMS_ONDEMAND-6bcb754afd"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_207028f81826328a",
+          "name": "buffer_lock_exclusive × redo",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-00e3773aef",
+            "DTS-DMS_ONDEMAND-c36364b1ba"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_2c90a4cd41e94956",
+          "name": "construct_hashmap × query_node_reform_info",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-5d03dacca1",
+            "DTS-DMS_ONDEMAND-2267325740"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_5067282f0446b37f",
+          "name": "pagemanagerpruneifrealtimebuildfailover × 放下",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-6bcb754afd",
+            "DTS-DMS_ONDEMAND-4da11ac9fb"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_5bec3b417742ebf5",
+          "name": "ss_ondemand_realtime_build_normal × record",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-edd95fc5bd",
+            "DTS-DMS_ONDEMAND-4e9893f926"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_65ee5a61cc3d5c1f",
+          "name": "ondemand_extreme_rto × redo",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-3355d58398",
+            "DTS-DMS_ONDEMAND-47dcde3ed7"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_6b2ad1010d07348e",
+          "name": "pagemanagerpruneifrealtimebuildfailover × failover",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-f62961f260",
+            "DTS-DMS_ONDEMAND-6d30346834"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_85ab770e79179259",
+          "name": "g_ondemandxlogparsememfullvalue × ss_ondemand_realtime_build_normal",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-edd95fc5bd",
+            "DTS-DMS_ONDEMAND-6d30346834"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_a4574096e19f25c2",
+          "name": "pg_atomic_read_u32 × pg_atomic_read_u64",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-4cfcf03287",
+            "DTS-DMS_ONDEMAND-f62961f260"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_aef082226e54f29e",
+          "name": "nexthtabctrlfree × ondemand_htab_ctrl_t",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-ec7c7ce04a",
+            "DTS-DMS_ONDEMAND-8f1e170229"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_ca6297ffd7db608b",
+          "name": "dmsdrccontext × 内存",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-c8dd02ac48",
+            "DTS-DMS_ONDEMAND-ccbe80f44a"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_d5c1a262570332e4",
+          "name": "redopagemanagerdistributeblockrecord × 复按",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-a7ed79f63e",
+            "DTS-DMS_ONDEMAND-3d9ec56119"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_e8eb96a37d20c955",
+          "name": "recentglobalxmin × transactionidisnormal",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-a50d8d4ec1",
+            "DTS-DMS_ONDEMAND-5c1506fe3e"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_f804445abdc93a01",
+          "name": "lwlockheldbymeinmode × redo",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-00e3773aef",
+            "DTS-DMS_ONDEMAND-3355d58398"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "discovered_fa62c93409190d8e",
+          "name": "sscanfetchlocalsnapshottxnrelatedinfo × 两阶",
+          "origin": "discovered",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 2,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-4800db1bcc",
+            "DTS-DMS_ONDEMAND-07d7a0eb5b"
+          ],
+          "representative_count": 2
+        },
+        {
+          "pattern_key": "dms_reform_failover_lifecycle",
+          "name": "资源池化 DMS Reform/Failover/Switchover 状态机与早退门控",
+          "origin": "configured",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 54,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-8e552868a4",
+            "DTS-DMS_ONDEMAND-f8c51c94bd",
+            "DTS-DMS_ONDEMAND-da29dc8618",
+            "DTS-DMS_ONDEMAND-0bc08be2ea",
+            "DTS-DMS_ONDEMAND-37a0727e6e",
+            "DTS-DMS_ONDEMAND-8a0af607ab",
+            "DTS-DMS_ONDEMAND-6db85b0a50",
+            "DTS-DMS_ONDEMAND-00e3773aef",
+            "DTS-DMS_ONDEMAND-a17d25668d",
+            "DTS-DMS_ONDEMAND-941ba20134",
+            "DTS-DMS_ONDEMAND-bcad338108",
+            "DTS-DMS_ONDEMAND-a7ed79f63e"
+          ],
+          "representative_count": 12
+        },
+        {
+          "pattern_key": "knl_context_init_and_session_isolation",
+          "name": "内核全局/线程/会话上下文初始化与复用隔离",
+          "origin": "configured",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 35,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-8e552868a4",
+            "DTS-DMS_ONDEMAND-f8c51c94bd",
+            "DTS-DMS_ONDEMAND-0bc08be2ea",
+            "DTS-DMS_ONDEMAND-37a0727e6e",
+            "DTS-DMS_ONDEMAND-8a0af607ab",
+            "DTS-DMS_ONDEMAND-a17d25668d",
+            "DTS-DMS_ONDEMAND-a50d8d4ec1",
+            "DTS-DMS_ONDEMAND-5d03dacca1",
+            "DTS-DMS_ONDEMAND-4a73c44359",
+            "DTS-DMS_ONDEMAND-3355d58398",
+            "DTS-DMS_ONDEMAND-2267325740",
+            "DTS-DMS_ONDEMAND-7ab22b602c"
+          ],
+          "representative_count": 12
+        },
+        {
+          "pattern_key": "lock_and_resource_cleanup_on_exit",
+          "name": "异常退出/并发路径下的锁与内存资源释放及防重入",
+          "origin": "configured",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 21,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-fd8849bc9e",
+            "DTS-DMS_ONDEMAND-ec7c7ce04a",
+            "DTS-DMS_ONDEMAND-da29dc8618",
+            "DTS-DMS_ONDEMAND-0bc08be2ea",
+            "DTS-DMS_ONDEMAND-37a0727e6e",
+            "DTS-DMS_ONDEMAND-c8dd02ac48",
+            "DTS-DMS_ONDEMAND-00e3773aef",
+            "DTS-DMS_ONDEMAND-298f2f656c",
+            "DTS-DMS_ONDEMAND-3355d58398",
+            "DTS-DMS_ONDEMAND-7ab22b602c",
+            "DTS-DMS_ONDEMAND-c36364b1ba",
+            "DTS-DMS_ONDEMAND-4e9893f926"
+          ],
+          "representative_count": 12
+        },
+        {
+          "pattern_key": "xlog_redo_block_coverage",
+          "name": "XLOG 与 Redo 块级解析覆盖",
+          "origin": "configured",
+          "domains": [
+            "dms_ondemand"
+          ],
+          "support_count": 7,
+          "representative_ids": [
+            "DTS-DMS_ONDEMAND-a7ed79f63e",
+            "DTS-DMS_ONDEMAND-e1212c6170",
+            "DTS-DMS_ONDEMAND-3d9ec56119",
+            "DTS-DMS_ONDEMAND-41ca29ebd3",
+            "DTS-DMS_ONDEMAND-6bcb754afd",
+            "DTS-DMS_ONDEMAND-4da11ac9fb",
+            "DTS-DMS_ONDEMAND-3a1bd80a5b"
+          ],
+          "representative_count": 7
         }
       ]
     }

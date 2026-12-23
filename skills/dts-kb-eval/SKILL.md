@@ -33,7 +33,7 @@ python "$SKILL_ROOT/pipeline/verify.py" \
   --min-evidence 2 \
   --strict
 ```
-If this fails, return to `SKILL.md` Workflow 1 and fix the Playbook first.
+If this fails, return to the historical learning workflow and fix the Playbook first.
 
 ---
 
@@ -41,8 +41,9 @@ If this fails, return to `SKILL.md` Workflow 1 and fix the Playbook first.
 
 Ensure holdouts do not overlap with training evidence, cross-domain training commits, or prior runs:
 ```bash
-python "$SKILL_ROOT/eval/audit_holdouts.py"
+python "$SKILL_ROOT/eval/audit_holdouts.py" --previous <PRIOR_REPORT.json>
 ```
+Repeat `--previous` per earlier run, or omit it when there is none. This command audits Git splits in `splits/*.json`. Text-only reservations in `holdout/tickets.jsonl` require separately prepared reference judgments and cannot be scored as patch locations.
 Confirm `overlap_with_train_or_previous` is `[]` in `knowledge/audited_splits/audit.json`.
 
 ---
@@ -98,19 +99,32 @@ python "$SKILL_ROOT/eval/run_generalization.py" \
 
 ---
 
-## Step 3: Acceptance Gate (`GO` requires all 4)
+## Step 3. Review root causes blind to the arm
 
-1. `B_beats_A_and_C_hits`: `B_hits > max(A_hits, C_hits)`
-2. `B_beats_C_cases`: `B_gt_C_cases > C_gt_B_cases` (Playbook outperforms unrelated placebo)
-3. `B_has_verified_citations`: `B_cited_trials > 0` (fabricated IDs are stripped automatically)
-4. `B_no_extra_negative_fp`: `neg_B_total_findings <= neg_A_total_findings` (no FP regression)
+The first report contains a `review_queue` of location-matched findings. Give only the queue and the reference changes to an independent reviewer. Compare each claimed cause, affected operation and failure direction to the actual fix. Keep the original finding hashes. Each hash binds the commit, file, line range, function and exact cause. A correct location alone is insufficient.
 
----
+Save a JSON object as `adjudications.json`. Include a Boolean and a specific reason for each queued claim.
 
-## Step 4: Report Verdict & Actionable Diagnosis
+```json
+{"<hash from review_queue>":{"correct":true,"reason":"Explain the causal match to the reference fix."}}
+```
 
-Report a concise table (`A / B / C` hits, verified citations, post-fix negative findings `A vs B`,
-and `GO / NO-GO` verdict). If `NO-GO`, diagnose specifically whether the gap is:
-- **Overfitting** (too tied to 1 function) → widen `trigger_pattern` and enforce `--min-evidence 2`;
-- **Underfitting** (too abstract / platitude) → sharpen concrete catalog/cache/storage/lock checklists;
-- **Negative FP** → tighten `negative_control` or add an intentional `Why-Not` exclusion.
+```bash
+python "$SKILL_ROOT/eval/run_ab.py" \
+  --repo <OPENGAUSS_REPO> \
+  --rescore <INITIAL_REPORT.json> \
+  --adjudications adjudications.json \
+  --out reviewed_report.json
+```
+
+The blind scoring command also accepts `--adjudications`. Keep the original report. A historical report missing valid citation data or negative pair status needs a fresh evaluation.
+
+## Step 4. Report eligibility and effect
+
+Report paired trial counts, parse errors, location hits and independently accepted cause hits for A, B and C. Include the number of unique B wins with a verified citation on the correct finding, unresolved judgments, and negative controls. GO requires all of the following.
+
+- At least one valid A/B/C triple. B leads A and C on paired location hits and beats C on more cases than it loses.
+- All paired site claims are adjudicated. B leads both controls on verified causes and has a unique cause win citing a routed knowledge ID.
+- The post-fix negative set is nonempty and completely paired. B increases neither total findings nor false positives at the fixed site compared with A.
+
+For NO-GO, separate missing judgments and invalid trials from incorrect causes, weak retrieval, overfitting and negative-control regressions. Report the actual sample size and any reuse of prior evaluation cases.

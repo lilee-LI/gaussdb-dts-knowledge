@@ -265,6 +265,8 @@ def render_okf_pack(doc: dict[str, Any]) -> str:
             lines.append(f"- **前置条件**：{_fmt_val(tr.get('preconditions'))}")
             lines.append(f"- **边界构造**：{_fmt_val(tr.get('boundary_inputs'))}")
             lines.append(f"- **判定预言机 (`oracle`)**：{_fmt_val(tr.get('oracle'))}")
+            if tr.get("pattern_key"):
+                lines.append(f"- **模式键**：`{tr['pattern_key']}`")
             if tr.get("evidence"):
                 lines.append(f"- **证据**：{', '.join(tr['evidence'])}")
             lines.append("")
@@ -276,6 +278,8 @@ def render_okf_pack(doc: dict[str, Any]) -> str:
             eid = ex.get("id") or f"EXC-{idx:03d}"
             desc_ex = common.exclusion_reason(ex)
             lines.append(f"- **[{eid}] {ex.get('title', '')}**：{desc_ex}")
+            if ex.get("pattern_key"):
+                lines.append(f"  - **模式键**：`{ex['pattern_key']}`")
             if ex.get("evidence"):
                 lines.append(f"  - **证据**：{', '.join(ex['evidence'])}")
         lines.append("")
@@ -407,7 +411,9 @@ def parse_okf_pack(text: str) -> dict[str, Any]:
                 fm = BULLET_FIELD_RE.match(line)
                 if fm:
                     label, val = fm.group(1).strip(), fm.group(2).strip()
-                    if label.startswith("通道"):
+                    if label == "模式键":
+                        cur_recipe["pattern_key"] = _strip_code_ticks(val)
+                    elif label.startswith("通道"):
                         cur_recipe["runtime_lane"] = _strip_code_ticks(val)
                     elif label == "前置条件":
                         cur_recipe["preconditions"] = val
@@ -431,6 +437,8 @@ def parse_okf_pack(text: str) -> dict[str, Any]:
                 continue
             if cur_exclusion is not None:
                 fm = BULLET_FIELD_RE.match(line)
+                if fm and fm.group(1).strip() == "模式键":
+                    cur_exclusion["pattern_key"] = _strip_code_ticks(fm.group(2))
                 if fm and fm.group(1).strip() == "证据":
                     cur_exclusion["evidence"] = _split_csv_list(fm.group(2).strip())
 

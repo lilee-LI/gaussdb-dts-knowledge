@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
 sys.path.insert(0, str(ROOT / "runtime"))
 import common  # noqa: E402
+import incidents
 import okf  # noqa: E402
 import router  # noqa: E402
 
@@ -310,7 +311,9 @@ def run_single_arm(
                 prompt, runner=runner, model=model, timeout_sec=180, max_turns=1, disable_tools=True
             )
             parsed = common.extract_json_object(env["result"])
-            findings = list(parsed.get("findings") or [])
+            if not isinstance(parsed.get("findings"), list) or not all(isinstance(f, dict) for f in parsed["findings"]):
+                raise ValueError("malformed_findings")
+            findings = parsed["findings"]
             parse_ok = True
             last_err = ""
             break
@@ -334,6 +337,7 @@ def run_single_arm(
         "error": last_err,
         "hit_gt": hit,
         "finding_count": len(findings),
+        "site_findings": _site_findings(findings, excerpt, stoplist),
         "cited_knowledge_ids": cited,
         "findings": findings,
         "usage": env.get("usage") or {},
@@ -341,6 +345,70 @@ def run_single_arm(
         "cost_usd": float(env.get("total_cost_usd") or 0.0),
         "duration_ms": int(env.get("duration_ms") or 0),
     }
+
+
+def _training_files(kdir, domain):
+    path = okf.resolve_pack_path(kdir / "domains" / domain)
+    ids = set(okf.load_knowledge_pack(path).get("evidence_ids", [])) if path else set()
+    return {p.replace("\\", "/").lstrip("./") for r in incidents.records(kdir)
+            if r["id"] in ids for p in r.get("files", [])}
+
+
+def _check_split(kdir, split, holdout):
+    rows = incidents.records(kdir)
+    train = [dict(r, id=f"train:{n}") for n, r in enumerate([*rows, *split.get("train", [])])]
+    test = [dict(r, id=f"holdout:{n}") for n, r in enumerate(holdout)]
+    ids = incidents.identities(train + test)
+    seen = {ids[r["id"]] for r in train}
+    for r in test:
+        if ids[r["id"]] in seen:
+            raise ValueError("Held-out incident repeats or overlaps training: " + r["commit"][:10])
+        if r.get("commit_date", "") < split.get("cutoff_date", ""):
+            raise ValueError("Held-out incident precedes the cutoff")
+        seen.add(ids[r["id"]])
+
+
+def _valid_kb_ids(routed):
+    return sorted({it["id"] for sec in ("L1_global", "L2_domain", "L3_file", "exclusions")
+                   for it in routed.get(sec, []) if it.get("id")})
+
+
+def review_key(commit, path, finding):
+    return incidents.digest([commit[:10], path, finding.get("line_range"), finding.get("function"),
+                             finding.get("root_cause")])
+
+
+def score_causes(cases, reviews=None):
+    """A location hit only nominates a claim. Judge exact claims independently of arm."""
+    reviews = reviews or {}
+    queue = {}
+    for case in cases:
+        valid = set(case.get("valid_knowledge_ids", []))
+        for arm in ("arm_A", "arm_B", "arm_C"):
+            for run in case.get(arm, []):
+                run["cause_hit"] = False
+                run["cause_citations"] = []
+                run["review_pending"] = False
+                if not run.get("parse_ok") or not run.get("hit_gt"):
+                    continue
+                for f in run.get("site_findings", []):
+                    key = review_key(case["commit"], case["file"], f)
+                    queue[key] = {"commit": case["commit"], "file": case["file"], "subject": case.get("subject"),
+                                  "finding": {k: f.get(k) for k in ("function", "line_range", "root_cause")}}
+                    verdict = reviews.get(key, {})
+                    if type(verdict.get("correct")) is not bool or not str(verdict.get("reason") or "").strip():
+                        run["review_pending"] = True
+                    elif verdict["correct"]:
+                        run["cause_hit"] = True
+                        if arm == "arm_B":
+                            cited = set(f.get("cited_knowledge_ids", [])) & valid
+                            run["cause_citations"] = sorted(set(run["cause_citations"]) | cited)
+    return queue
+
+
+def _site_findings(findings, gt, stoplist):
+    return [f for f in findings if finding_matches_ground_truth([f], hunks=gt["hunks"],
+            functions=gt["functions"], changed_tokens=gt["changed_tokens"], stoplist=stoplist)]
 
 
 def _summarize_totals(
@@ -355,6 +423,8 @@ def _summarize_totals(
         "C_hits": 0, "C_valid_trials": 0, "C_parse_errors": 0, "C_cost": 0.0,
         "paired_valid_trials": 0, "paired_A_hits": 0, "paired_B_hits": 0, "paired_C_hits": 0,
         "in_scope_paired_trials": 0, "in_scope_A_hits": 0, "in_scope_B_hits": 0, "in_scope_C_hits": 0,
+        "cause_A_hits": 0, "cause_B_hits": 0, "cause_C_hits": 0,
+        "cause_pending": 0, "cause_cited_unique_wins": 0, "negative_valid_pairs": 0,
         "B_gt_A_cases": 0, "A_gt_B_cases": 0,
         "B_gt_C_cases": 0, "C_gt_B_cases": 0,
         "neg_A_total_findings": 0, "neg_B_total_findings": 0,
@@ -373,21 +443,27 @@ def _summarize_totals(
                     if r.get("hit_gt"):
                         t[f"{prefix}_hits"] += 1
                 t[f"{prefix}_cost"] += float(r.get("cost_usd") or 0.0)
-                if prefix == "B" and r.get("cited_knowledge_ids"):
-                    t["B_cited_trials"] += 1
+
 
         runs_a = c.get("arm_A") or []
         runs_b = c.get("arm_B") or []
         runs_c = c.get("arm_C") or []
-        n_paired = min(len(runs_a), len(runs_b), len(runs_c)) if runs_c else min(len(runs_a), len(runs_b))
+        n_paired = min(len(runs_a), len(runs_b), len(runs_c))
         pah = pbh = pch = 0
         c_file = str(c.get("file") or "").replace("\\", "/").lstrip("./")
         is_in_scope = bool(in_scope_set and c_file in in_scope_set)
         for idx in range(n_paired):
             ra, rb = runs_a[idx], runs_b[idx]
-            rc = runs_c[idx] if runs_c else {"parse_ok": True, "hit_gt": False}
+            rc = runs_c[idx]
             if ra.get("parse_ok", True) and rb.get("parse_ok", True) and rc.get("parse_ok", True):
                 t["paired_valid_trials"] += 1
+                for label, run in zip("ABC", (ra, rb, rc)):
+                    t[f"cause_{label}_hits"] += int(bool(run.get("cause_hit")))
+                    t["cause_pending"] += int(run.get("review_pending", bool(run.get("hit_gt"))))
+                if rb.get("cited_knowledge_ids"):
+                    t["B_cited_trials"] += 1
+                if rb.get("cause_hit") and rb.get("cause_citations") and not (ra.get("cause_hit") or rc.get("cause_hit")):
+                    t["cause_cited_unique_wins"] += 1
                 ah_i = 1 if ra.get("hit_gt") else 0
                 bh_i = 1 if rb.get("hit_gt") else 0
                 ch_i = 1 if rc.get("hit_gt") else 0
@@ -413,6 +489,9 @@ def _summarize_totals(
                 t["C_gt_B_cases"] += 1
 
     for n in negatives:
+        if not n.get("paired_parse_ok", False):
+            continue
+        t["negative_valid_pairs"] += 1
         t["neg_A_total_findings"] += int(n.get("arm_A_finding_count") or 0)
         t["neg_B_total_findings"] += int(n.get("arm_B_finding_count", n.get("finding_count") or 0))
         if n.get("arm_A_site_fp"):
@@ -428,14 +507,16 @@ def _summarize_totals(
 def evaluate_acceptance_gate(totals: dict[str, Any]) -> dict[str, Any]:
     """Strict paired-valid acceptance gate: B can never win GO due to Arm A parse errors."""
     use_paired = totals.get("paired_valid_trials", 0) > 0
-    b_hits = totals["paired_B_hits"] if use_paired else totals["B_hits"]
-    a_hits = totals["paired_A_hits"] if use_paired else totals["A_hits"]
-    c_hits = totals["paired_C_hits"] if use_paired else totals["C_hits"]
     checks = {
-        "B_beats_A_and_C_hits": b_hits > max(a_hits, c_hits),
+        "complete_pairs": use_paired,
+        "B_beats_A_and_C_hits": totals["paired_B_hits"] > max(totals["paired_A_hits"], totals["paired_C_hits"]),
         "B_beats_C_cases": totals["B_gt_C_cases"] > totals["C_gt_B_cases"],
-        "B_has_verified_citations": totals["B_cited_trials"] > 0,
-        "B_no_extra_negative_fp": totals["neg_B_total_findings"] <= totals["neg_A_total_findings"],
+        "all_site_claims_reviewed": totals["cause_pending"] == 0,
+        "B_beats_A_and_C_causes": totals["cause_B_hits"] > max(totals["cause_A_hits"], totals["cause_C_hits"]),
+        "B_has_verified_citations": totals["cause_cited_unique_wins"] > 0,
+        "negative_pairs_complete": 0 < totals["negative_valid_pairs"] == totals["neg_cases"],
+        "B_no_extra_negative_fp": (totals["neg_B_total_findings"] <= totals["neg_A_total_findings"]
+                                   and totals["neg_B_site_fp"] <= totals["neg_A_site_fp"]),
     }
     return {
         "verdict": "GO" if all(checks.values()) else "NO-GO",
@@ -444,7 +525,7 @@ def evaluate_acceptance_gate(totals: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def rescore_existing_report(eval_path: Path, repo: Path, out_path: Path | None = None) -> dict[str, Any]:
+def rescore_existing_report(eval_path: Path, repo: Path, out_path: Path | None = None, *, reviews=None) -> dict[str, Any]:
     """Recompute hit_gt and totals on an existing eval JSON using multi-hunk + stoplist scoring."""
     doc = common.load_json(eval_path)
     stoplist = common.load_symbol_stoplist()
@@ -457,6 +538,7 @@ def rescore_existing_report(eval_path: Path, repo: Path, out_path: Path | None =
         for arm_key, label_key in (("arm_A", "arm_A_hits"), ("arm_B", "arm_B_hits"), ("arm_C", "arm_C_placebo_hits")):
             runs = c.get(arm_key) or []
             for r in runs:
+                r["site_findings"] = _site_findings(r.get("findings", []), gt, stoplist)
                 r["hit_gt"] = finding_matches_ground_truth(
                     list(r.get("findings") or []),
                     hunks=gt["hunks"],
@@ -469,8 +551,15 @@ def rescore_existing_report(eval_path: Path, repo: Path, out_path: Path | None =
                 hits = sum(1 for r in valid if r["hit_gt"])
                 c[label_key] = f"{hits}/{len(valid)}"
 
-    doc["rescored_with"] = "v2_multi_hunk_stoplist"
-    doc["totals"] = _summarize_totals(doc.get("holdout_cases") or [], doc.get("post_fix_negatives") or [])
+    doc["rescored_with"] = "v5_claim_review"
+    doc.setdefault("provenance", {})["acceptance_gate"] = "v5_paired_location_and_independent_cause_review"
+    if reviews is None:
+        reviews = doc.get("adjudications", {})
+    doc["review_queue"] = score_causes(doc["holdout_cases"], reviews)
+    doc["adjudications"] = {k: v for k, v in (reviews or {}).items() if k in doc["review_queue"]}
+    doc["totals"] = _summarize_totals(doc["holdout_cases"], doc.get("post_fix_negatives") or [],
+        trained_files=set(doc.get("provenance", {}).get("trained_files", [])))
+    doc["gate"] = evaluate_acceptance_gate(doc["totals"])
     if out_path:
         common.atomic_write_json(out_path, doc)
     return doc
@@ -494,18 +583,11 @@ def prepare_blind_eval_tasks(
     domain = str(split["domain"])
     stoplist = common.load_symbol_stoplist()
     holdout_items = list(split.get("holdout") or [])[:max_cases]
+    _check_split(knowledge_dir or common.KNOWLEDGE_DIR, split, holdout_items)
 
     tasks: list[dict[str, Any]] = []
     gt_cases: list[dict[str, Any]] = []
     gt_negatives: list[dict[str, Any]] = []
-
-    def _valid_kb_ids(routed: dict[str, Any]) -> list[str]:
-        ids: list[str] = []
-        for sec in ("L1_global", "L2_domain", "L3_file", "exclusions"):
-            for it in routed.get(sec) or []:
-                if it.get("id"):
-                    ids.append(str(it["id"]))
-        return sorted(set(ids))
 
     for idx, item in enumerate(holdout_items, start=1):
         sha = str(item["commit"])
@@ -595,6 +677,7 @@ def prepare_blind_eval_tasks(
 
     provenance = {
         "prepared_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "trained_files": sorted(_training_files(knowledge_dir or common.KNOWLEDGE_DIR, domain)),
         "domain": domain,
         "k": k,
         "prompt_sha256": common.sha256_text(REVIEW_PROMPT),
@@ -629,6 +712,7 @@ def score_blind_responses(
     *,
     responses_doc: dict[str, Any],
     gt_doc: dict[str, Any],
+    reviews=None,
 ) -> dict[str, Any]:
     """Deterministically score agent-produced A/B/C responses against ground truth (0 LLM calls)."""
     stoplist = common.load_symbol_stoplist()
@@ -653,6 +737,9 @@ def score_blind_responses(
             return {"task_id": tid, "parse_ok": False, "error": "malformed_findings", "hit_gt": False, "finding_count": 0, "cited_knowledge_ids": [], "findings": []}
 
         findings = list(payload["findings"])
+        if not all(isinstance(f, dict) for f in findings):
+            return {"task_id": tid, "parse_ok": False, "error": "invalid_finding", "hit_gt": False,
+                    "finding_count": 0, "cited_knowledge_ids": [], "findings": []}
         hit = finding_matches_ground_truth(
             findings,
             hunks=gt_entry["hunks"],
@@ -670,6 +757,7 @@ def score_blind_responses(
             "hit_gt": hit,
             "finding_count": len(findings),
             "cited_knowledge_ids": cited,
+            "site_findings": _site_findings(findings, gt_entry, stoplist),
             "fabricated_citations": [cid for cid in raw_cited if verify_citations and cid not in valid_ids],
             "findings": findings,
         }
@@ -690,6 +778,7 @@ def score_blind_responses(
             "commit_date": gc.get("commit_date", ""),
             "subject": gc.get("subject", ""),
             "file": gc["file"],
+            "valid_knowledge_ids": gc.get("valid_knowledge_ids", []),
             "gt_functions": gc["functions"],
             "gt_hunk_count": len(gc["hunks"]),
             "routed_counts": gc.get("routed_counts") or {},
@@ -709,6 +798,7 @@ def score_blind_responses(
             "id": gn["id"],
             "commit": gn["commit"],
             "file": gn["file"],
+            "paired_parse_ok": ra["parse_ok"] and rb["parse_ok"],
             "arm_A_finding_count": ra["finding_count"],
             "arm_A_site_fp": ra["hit_gt"],
             "arm_B_finding_count": rb["finding_count"],
@@ -716,7 +806,8 @@ def score_blind_responses(
             "arm_B_cited_knowledge_ids": rb["cited_knowledge_ids"],
         })
 
-    totals = _summarize_totals(scored_cases, scored_negatives)
+    queue = score_causes(scored_cases, reviews)
+    totals = _summarize_totals(scored_cases, scored_negatives, trained_files=set(gt_doc["provenance"].get("trained_files", [])))
     gate = evaluate_acceptance_gate(totals)
     return {
         "schema_version": 2,
@@ -727,6 +818,8 @@ def score_blind_responses(
         "gate": gate,
         "totals": totals,
         "holdout_cases": scored_cases,
+        "review_queue": queue,
+        "adjudications": {k: v for k, v in (reviews or {}).items() if k in queue},
         "post_fix_negatives": scored_negatives,
     }
 
@@ -747,6 +840,7 @@ def evaluate_holdout(
     domain = str(split["domain"])
     stoplist = common.load_symbol_stoplist()
     holdout_items = list(split.get("holdout") or [])[:max_cases]
+    _check_split(knowledge_dir or common.KNOWLEDGE_DIR, split, holdout_items)
 
     observed_models: set[str] = set()
 
@@ -781,6 +875,11 @@ def evaluate_holdout(
                     run_single_arm(excerpt=excerpt_pre, knowledge_text=ktxt, stoplist=stoplist, model=model, runner=runner)
                 )
         arm_a, arm_b, arm_c = arm_map["A"], arm_map["B"], arm_map["C"]
+        valid_ids = _valid_kb_ids(routed)
+        for run in arm_b:
+            cited = set(run["cited_knowledge_ids"])
+            run["fabricated_citations"] = sorted(cited - set(valid_ids))
+            run["cited_knowledge_ids"] = sorted(cited & set(valid_ids))
 
         for r in arm_a + arm_b + arm_c:
             for mname in (r.get("model_usage") or {}).keys():
@@ -801,6 +900,7 @@ def evaluate_holdout(
             "commit_date": item.get("commit_date", ""),
             "subject": item.get("subject", ""),
             "file": rel,
+            "valid_knowledge_ids": valid_ids,
             "gt_functions": excerpt_pre["functions"],
             "gt_hunk_count": len(excerpt_pre["hunks"]),
             "routed_counts": routed["counts"],
@@ -830,6 +930,7 @@ def evaluate_holdout(
             "id": item["id"],
             "commit": sha[:10],
             "file": rel,
+            "paired_parse_ok": r_a["parse_ok"] and r_b["parse_ok"],
             "arm_A_finding_count": r_a["finding_count"],
             "arm_A_site_fp": r_a["hit_gt"],
             "arm_B_finding_count": r_b["finding_count"],
@@ -838,15 +939,8 @@ def evaluate_holdout(
         })
 
     kdir = knowledge_dir or common.KNOWLEDGE_DIR
-    trained_files: set[str] = set()
-    ev_path = kdir / "evidence" / f"{domain}.jsonl"
-    if ev_path.is_file():
-        for ln in ev_path.read_text(encoding="utf-8").splitlines():
-            if ln.strip():
-                rec = json.loads(ln)
-                for f in rec.get("files") or []:
-                    trained_files.add(str(f).replace("\\", "/").lstrip("./"))
-
+    trained_files = _training_files(kdir, domain)
+    queue = score_causes(results)
     totals = _summarize_totals(results, negatives, trained_files=trained_files)
     gate = evaluate_acceptance_gate(totals)
     return {
@@ -863,10 +957,12 @@ def evaluate_holdout(
             "placebo_sha256": common.sha256_text(PLACEBO_KNOWLEDGE),
             "kb_manifest_hashes": _collect_kb_hashes(knowledge_dir, domain),
             "split_path": str(split_path),
-            "acceptance_gate": "B_hits > max(A_hits, C_hits) AND B_gt_C_cases > C_gt_B_cases AND B_cited_trials > 0 AND neg_B_total_findings <= neg_A_total_findings",
+            "acceptance_gate": "v5_paired_location_and_independent_cause_review",
+            "trained_files": sorted(trained_files),
         },
         "gate": gate,
         "totals": totals,
+        "review_queue": queue,
         "holdout_cases": results,
         "post_fix_negatives": negatives,
     }
@@ -882,6 +978,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="Agent-agnostic phase 2: score responses JSON against --gt (0 LLM calls)")
     parser.add_argument("--gt", type=Path, default=None,
                         help="Ground truth JSON path for --score-responses")
+    parser.add_argument("--adjudications", type=Path, help="JSON object keyed by review_queue finding hashes")
     parser.add_argument("--rescore", type=Path, default=None, help="Offline rescore an existing eval JSON")
     parser.add_argument("--split", type=Path, default=None)
     parser.add_argument("--repo", type=Path, default=None)
@@ -895,12 +992,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
 
+    reviews = common.load_json(args.adjudications) if args.adjudications else None
     if args.score_responses is not None:
         if args.gt is None:
             parser.error("--gt is required with --score-responses")
         rep = score_blind_responses(
             responses_doc=common.load_json(args.score_responses),
-            gt_doc=common.load_json(args.gt),
+            gt_doc=common.load_json(args.gt), reviews=reviews,
         )
         if args.out:
             common.atomic_write_json(args.out, rep)
@@ -932,8 +1030,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.rescore:
         if not args.repo:
             parser.error("--repo is required with --rescore")
-        rep = rescore_existing_report(args.rescore, args.repo, out_path=args.out)
-        print(json.dumps({"rescored": str(args.rescore), "totals": rep["totals"]}, ensure_ascii=False, indent=2))
+        rep = rescore_existing_report(args.rescore, args.repo, out_path=args.out, reviews=reviews)
+        print(json.dumps({"rescored": str(args.rescore), "gate": rep["gate"], "totals": rep["totals"]}, ensure_ascii=False, indent=2))
         return 0
 
     if not args.split or not args.repo:

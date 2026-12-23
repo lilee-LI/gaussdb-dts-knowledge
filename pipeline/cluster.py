@@ -1,271 +1,198 @@
-#!/usr/bin/env python3
-"""Stage 2.5: Reusability triage, cross-domain defect-pattern clustering, and L2 -> L1 auto-promotion.
-
-Prevents overfitting by enforcing hard reusability gates before synthesis:
-1. Non-reusable commits (typos, code style, codecheck, isolated 1-off mistakes) are rejected.
-2. Reusable patterns with support < min_support (e.g., 1 incident) stay in `incubator.json`
-   until corroborated by an independent second incident.
-3. Reusable patterns with support >= min_support in ONE domain qualify for L2 Domain Knowledge.
-4. Reusable patterns appearing across >= promote_to_l1_min_domains (default 2) distinct domains
-   are AUTOMATICALLY PROMOTED to L1 Global Knowledge.
-5. L3 File Knowledge requires >= min_support_l3 independent incidents on the same source file.
-"""
-
+"""Find recurring mechanisms using known labels and a bounded inverted index."""
 from __future__ import annotations
 
 import argparse
+from collections import Counter, defaultdict
+from itertools import combinations
 import json
 import re
-import sys
+
 from pathlib import Path
-from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import common  # noqa: E402
-import extract  # noqa: E402
-
-
-def load_patterns_config(config_dir: Path | None = None) -> dict[str, Any]:
-    cfg_path = (config_dir or common.CONFIG_DIR) / "patterns.json"
-    return common.load_json(cfg_path)
+import clean
+import common
+import incidents
+from signals import classify_incident, load_patterns_config  # public compatibility
 
 
-def _is_non_reusable_subject(title: str, cfg: dict[str, Any]) -> str | None:
-    for pat in cfg.get("non_reusable_subject_patterns") or []:
-        if re.search(pat, title or "", re.IGNORECASE):
-            return f"non_reusable_subject:{pat}"
-    return None
+STOP = set("""fix fixes fixed bugfix bug crash core coredump null true false return void error ereport
+errmsg static bool int32 const else break case char sizeof auto struct issue assert failed problem
+invalid sret rc_check securec_check securec_check_ss sizeof memset_s memcpy_s snprintf_s
+u_sess g_instance t_thrd attr_storage attr_common attr_sql errcode_feature_not_supported
+errcode_invalid_parameter_value pfree_ext oidisvalid objectidgetdatum values false true
+attrattrid systable_endscan systable_beginscan searchsyscache1 stringinfodata appendstringinfo
+initstringinfo int32 int64 uint32 uint64 pointergetdatum debug1 debug2 table index init
+的问 解决 发生 出现 题时 放时 复线 时的 了对 时有 时出 时会 场景 信息 情况 修复 解决 问题 导致 错误 异常 出现 发生 场景 缺陷 失败 一个""".split())
 
 
-def classify_incident(record: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
-    """Deterministically classify an incident record into a canonical pattern or non-reusable bucket."""
-    title = str(record.get("title") or "")
-    rej = _is_non_reusable_subject(title, cfg)
-    if rej:
-        return {"reusable": False, "reason": rej, "pattern_key": None, "matched_signals": []}
-
-    haystack = "\n".join([
-        title,
-        str(record.get("symptom") or ""),
-        str(record.get("trigger_conditions") or ""),
-        str(record.get("dev_rca") or ""),
-        " ".join(record.get("files") or []),
-        " ".join(record.get("functions") or []),
-        " ".join(record.get("symbols") or []),
-        str(record.get("diff_excerpt") or ""),
-    ])
-    hay_lower = haystack.lower()
-
-    best_key: str | None = None
-    best_hits: list[str] = []
-    for pkey, pspec in (cfg.get("patterns") or {}).items():
-        hits: list[str] = []
-        for kw in pspec.get("signal_keywords") or []:
-            if not kw:
-                continue
-            if kw.isascii() and len(kw) <= 5:
-                if re.search(rf"\b{re.escape(kw)}\b", haystack):
-                    hits.append(kw)
-            else:
-                if kw.lower() in hay_lower:
-                    hits.append(kw)
-        if len(hits) > len(best_hits):
-            best_key = pkey
-            best_hits = hits
-
-    if not best_key or len(best_hits) < 1:
-        return {
-            "reusable": False,
-            "reason": "no_reusable_architectural_signal",
-            "pattern_key": None,
-            "matched_signals": [],
-        }
-
-    return {
-        "reusable": True,
-        "reason": "",
-        "pattern_key": best_key,
-        "matched_signals": sorted(set(best_hits)),
-    }
+def _terms(text):
+    terms = set(re.findall(r"[a-z_][a-z0-9_]{3,}", text.lower()))
+    terms.update(re.findall(r"(?=([\u4e00-\u9fff]{2}))", text))
+    return {s for s in terms - STOP if len(s) <= 70}
 
 
-def build_clusters(
-    *,
-    knowledge_dir: Path | None = None,
-    config_dir: Path | None = None,
-    domains: list[str] | None = None,
-    exclude_incident_ids: set[str] | None = None,
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Cluster evidence across domains, filter non-reusable noise, and auto-promote L2 -> L1."""
+def _anchors(r):
+    """Limit the number of index entries per row, independently of corpus size."""
+    delta = " ".join(clean._diff_delta_lines(r.get("diff_excerpt", "")))
+    action = _terms(delta + " " + str(r.get("fix_shape") or ""))
+    text = _terms(" ".join(str(r.get(k) or "") for k in
+                           ("title", "ticket_title", "trigger_conditions", "symptom", "dev_rca")))
+    functions = _terms(" ".join(r.get("functions") or []))
+    return action, text, functions
+
+
+def discover(rows, minimum):
+    """No N*N distance matrix. Retrieve repeated two-signal keys and explicit RCA labels."""
+    index = defaultdict(list)
+    footprints = [_anchors(r) for r in rows]
+    freq = Counter()
+    for a, t, f in footprints:
+        freq.update(a | t | f)
+
+    def top(tokens, limit):
+        return sorted((s for s in tokens if freq[s] >= minimum),
+                      key=lambda s: (-len(s), freq[s], s))[:limit]
+
+    for r, (a, t, f) in zip(rows, footprints):
+        keys = set()
+        for kind, value in (("mechanism", r.get("mechanism")), ("rca", r.get("dev_rca"))):
+            norm = " ".join(str(value or "").lower().split())
+            if len(norm) >= 3 and norm not in STOP:
+                keys.add((kind, norm[:160]))
+        # Never use a path alone as a root cause. Index the edit together with
+        # the symptom, or two concrete changed identifiers for terse commits.
+        for code in top(a | f, 5):
+            for context in top(t, 4):
+                if code != context:
+                    keys.add(("edit+context", code, context))
+        for x, y in combinations(sorted(top(a, 4)), 2):
+            keys.add(("edit", x, y))
+        if not (a or f) and (r.get("dev_rca") or r.get("symptom") or r.get("trigger_conditions")):
+            for x, y in combinations(sorted(top(t, 4)), 2):
+                keys.add(("text", x, y))
+        for k in keys:
+            index[k].append(r)
+
+    # Multiple signatures can describe the exact same set of source rows.
+    # Keep a single explanatory signature and avoid duplicate model calls.
+    seen = set()
+    order = {"mechanism": 0, "rca": 1, "edit+context": 2, "edit": 3, "text": 4}
+    for key in sorted(index, key=lambda k: (order[k[0]], -sum(map(len, k[1:])), k)):
+        members = index[key]
+        if len(members) < minimum:
+            continue
+        family = tuple(sorted({r["incident_id"] for r in members}))
+        if len(family) < minimum or family in seen:
+            continue
+        seen.add(family)
+        yield "discovered_" + incidents.digest(key)[:16], " × ".join(key[1:]), members
+
+
+def load_pool(kdir, config_dir=None):
+    rows = incidents.annotate(incidents.records(kdir))
+    kept, rejected = clean.filter_evidence_records(rows, config_dir=config_dir)
+    return rows, kept, rejected
+
+
+def build_clusters(*, knowledge_dir=None, config_dir=None, domains=None,
+                   exclude_incident_ids=None, pool=None):
     kdir = knowledge_dir or common.KNOWLEDGE_DIR
     cfg = load_patterns_config(config_dir)
-    min_l2 = int(cfg.get("min_support_l2") or 2)
-    min_l3 = int(cfg.get("min_support_l3") or 2)
-    promote_domains = int(cfg.get("promote_to_l1_min_domains") or 2)
-    excluded_ids = set(exclude_incident_ids or set())
-
-    ev_dir = kdir / "evidence"
-    ev_files = sorted(ev_dir.glob("*.jsonl")) if ev_dir.is_dir() else []
-    if domains:
-        allowed_doms = set(domains)
-        ev_files = [p for p in ev_files if p.stem in allowed_doms]
-
-    all_rows: list[dict[str, Any]] = []
-    for p in ev_files:
-        for row in extract.load_evidence(p):
-            if str(row.get("id")) in excluded_ids:
-                continue
-            row_copy = dict(row)
-            row_copy.setdefault("domain", p.stem)
-            all_rows.append(row_copy)
-
-    rejected: list[dict[str, Any]] = []
-    by_pattern: dict[str, list[dict[str, Any]]] = {}
-    by_file: dict[str, list[dict[str, Any]]] = {}
-
-    for row in all_rows:
-        cls = classify_incident(row, cfg)
-        if not cls["reusable"]:
-            rejected.append({
-                "id": row["id"],
-                "domain": row["domain"],
-                "commit": (row.get("commits") or [""])[0],
-                "title": row.get("title", ""),
-                "reason": cls["reason"],
-            })
+    minimum = max(2, int(cfg.get("min_support_l2", 2)))
+    min_l3 = max(2, int(cfg.get("min_support_l3", 2)))
+    cross = max(2, int(cfg.get("promote_to_l1_min_domains", 2)))
+    rows, kept, rejected = pool if pool is not None else load_pool(kdir, config_dir)
+    def eligible(r):
+        return (not domains or r["domain"] in domains) and r["id"] not in (exclude_incident_ids or ())
+    kept = [r for r in kept if eligible(r)]
+    rejected = [r for r in rejected if eligible(r)]
+    by_pattern, by_file = defaultdict(list), defaultdict(list)
+    names = {}
+    for r in kept:
+        for key in r["matches"]:
+            by_pattern[key].append(r)
+        for path in set(r.get("files") or []):
+            by_file[path].append(r)
+    # Suppress a redundant lexical job when its exact evidence set already
+    # has a known label. Subgroups of a broad label remain independent jobs.
+    labeled = {frozenset(r["id"] for r in group) for group in by_pattern.values()}
+    for key, name, members in discover(kept, minimum):
+        if frozenset(r["id"] for r in members) in labeled:
             continue
-        enriched = {
-            "id": row["id"],
-            "domain": row["domain"],
-            "commit": (row.get("commits") or [""])[0],
-            "commit_date": row.get("commit_date", ""),
-            "title": row.get("title", ""),
-            "files": row.get("files") or [],
-            "functions": row.get("functions") or [],
-            "pattern_key": cls["pattern_key"],
-            "matched_signals": cls["matched_signals"],
-        }
-        by_pattern.setdefault(cls["pattern_key"], []).append(enriched)
-        primary_file = (row.get("files") or [""])[0]
-        if primary_file:
-            by_file.setdefault(primary_file, []).append(enriched)
+        by_pattern[key] = members
+        names[key] = name
+    promoted, incubating, qualified, files = [], [], defaultdict(list), []
+    covered = set()
 
-    promoted_l1: list[dict[str, Any]] = []
-    qualified_l2: dict[str, list[dict[str, Any]]] = {}
-    incubating: list[dict[str, Any]] = []
+    def describe(key, group):
+        meta = cfg["patterns"].get(key, {})
+        identities = sorted({r["incident_id"] for r in group})
+        doms = sorted({r["domain"] for r in group})
+        return dict(pattern_key=key, name=names.get(key, meta.get("name", key)),
+                    description=meta.get("description", "重复信号，待核对根因与适用范围"),
+                    origin="discovered" if key in names else "configured",
+                    support_count=len(identities), incident_count=len(identities),
+                    domains=doms, incident_ids=sorted(r["id"] for r in group),
+                    independent_ids=identities,
+                    commits=sorted({c for r in group for c in r.get("commits", [])}),
+                    members=[{"id": r["id"], "domain": r["domain"], "incident_id": r["incident_id"],
+                              "commit_date": r.get("commit_date", ""), "commit": (r.get("commits") or [""])[0],
+                              "matched_signals": r["matches"].get(key, [])} for r in group])
 
-    patterns_meta = cfg.get("patterns") or {}
-    for pkey in sorted(by_pattern.keys()):
-        members = sorted(by_pattern[pkey], key=lambda x: (x["commit_date"], x["id"]))
-        distinct_commits = sorted({m["commit"] for m in members if m["commit"]})
-        distinct_domains = sorted({m["domain"] for m in members})
-        distinct_funcs = sorted({fn for m in members for fn in (m.get("functions") or []) if fn})
-        pmeta = patterns_meta.get(pkey) or {}
-
-        cluster_obj = {
-            "pattern_key": pkey,
-            "name": pmeta.get("name", pkey),
-            "description": pmeta.get("description", ""),
-            "support_count": len(distinct_commits),
-            "incident_count": len(members),
-            "domains": distinct_domains,
-            "distinct_functions": distinct_funcs[:20],
-            "incident_ids": [m["id"] for m in members],
-            "commits": distinct_commits,
-            "members": members,
-        }
-
-        if len(distinct_commits) < min_l2:
-            cluster_obj["status"] = "incubating"
-            cluster_obj["reason"] = f"support {len(distinct_commits)} < {min_l2}"
-            incubating.append(cluster_obj)
-        elif len(distinct_domains) >= promote_domains:
-            cluster_obj["status"] = "promoted_L1"
-            cluster_obj["promotion_reason"] = (
-                f"Cross-domain recurrence across {len(distinct_domains)} domains ({', '.join(distinct_domains)}) "
-                f"with {len(distinct_commits)} independent commits"
-            )
-            promoted_l1.append(cluster_obj)
-        else:
-            dom = distinct_domains[0]
-            cluster_obj["status"] = "qualified_L2"
-            qualified_l2.setdefault(dom, []).append(cluster_obj)
-
-    qualified_l3: list[dict[str, Any]] = []
-    for fpath in sorted(by_file.keys()):
-        fmembers = sorted(by_file[fpath], key=lambda x: (x["commit_date"], x["id"]))
-        distinct_commits = sorted({m["commit"] for m in fmembers if m["commit"]})
-        if len(distinct_commits) < min_l3:
+    for key, group in sorted(by_pattern.items()):
+        obj = describe(key, group)
+        if obj["support_count"] < minimum:
+            incubating.append(dict(obj, status="incubating"))
             continue
-        distinct_domains = sorted({m["domain"] for m in fmembers})
-        distinct_patterns = sorted({m["pattern_key"] for m in fmembers})
-        qualified_l3.append({
-            "file": fpath,
-            "domains": distinct_domains,
-            "pattern_keys": distinct_patterns,
-            "support_count": len(distinct_commits),
-            "incident_ids": [m["id"] for m in fmembers],
-            "commits": distinct_commits,
-        })
-
-    clusters_doc = {
-        "schema_version": 2,
-        "thresholds": {
-            "min_support_l2": min_l2,
-            "min_support_l3": min_l3,
-            "promote_to_l1_min_domains": promote_domains,
-        },
-        "summary": {
-            "total_incidents_scanned": len(all_rows),
-            "rejected_non_reusable": len(rejected),
-            "incubating_clusters": len(incubating),
-            "promoted_L1_clusters": len(promoted_l1),
-            "qualified_L2_clusters": sum(len(v) for v in qualified_l2.values()),
-            "qualified_L3_files": len(qualified_l3),
-        },
-        "promoted_L1": promoted_l1,
-        "qualified_L2": qualified_l2,
-        "qualified_L3": qualified_l3,
-        "rejected_incidents": rejected,
-    }
-    incubator_doc = {
-        "schema_version": 2,
-        "note": "Single-incident reusable patterns awaiting a second independent DTS before synthesis.",
-        "count": len(incubating),
-        "clusters": incubating,
-    }
-    return clusters_doc, incubator_doc
+        subsets = defaultdict(list)
+        for r in group:
+            subsets[r["domain"]].append(r)
+        # A cross-domain candidate never preempts a locally qualified family.
+        # Promotion requires independent review of the same contract.
+        # Repeated references to the same commits in multiple domain exports
+        # are not evidence of independent cross-domain recurrence.
+        membership = {d: {r["incident_id"] for r in rs} for d, rs in subsets.items()}
+        distinct_scopes = any(a - b and b - a for a, b in combinations(membership.values(), 2))
+        if len(subsets) >= cross and obj["support_count"] >= cross and distinct_scopes:
+            promoted.append(dict(obj, status="candidate_L1"))
+            covered.update(obj["incident_ids"])
+        for dom, subset in sorted(subsets.items()):
+            if len({r["incident_id"] for r in subset}) >= minimum:
+                qualified[dom].append(dict(describe(key, subset), status="qualified_L2"))
+                covered.update(r["id"] for r in subset)
+    for path, group in sorted(by_file.items()):
+        count = len({r["incident_id"] for r in group})
+        if count >= min_l3:
+            files.append({"file": path, "support_count": count,
+                          "domains": sorted({r["domain"] for r in group}),
+                          "pattern_keys": sorted({k for r in group for k in r["matches"]}),
+                          "incident_ids": sorted({r["id"] for r in group})})
+    unknown = sorted(r["id"] for r in kept if r["triage"] == "discovery")
+    unmatched = sorted(r["id"] for r in kept if r["id"] not in covered)
+    summary = dict(total_incidents_scanned=len(kept) + len(rejected),
+                   independent_incidents=len({r["incident_id"] for r in kept}),
+                   rejected_non_reusable=len(rejected), discovery_rows=len(unknown),
+                   discovered_patterns=len(names), unmatched_rows=len(unmatched),
+                   incubating_clusters=len(incubating), promoted_L1_clusters=len(promoted),
+                   qualified_L2_clusters=sum(map(len, qualified.values())), qualified_L3_files=len(files))
+    doc = dict(schema_version=5, summary=summary, promoted_L1=promoted, qualified_L2=dict(qualified),
+               qualified_L3=files, rejected_incidents=rejected,
+               thresholds=dict(min_support_l2=minimum, min_support_l3=min_l3, promote_to_l1_min_domains=cross))
+    return doc, dict(schema_version=5, count=len(incubating), clusters=incubating,
+                     discovery_ids=unknown, unmatched_ids=unmatched)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Cluster DTS evidence, reject non-reusable noise, and auto-promote L2 -> L1.")
-    parser.add_argument("--knowledge-dir", type=Path, default=None)
-    parser.add_argument("--config-dir", type=Path, default=None)
-    parser.add_argument("--domain", action="append", default=[], help="Optional domain(s) to include (default: all)")
-    parser.add_argument("--out", type=Path, default=None)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--knowledge-dir", type=Path, default=common.KNOWLEDGE_DIR)
+    parser.add_argument("--config-dir", type=Path)
+    parser.add_argument("--domain", action="append")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
-
-    kdir = args.knowledge_dir or common.KNOWLEDGE_DIR
-    clusters_doc, incubator_doc = build_clusters(
-        knowledge_dir=kdir,
-        config_dir=args.config_dir,
-        domains=args.domain or None,
-    )
-    out_path = args.out or (kdir / "clusters.json")
-    common.atomic_write_json(out_path, clusters_doc)
-    common.atomic_write_json(kdir / "incubator.json", incubator_doc)
-    print(json.dumps({
-        "out": str(out_path),
-        "summary": clusters_doc["summary"],
-        "promoted_L1": [
-            {"pattern_key": c["pattern_key"], "domains": c["domains"], "support": c["support_count"]}
-            for c in clusters_doc["promoted_L1"]
-        ],
-        "qualified_L2": {
-            dom: [{"pattern_key": c["pattern_key"], "support": c["support_count"]} for c in clist]
-            for dom, clist in clusters_doc["qualified_L2"].items()
-        },
-    }, ensure_ascii=False, indent=2))
+    doc, pending = build_clusters(knowledge_dir=args.knowledge_dir, config_dir=args.config_dir, domains=args.domain)
+    common.atomic_write_json(args.out or args.knowledge_dir / "clusters.json", doc)
+    common.atomic_write_json(args.knowledge_dir / "incubator.json", pending)
+    print(json.dumps(doc["summary"], ensure_ascii=False, indent=2))
     return 0
 
 

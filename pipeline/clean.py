@@ -1,20 +1,4 @@
-#!/usr/bin/env python3
-"""Automatic Cleaning & Hygiene Gate (宁缺毋滥).
-
-Provides TWO mandatory quality gates:
-1. Pre-synthesis Evidence Triage (`clean_evidence_records`):
-   Automatically rejects commits/DTS that cannot provide reusable engineering knowledge:
-   - Typos, code style, codecheck, lint, formatting, comment/log-only edits
-   - Trivial coding mistakes (isolated 1-line missing `return`, bare NULL check,
-     simple off-by-one/variable typo with no GaussDB-specific architectural signal)
-   - Records with zero repo-specific architectural signals
-2. Post-synthesis Knowledge Base Auto-Cleaning (`clean_knowledge_base`):
-   Audits and optionally prunes (`--apply`) existing OKF `.md` packs to remove:
-   - Single-commit overfit items (`len(evidence) < min_evidence`)
-   - Stale items whose source `witness` no longer matches repo HEAD
-   - Generic C++/SQL platitudes that lack any concrete repo-specific symbols or paths
-   - Empty L3 files left after pruning (rebuilds OKF `index.md` automatically)
-"""
+"""Filter explicit noise. Preserve unclassified incidents for discovery."""
 
 from __future__ import annotations
 
@@ -26,7 +10,8 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cluster  # noqa: E402
+import signals  # noqa: E402
+import incidents  # noqa: E402
 import common  # noqa: E402
 import extract  # noqa: E402
 import okf  # noqa: E402
@@ -71,8 +56,13 @@ def assess_evidence_learnability(
     title = str(record.get("title") or "")
     delta = _diff_delta_lines(str(record.get("diff_excerpt") or ""))
 
-    # 1. Explicit non-reusable subject (typo, code style, codecheck, testcase-only)
-    cls = cluster.classify_incident(record, patterns_cfg)
+    status = signals.excluded_status(record, patterns_cfg)
+    if status:
+        return {"learnable": False, "reason": "excluded_ticket_status:" + status,
+                "pattern_key": None, "matched_signals": []}
+
+    # Keep unknown issues available for correlation with future evidence.
+    cls = signals.classify_incident(record, patterns_cfg)
     if not cls["reusable"] and cls["reason"].startswith("non_reusable_subject:"):
         return {
             "learnable": False,
@@ -82,7 +72,8 @@ def assess_evidence_learnability(
         }
 
     # 2. Log-only or comment-only diff (no real logic change)
-    if delta and all(LOG_OR_COMMENT_ONLY_LINE_RE.match(ln) for ln in delta):
+    strong = bool(record.get("dev_rca") or record.get("mechanism"))
+    if not strong and delta and all(LOG_OR_COMMENT_ONLY_LINE_RE.match(ln) for ln in delta):
         return {
             "learnable": False,
             "reason": "log_or_comment_only_diff",
@@ -93,7 +84,7 @@ def assess_evidence_learnability(
     # 3. Trivial coding mistake (missing return / bare NULL check / variable name typo)
     #    Allow through ONLY if it also carries >= 2 strong repo-specific architectural signals.
     sig_count = len(cls.get("matched_signals") or [])
-    if TRIVIAL_CODING_MISTAKE_SUBJECT_RE.search(title) and sig_count < 2:
+    if TRIVIAL_CODING_MISTAKE_SUBJECT_RE.search(title) and sig_count < 2 and not strong:
         return {
             "learnable": False,
             "reason": "trivial_coding_mistake_subject",
@@ -101,7 +92,7 @@ def assess_evidence_learnability(
             "matched_signals": cls.get("matched_signals") or [],
         }
 
-    if 0 < len(delta) <= 4 and all(TRIVIAL_NULL_OR_RETURN_LINE_RE.match(ln) for ln in delta) and sig_count < 2:
+    if 0 < len(delta) <= 4 and all(TRIVIAL_NULL_OR_RETURN_LINE_RE.match(ln) for ln in delta) and sig_count < 2 and not strong:
         return {
             "learnable": False,
             "reason": "trivial_null_or_return_guard_only",
@@ -109,26 +100,12 @@ def assess_evidence_learnability(
             "matched_signals": cls.get("matched_signals") or [],
         }
 
-    # 4. Must carry at least 1 GaussDB/openGauss architectural signal (or explicit engineer RCA in a real DTS ticket)
-    if not cls["reusable"]:
-        if record.get("source_quality") == "ticket_enriched" and str(record.get("dev_rca") or "").strip():
-            return {
-                "learnable": True,
-                "reason": "",
-                "pattern_key": "ticket_rca_signal",
-                "matched_signals": ["dev_rca"],
-            }
-        return {
-            "learnable": False,
-            "reason": cls["reason"] or "no_reusable_architectural_signal",
-            "pattern_key": None,
-            "matched_signals": [],
-        }
-
     return {
         "learnable": True,
         "reason": "",
+        "bucket": "known" if cls["reusable"] else "discovery",
         "pattern_key": cls["pattern_key"],
+        "matches": cls.get("matches", {}),
         "matched_signals": cls["matched_signals"],
     }
 
@@ -139,13 +116,13 @@ def filter_evidence_records(
     config_dir: Path | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Split evidence records into (learnable_records, rejected_records)."""
-    cfg = cluster.load_patterns_config(config_dir)
+    cfg = signals.load_patterns_config(config_dir)
     kept: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
     for rec in records:
         verdict = assess_evidence_learnability(rec, cfg)
         if verdict["learnable"]:
-            kept.append(rec)
+            kept.append(dict(rec, triage=verdict["bucket"], matches=verdict["matches"]))
         else:
             rejected.append({
                 "id": rec.get("id", ""),
@@ -188,8 +165,10 @@ def clean_knowledge_base(
     pruned_items: list[dict[str, Any]] = []
     removed_files: list[str] = []
 
+    identity = incidents.identities(incidents.records(kdir))
+
     def _item_prune_reason(it: dict[str, Any]) -> str | None:
-        ev_refs = list(dict.fromkeys(it.get("evidence") or []))
+        ev_refs = incidents.independent(it.get("evidence") or [], identity)
         if len(ev_refs) < min_evidence:
             return f"overfit_low_evidence:{len(ev_refs)}<{min_evidence}"
         witness = str(it.get("witness") or "").strip()

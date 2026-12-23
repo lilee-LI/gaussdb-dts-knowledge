@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 import collect
 import common
 import extract
+import incidents
 
 
 def prepare_holdouts(knowledge: Path, config: Path, dest: Path, previous: list[Path]) -> dict:
@@ -26,24 +27,37 @@ def prepare_holdouts(knowledge: Path, config: Path, dest: Path, previous: list[P
     sources = sorted((knowledge / "splits").glob("*.json"))
     for path in sources:
         trained.update(t["commit"][:10] for t in common.load_json(path)["train"])
+    joined = [dict(r, id=f"evidence-{n}") for n, r in enumerate(rows)]
+    for path in sources:
+        for n, r in enumerate(common.load_json(path)["train"]):
+            joined.append(dict(r, id=f"train-{path.stem}-{n}"))
+    training_count = len(joined)
+    for path in sources:
+        for n, r in enumerate(common.load_json(path)["holdout"]):
+            joined.append(dict(r, id=f"holdout-{path.stem}-{n}"))
+    keys = incidents.identities(joined)
+    train_groups = {keys[r["id"]] for r in joined[:training_count]}
+    known_groups = {keys[r["id"]] for r in joined if any(c[:10] in known for c in incidents.commits(r))}
+    used_groups = set()
     used = set()
     report = {"training_records": len(rows), "training_commits": len(trained), "domains": {},
               "previous_reports": [p.name for p in previous], "known_commits": len(known),
-              "identity": "First ten SHA characters. No claim of semantic or patch disjointness."}
+              "identity": "Linked ticket, duplicate, MR and supplied patch identities. No semantic disjointness claim."}
     for path in sources:
         split = common.load_json(path)
         domain = split["domain"]
         if (dest / path.name).resolve() == path.resolve():
             raise ValueError("Preserve the original split: provide a distinct output directory")
         excluded, retargeted, retained = [], [], []
-        for row in split["holdout"]:
+        for n, row in enumerate(split["holdout"]):
+            group = keys[f"holdout-{path.stem}-{n}"]
             sha = row["commit"][:10]
             ordered = collect.order_domain_files(row["files"], domain, cfg)
-            if sha in trained:
+            if sha in trained or group in train_groups:
                 reason = "training_overlap"
-            elif sha in known:
+            elif sha in known or group in known_groups:
                 reason = "known_from_previous_eval"
-            elif sha in used:
+            elif sha in used or group in used_groups:
                 reason = "already_counted"
             elif row["commit_date"] < split["cutoff_date"]:
                 reason = "before_cutoff"
@@ -54,6 +68,7 @@ def prepare_holdouts(knowledge: Path, config: Path, dest: Path, previous: list[P
                     retargeted.append({"commit": sha, "from": row["files"][0], "to": ordered[0]})
                 retained.append(dict(row, files=ordered))
                 used.add(sha)
+                used_groups.add(group)
                 continue
             excluded.append({"commit": sha, "reason": reason})
         detail = {"original": len(split["holdout"]), "retained": len(retained), "excluded": excluded,

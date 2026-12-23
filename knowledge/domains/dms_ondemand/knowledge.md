@@ -1,17 +1,17 @@
 ---
 type: "DomainKnowledge"
 title: "L2 责任田知识 · dms_ondemand"
-description: "dms_ondemand 责任田知识（4 条约束，4 条测试配方，3 条误报豁免）。"
+description: "dms_ondemand 责任田知识（4 条约束，4 条测试配方，1 条误报豁免）。"
 tags:
   - "gaussdb"
   - "tier/l2-domain"
   - "domain/dms_ondemand"
-timestamp: "2026-12-23T01:37:03+00:00"
+timestamp: "2026-12-23T09:08:49+00:00"
 schema_version: 1
 tier: "L2_domain"
 domain: "dms_ondemand"
 last_verified: "ed99bbde53"
-content_sha256: "22aa8375a16aec05f69299fb691e4c7dd7de92cdf214865b5c2459ef6fb77e9f"
+content_sha256: "d206131d7d32d561812d367cf73748941bca48b3c798879723d53bd3e709d6e4"
 evidence_ids:
   - "DTS-DMS_ONDEMAND-8e552868a4"
   - "DTS-DMS_ONDEMAND-da29dc8618"
@@ -166,7 +166,3 @@ synthesis_meta: {"source": "agent_json:dms_ondemand_v3_playbook.json", "total_ev
 
 - **[EXC-DMS-001] CBDoCheckpointImmediately 异步 checkpoint 加固定 sleep 是刻意设计**：实时构建请求主机 checkpoint 刻意不传 CHECKPOINT_WAIT，而是 RequestCheckpoint 后 sleep 并在 ControlFileLock 下读 checkPointCopy.redo，避免长时间占用 MES 资源。
   - **证据**：DTS-DMS_ONDEMAND-7ab22b602c, DTS-DMS_ONDEMAND-47dcde3ed7
-- **[EXC-DMS-002] CBInvalidatePage 主机侧忽略 USAGECOUNT 是有意放宽**：主机侧 DRC 回收失效页只要求 REFCOUNT==0 且 BufferTag 匹配，不再要求 USAGECOUNT==0，目的是防止 DRC 满，不是漏判引用。
-  - **证据**：DTS-DMS_ONDEMAND-298f2f656c
-- **[EXC-DMS-003] DispatchUBTree3/4Record 恒返回 false 是 PCR 暂不支持极致 RTO**：三个 dispatcher 为 RM_UBTREE3_ID/RM_UBTREE4_ID 注册的回调无条件返回 false，属于明确设计边界而非空实现遗漏。
-  - **证据**：DTS-DMS_ONDEMAND-6db85b0a50

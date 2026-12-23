@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
 NOISE_SUBJECT_RE = re.compile(
-    r"\b(typo|spelling|comment|format|lint|revert|merge|copyright|codecheck|code\s*style|codestyle|compile\s+warning|clean\s+warning|repair\s+testcase|fix\s+testcase)\b",
+    r"\b(typo|spelling|comment|lint|revert|copyright|codecheck|code\s*style|codestyle|compile\s+warning|clean\s+warning|repair\s+testcase|fix\s+testcase)\b",
     re.IGNORECASE,
 )
 
@@ -135,12 +135,8 @@ def collect_domain_split(
 
         # Deduplicate cherry-picks/re-commits by exact +/- diff content hash (never by subject or churn)
         raw_diff = common.run_git(repo, ["show", "--format=", "-U0", sha, "--", *kfiles])
-        delta_lines = [
-            ln for ln in raw_diff.splitlines()
-            if ln.startswith(("+", "-")) and not ln.startswith(("+++", "---"))
-        ]
-        patch_hash = common.sha256_text("\n".join(delta_lines))
-        if patch_hash in seen_patch_hashes:
+        patch_hash = common.patch_identity(raw_diff)
+        if patch_hash and patch_hash in seen_patch_hashes:
             filtered.append({"commit": sha[:10], "reason": "duplicate_patch_content", "subject": subject})
             continue
         seen_patch_hashes.add(patch_hash)
@@ -154,6 +150,7 @@ def collect_domain_split(
             "domain": domain,
             "files": kfiles,
             "churn_lines": churn,
+            "patch_id": patch_hash,
         }
         if cdate >= cutoff_date:
             if len(holdout) < max_holdout:

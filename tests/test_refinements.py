@@ -223,7 +223,7 @@ class RefinementTests(unittest.TestCase):
             self.assertTrue(dom["needs_resynthesis"])
             self.assertIn("threadpool", cov["resynthesis_needed"])
 
-    def test_ticket_grouping_and_batched_synthesis(self) -> None:
+    def test_ticket_grouping_and_representative_synthesis(self) -> None:
         records = [
             {
                 "id": "DTS-TABLECMDS_DDL-1",
@@ -262,34 +262,17 @@ class RefinementTests(unittest.TestCase):
             calls: list[str] = []
             def _fake_cli(prompt: str, **kwargs):
                 calls.append(prompt)
-                return {
-                    "result": json.dumps({
-                        "L1_global": [],
-                        "L2_domain": [],
-                        "L3_files": [],
-                        "test_recipes": [],
-                        "exclusions": [],
-                    }),
-                    "usage": {},
-                    "total_cost_usd": 0.01,
-                    "duration_ms": 100,
-                    "model_usage": {},
-                    "session_id": "test",
-                }
+                return {"result": json.dumps({"decision": "no_rule", "reason": "only a common API"})}
 
             with mock.patch.object(common, "invoke_claude_cli", side_effect=_fake_cli):
                 rep = synthesize.synthesize_domain(
-                    domain="threadpool",
-                    repo=repo,
-                    knowledge_dir=kdir,
-                    max_records=0,
-                    batch_size=2,
-                )
-            # 5 records with batch_size=2 -> 3 map batches + 1 reduce merge = 4 calls
-            self.assertEqual(len(calls), 4)
-            self.assertEqual(rep["total_evidence"], 5)
-            self.assertEqual(rep["used_evidence"], 5)
-            self.assertEqual(rep["truncated_count"], 0)
+                    domain="threadpool", repo=repo, knowledge_dir=kdir, max_records=0, batch_size=2)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(rep["mining_summary"]["independent_incidents"], 5)
+            self.assertIn('"independent_incidents": 5', calls[0])
+            self.assertEqual(calls[0].count('"incident_id":'), 2)
+            self.assertEqual(rep["published"], [])
+            self.assertEqual(rep["pending_patterns"], 0)
 
     def test_router_diff_extraction_and_strict_blind_mode(self) -> None:
         diff_text = (
@@ -388,6 +371,10 @@ class RefinementTests(unittest.TestCase):
             },
         }
         rep = run_ab.score_blind_responses(responses_doc=responses_doc, gt_doc=gt_doc)
+        self.assertEqual(rep["gate"]["verdict"], "NO-GO")
+        self.assertEqual(len(rep["review_queue"]), 1)
+        reviews = {next(iter(rep["review_queue"])): {"correct": True, "reason": "Missing subpartition dispatch"}}
+        rep = run_ab.score_blind_responses(responses_doc=responses_doc, gt_doc=gt_doc, reviews=reviews)
         self.assertEqual(rep["gate"]["verdict"], "GO")
         self.assertEqual(rep["totals"]["B_hits"], 1)
         self.assertEqual(rep["totals"]["B_cited_trials"], 1)

@@ -1,6 +1,33 @@
 {
-  "schema_version": 2,
-  "note": "Single-incident reusable patterns awaiting a second independent DTS before synthesis.",
+  "schema_version": 5,
   "count": 0,
-  "clusters": []
+  "clusters": [],
+  "discovery_ids": [
+    "DTS-TABLECMDS_DDL-0da2e04438",
+    "DTS-TABLECMDS_DDL-1ce8473ffc",
+    "DTS-TABLECMDS_DDL-59169edc02",
+    "DTS-TABLECMDS_DDL-80eb8cd77c",
+    "DTS-TABLECMDS_DDL-8299f58521",
+    "DTS-TABLECMDS_DDL-8919fa77c6",
+    "DTS-TABLECMDS_DDL-89c035b7bb",
+    "DTS-TABLECMDS_DDL-8dbc33b7aa",
+    "DTS-TABLECMDS_DDL-90258b5e0b",
+    "DTS-TABLECMDS_DDL-c945aff921",
+    "DTS-TABLECMDS_DDL-cb23dfabb4",
+    "DTS-TABLECMDS_DDL-ed85fbe832",
+    "DTS-TABLECMDS_DDL-eef59c0735",
+    "DTS-THREADPOOL-a5957a205b",
+    "DTS-THREADPOOL-cab8b1b673",
+    "DTS-THREADPOOL-d1fae9abb0"
+  ],
+  "unmatched_ids": [
+    "DTS-TABLECMDS_DDL-1ce8473ffc",
+    "DTS-TABLECMDS_DDL-59169edc02",
+    "DTS-TABLECMDS_DDL-80eb8cd77c",
+    "DTS-TABLECMDS_DDL-89c035b7bb",
+    "DTS-TABLECMDS_DDL-8dbc33b7aa",
+    "DTS-TABLECMDS_DDL-90258b5e0b",
+    "DTS-TABLECMDS_DDL-cb23dfabb4",
+    "DTS-THREADPOOL-a5957a205b"
+  ]
 }

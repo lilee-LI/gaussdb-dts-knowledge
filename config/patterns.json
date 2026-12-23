@@ -3,8 +3,12 @@
   "min_support_l2": 2,
   "min_support_l3": 2,
   "promote_to_l1_min_domains": 2,
+  "excluded_ticket_statuses": [
+    "open", "new", "in progress", "reopened", "pending", "invalid", "rejected", "cancelled", "canceled",
+    "not a bug", "duplicate", "新建", "待处理", "处理中", "重新打开", "已驳回", "无效", "已取消", "重复", "非问题"
+  ],
   "non_reusable_subject_patterns": [
-    "\\b(typo|spelling|code\\s*style|codestyle|codecheck|lint|format|comment|copyright|revert|merge)\\b",
+    "\\b(typo|spelling|code\\s*style|codestyle|codecheck|lint|comment|copyright|revert)\\b",
     "\\b(repair\\s+testcase|fix\\s+testcase|compile\\s+warning|clean\\s+warning)\\b",
     "拼写|笔误|代码风格|注释|格式化|编译告警|测试用例修复"
   ],
@@ -80,15 +84,15 @@
         "assign_tcp_keepalives", "check_disable_keyword_options", "PGC_SIGHUP", "GUC"
       ]
     },
-    "xlog_redo_and_expr_eval_contract": {
-      "name": "XLOG/Redo 块级解析与索引表达式不可变性求值契约",
-      "description": "XLOG 合并 FPI/按需回放解析必须覆盖全部 blockid 与记录类型；索引表达式准备/求值链必须全程透传 isExprIndex 不可变校验与用户追踪上下文。",
-      "signal_keywords": [
-        "XLOG_MERGE_RECORD", "xlog_fpi_parse_to_block", "LogNewpageRange",
-        "DoRecordCheck", "XLogBlockDataCommonRedo", "RedoPageManager",
-        "CheckMutability", "expression_planner", "FormIndexDatum", "isExprIndex",
-        "ComputeIndexAttrs", "eval_index_const_expressions"
-      ]
+    "xlog_redo_block_coverage": {
+      "name": "XLOG 与 Redo 块级解析覆盖",
+      "description": "回放解析涉及多个块或记录类型时检查分派与覆盖范围。",
+      "signal_keywords": ["XLOG_MERGE_RECORD", "xlog_fpi_parse_to_block", "LogNewpageRange", "DoRecordCheck", "XLogBlockDataCommonRedo", "RedoPageManager"]
+    },
+    "expression_index_evaluation": {
+      "name": "表达式索引的求值上下文",
+      "description": "索引表达式准备和求值链中的不可变性校验与上下文传递。",
+      "signal_keywords": ["CheckMutability", "expression_planner", "FormIndexDatum", "isExprIndex", "ComputeIndexAttrs", "eval_index_const_expressions"]
     }
   }
 }

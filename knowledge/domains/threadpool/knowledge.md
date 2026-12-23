@@ -1,17 +1,17 @@
 ---
 type: "DomainKnowledge"
 title: "L2 责任田知识 · threadpool"
-description: "threadpool 责任田知识（3 条约束，3 条测试配方，3 条误报豁免）。"
+description: "threadpool 责任田知识（3 条约束，3 条测试配方，1 条误报豁免）。"
 tags:
   - "gaussdb"
   - "tier/l2-domain"
   - "domain/threadpool"
-timestamp: "2026-12-23T01:37:03+00:00"
+timestamp: "2026-12-23T09:08:49+00:00"
 schema_version: 1
 tier: "L2_domain"
 domain: "threadpool"
 last_verified: "ed99bbde53"
-content_sha256: "af658d03ce1db15d0b3f1d92f0bf7217e5aec1baeb59463eb2c8d2895b2d2a4f"
+content_sha256: "477eec984d7a2b0cb2b869d240887d32b0835f16532a2cc301b5692b89c2d54b"
 evidence_ids:
   - "DTS-THREADPOOL-570ba68b98"
   - "DTS-THREADPOOL-afa989e2d0"
@@ -145,9 +145,5 @@ synthesis_meta: {"source": "agent_json:threadpool_v3_playbook.json", "total_evid
 
 ## 反直觉禁忌 & 不可动设计（Why-Not / Exclusions）
 
-- **[EXC-THRE-001] 事务类 GUC 禁止 RESET 是设计约束**：transaction_read_only / transaction_deferrable / transaction_isolation 显式设置 GUC_NO_RESET，防止通过 RESET 或函数内 SET LOCAL 破坏当前事务语义，不可当作功能缺失去放开。
-  - **证据**：DTS-THREADPOOL-38a7680cf9
-- **[EXC-THRE-002] max_stack_depth_bytes 放在 u_sess 是线程池有意设计**：max_stack_depth 需要按会话生效，迁移到 u_sess->attr.attr_common 是解决线程池会话复用污染的预期架构，不应因为 t_thrd 不再持有该值而误报遗漏。
-  - **证据**：DTS-THREADPOOL-afa989e2d0
 - **[EXC-THRE-003] shared_preload_libraries 在 IsUnderPostmaster 早退是刻意防重复追加**：security_plugin 已在 postmaster check 阶段强制追加，子进程/会话侧 IsUnderPostmaster 直接早退属于防重复 append 与防泄漏设计，不是遗漏检查。
   - **证据**：DTS-THREADPOOL-d7416402ae, DTS-THREADPOOL-a90117c7ff, DTS-THREADPOOL-d2394b6c8a

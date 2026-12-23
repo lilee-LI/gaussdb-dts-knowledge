@@ -8,3 +8,9 @@ venv/
 .env
 .DS_Store
 Thumbs.db
+.learning_work/
+.publish.lock
+.dts-stage-*/
+knowledge/learning_failures.json
+/knowledge-prod/
+/review-work/

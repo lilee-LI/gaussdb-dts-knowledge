@@ -12,7 +12,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
-import extract  # noqa: E402
+import incidents  # noqa: E402
+import signals  # noqa: E402
 import okf  # noqa: E402
 
 WITNESS_RE = re.compile(r"^([^\s:]+):(\d+)(?:\s+(.+))?$")
@@ -25,6 +26,8 @@ def check_witness(repo: Path, witness: str) -> str | None:
         return f"malformed_witness:{witness}"
     rel, line_no, snippet = m.group(1).replace("\\", "/"), int(m.group(2)), (m.group(3) or "").strip()
     fpath = repo / rel
+    if not fpath.resolve().is_relative_to(repo.resolve()):
+        return f"witness_outside_repo:{rel}"
     if not fpath.is_file():
         return f"witness_missing_file:{rel}"
     lines = fpath.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -55,10 +58,14 @@ def verify_knowledge(
     failures: list[str] = []
     advisories: list[str] = []
     counts = {"L1_global": 0, "L2_domain": 0, "L3_file": 0}
-    evidence_by_domain = {
-        path.stem: {entry["id"] for entry in extract.load_evidence(path)}
-        for path in (kdir / "evidence").glob("*.jsonl")
-    }
+    sources = incidents.records(kdir)
+    identity = incidents.identities(sources)
+    source_domains = {r["id"]: r["domain"] for r in sources}
+    pattern_cfg = signals.load_patterns_config(config_dir) if any(r.get("status") for r in sources) else {}
+    invalid_sources = {r["id"] for r in sources if signals.excluded_status(r, pattern_cfg)}
+    evidence_by_domain = {}
+    for r in sources:
+        evidence_by_domain.setdefault(r["domain"], set()).add(r["id"])
     published_ids: set[str] = set()
 
     def _check_evidence(entries, label, allowed):
@@ -72,6 +79,16 @@ def verify_knowledge(
             if not isinstance(refs, list) or not refs or not all(isinstance(r, str) for r in refs):
                 failures.append(f"{label}:{item_id}: missing or malformed evidence")
                 continue
+            invalid = sorted(set(refs) & invalid_sources)
+            if invalid:
+                failures.append(f"{label}:{item_id}: excluded ticket status for {invalid}")
+            count = len(incidents.independent(set(refs) - invalid_sources, identity))
+            if count < min_evidence:
+                failures.append(f"{label}:{item_id}: overfit risk — {count} independent incidents < {min_evidence}")
+            if label == "global" and min_evidence >= 2:
+                cited_domains = {source_domains.get(e) for e in refs}
+                if len(cited_domains) < 2:
+                    failures.append(f"{label}:{item_id}: global evidence must span at least two domains")
             missing = sorted(set(refs) - allowed)
             if missing:
                 failures.append(f"{label}:{item_id}: unresolved evidence {missing}")
@@ -99,12 +116,6 @@ def verify_knowledge(
 
             if not e.get("negative_control"):
                 advisories.append(f"{source_label}:{eid}: missing negative_control")
-
-            ev_refs = list(e.get("evidence") or [])
-            if min_evidence > 1 and len(set(ev_refs)) < min_evidence:
-                failures.append(
-                    f"{source_label}:{eid}: overfit risk — only {len(set(ev_refs))} evidence item(s) < min_evidence={min_evidence}"
-                )
 
             witness = str(e.get("witness") or "").strip()
             if witness:

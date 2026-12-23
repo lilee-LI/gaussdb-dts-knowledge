@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 3: Batch-synthesize a domain's Incident Records into 3-tier knowledge (L1/L2/L3)."""
+"""Shared witness/OKF helpers and compatibility entry point for reviewed learning."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import clean  # noqa: E402
-import cluster  # noqa: E402
 import common  # noqa: E402
 import extract  # noqa: E402
 import okf  # noqa: E402
+import incidents
 
 
 SYNTHESIS_PROMPT_TEMPLATE = """You are a 10-year principal GaussDB/openGauss kernel architect writing a concise, high-value **Module & Core-File Engineering Playbook** (《模块/核心文件设计约束与联动手册》) for responsibility domain `{domain}`.
@@ -59,35 +59,6 @@ Return ONLY a single valid JSON object with top-level keys:
 
 === HISTORICAL INCIDENT RECORDS ({domain}) ===
 {records_block}
-"""
-
-
-PROMOTED_L1_PROMPT_TEMPLATE = """You are a senior GaussDB/openGauss kernel architect distilling CROSS-DOMAIN GLOBAL KNOWLEDGE (L1).
-
-The clustering engine has detected {cluster_count} defect patterns that REPEATEDLY occurred across MULTIPLE independent responsibility domains.
-Your job is to distill 1 crisp, highly generalizable L1 Global Rule per cross-domain cluster (at most 5 rules total).
-
-HARD RULES:
-1. ZERO PATCH MEMORIZATION: Each L1 rule MUST generalize across modules so that a developer or reviewer in ANY GaussDB module can catch unseen sibling bugs!
-2. Every rule MUST include:
-   - `id`: `GLB-001`, `GLB-002`, ...
-   - `pattern_key`: exact `pattern_key` from the cluster header
-   - `source_domains`: list of contributing domain names from the cluster
-   - `title`: concise Chinese title of the repo-wide architectural contract
-   - `paths`: 2-5 representative repo-relative paths across the contributing domains
-   - `symbols`: key GaussDB/openGauss C++ macros/functions/structs
-   - `trigger_pattern`: 1 crisp Chinese sentence describing WHAT code operation in ANY module triggers this check
-   - `invariant`: 1-2 crisp Chinese sentences describing the cross-module hidden contract
-   - `dev_check`: 1 concise Chinese sentence: actionable checklist item for ANY unseen function matching `trigger_pattern`
-   - `negative_control`: 1 concise Chinese sentence: valid exception to prevent false positives
-   - `examples`: 1 concise Chinese sentence listing 2-3 historical functions across domains as illustrative examples ONLY
-   - `evidence`: list of >= 2 incident IDs spanning >= 2 domains from the input below
-3. Do NOT fabricate line numbers.
-
-Return ONLY a single valid JSON object: {{"L1_global": [ ... ]}}.
-
-=== CROSS-DOMAIN PROMOTED CLUSTERS ===
-{clusters_block}
 """
 
 
@@ -184,13 +155,14 @@ def persist_synthesized_pack(
     kdir = knowledge_dir or common.KNOWLEDGE_DIR
     head_sha = common.run_git(repo, ["rev-parse", "--short", "HEAD"], check=False).strip()
     dropped_overfit: list[str] = []
+    identities = incidents.identities(incidents.records(kdir))
 
     def _enrich(items: list[dict[str, Any]], *, prefix_l1: bool = False) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         dom_tag = domain.split("_")[0].upper()[:4]
         for raw in items:
             it = dict(raw)
-            if min_evidence > 1 and len(set(it.get("evidence") or [])) < min_evidence:
+            if min_evidence > 1 and len(incidents.independent(it.get("evidence") or [], identities)) < min_evidence:
                 dropped_overfit.append(str(it.get("id") or "UNKNOWN"))
                 continue
             if prefix_l1 and str(it.get("id", "")).startswith("GLB-") and f"GLB-{dom_tag}-" not in str(it.get("id", "")):
@@ -222,6 +194,15 @@ def persist_synthesized_pack(
                 raise ValueError(f"Missing evidence for {item.get('id')}")
             if set(refs) - allowed:
                 raise ValueError(f"Unknown evidence for {item.get('id')}: {sorted(set(refs) - allowed)}")
+
+    if min_evidence >= 2:
+        for item in test_recipes + exclusions:
+            if len(incidents.independent(item.get("evidence") or [], identities)) < min_evidence:
+                raise ValueError("Not enough independent incidents")
+        if l1_new:
+            raise ValueError("Global rules require a reviewed cross-domain task")
+        if okf.resolve_pack_path(kdir / "domains" / domain):
+            raise ValueError("Existing packs require reviewed updates through learn.py")
 
     # 1. Merge L1 global (pure OKF Markdown)
     g_dir = kdir / "global"
@@ -412,52 +393,31 @@ def format_evidence_for_synthesis(records: list[dict[str, Any]]) -> str:
     return "\n".join(chunks)
 
 
-MERGE_BATCHES_PROMPT_TEMPLATE = """You are a 10-year principal GaussDB/openGauss kernel architect merging {batch_count} partial Module Playbooks distilled from {total_count} historical DTS/bugfix records in responsibility domain `{domain}`.
-
-Your task is to MERGE, DEDUPLICATE, and COMPRESS the partial Playbooks below into ONE tight, high-value **Module & Core-File Engineering Playbook** (ZERO patch diaries!).
-
-HARD RULES:
-1. Preserve ONLY high-value Playbook entries (`category`: `"change_impact"` or `"state_and_concurrency"`), orthogonal feature self-test recipes, and counter-intuitive Why-Not exclusions. Drop any 1-commit patch diaries or duplicates.
-2. Every item in `L1_global`, `L2_domain`, `L3_files` MUST keep `category`, `pattern_key`, `trigger_pattern`, `invariant`, `dev_check`, `negative_control`, `examples`, `paths`, `symbols`, and **AT LEAST 2 distinct `evidence` IDs** from the partial packs below.
-3. Respect strict tier caps:
-   - `L1_global` (0 items unless truly cross-domain)
-   - `L2_domain` (2-5 items MAX)
-   - `L3_files` (0-2 items MAX, ONLY for giant high-churn core files like `tablecmds.cpp`, each with exact `file`)
-   - `test_recipes` (3-5 items MAX)
-   - `exclusions` (1-3 items MAX, each with id, title, rationale, evidence)
-4. Preserve ONLY valid `evidence` IDs that appear in the partial packs below. Do NOT invent new IDs or line numbers.
-5. Use unique IDs (`DOM-{dom_tag}-001`, `FIL-{dom_tag}-001`, `TST-{dom_tag}-001`, `EXC-{dom_tag}-001`).
-
-Return ONLY a single valid JSON object with top-level keys:
-`L1_global`, `L2_domain`, `L3_files`, `test_recipes`, `exclusions`.
-
-=== PARTIAL PLAYBOOKS ({domain}) ===
-{packs_block}
-"""
-
-
 def _load_mining_context(kdir: Path, domain: str) -> str:
     """Load optional 0-LLM big-data mining skeleton (co-change couplings + feature matrix + hotspots)."""
     mpath = kdir / "mining_report.json"
     if not mpath.is_file():
         return ""
     rep = common.load_json(mpath)
-    lines: list[str] = ["=== BIG-DATA STATISTICAL MINING SKELETON (0-LLM FACTS) ==="]
+    if rep.get("schema_version") != 5:
+        return ""
+    local = rep.get("per_domain", {}).get(domain, {})
+    lines: list[str] = ["=== Incident statistics for investigation. Co-occurrence is not a causal constraint. ==="]
     couplings = (rep.get("per_domain_couplings") or {}).get(domain) or []
     if couplings:
-        lines.append("Top co-changed file couplings (use as Change-Impact Matrix evidence):")
+        lines.append("Frequently co-edited files (review independently):")
         for c in couplings[:6]:
             lines.append(
                 f"- {c['file_a']} <-> {c['file_b']} (support={c['support']}, P(B|A)={c['conf_a_to_b']:.0%}, P(A|B)={c['conf_b_to_a']:.0%})"
             )
-    hotspots = [h for h in (rep.get("file_hotspots") or []) if domain in (h.get("domains") or []) and h.get("l3_candidate")]
+    hotspots = [h for h in (local.get("file_hotspots") or []) if domain in (h.get("domains") or []) and h.get("l3_candidate")]
     if hotspots:
         lines.append("Top L3 core-file hotspots (eligible for L3_files):")
         for h in hotspots[:4]:
             lines.append(f"- {h['file']} ({h['dts_count']} learnable DTS)")
-    fmat = [fm for fm in (rep.get("feature_matrix") or []) if domain in (fm.get("domains") or [])]
+    fmat = [fm for fm in (local.get("feature_matrix") or []) if domain in (fm.get("domains") or [])]
     if fmat:
-        lines.append("Top Feature x Feature failure combos (use for test_recipes):")
+        lines.append("Co-mentioned scenarios (verify triggers before proposing tests):")
         for fm in fmat[:6]:
             lines.append(f"- {fm['feature_a']} x {fm['feature_b']} ({fm['support']} DTS)")
     return "\n".join(lines) + "\n\n" if len(lines) > 1 else ""
@@ -476,9 +436,18 @@ def build_synthesis_prompt(
     rejected: list[dict[str, Any]] = []
     if filter_learnable:
         learnable, rejected = clean.filter_evidence_records(raw_records)
-        all_records = learnable if learnable else raw_records
+        all_records = learnable
     else:
         all_records = raw_records
+    # Compatibility preview. The production path exports one task per mechanism.
+    mpath = kdir / "mining_report.json"
+    if mpath.is_file():
+        doc = common.load_json(mpath)
+        samples = doc.get("sampled_clusters", {}).get("qualified_L2", {}).get(domain, [])
+        if doc.get("schema_version") == 5 and samples:
+            selected = dict.fromkeys(e for g in samples for e in g["representative_ids"])
+            by_id = {r["id"]: r for r in all_records}
+            all_records = [by_id[e] for e in selected if e in by_id]
     records = all_records if max_records <= 0 else all_records[:max_records]
     if not records:
         raise ValueError(f"No evidence records found for domain {domain}")
@@ -514,290 +483,46 @@ def synthesize_domain(
     filter_learnable: bool = True,
     min_evidence: int = 1,
 ) -> dict[str, Any]:
+    """Invoke v5 on one domain, retaining offline import of isolated legacy fixtures."""
     kdir = knowledge_dir or common.KNOWLEDGE_DIR
-    raw_records = extract.load_evidence(kdir / "evidence" / f"{domain}.jsonl")
-    rejected: list[dict[str, Any]] = []
-    if input_json is None and filter_learnable:
-        all_records, rejected = clean.filter_evidence_records(raw_records)
-    else:
-        all_records = raw_records
-    records = all_records if max_records <= 0 else all_records[:max_records]
-    if not records and input_json is None:
-        if raw_records:
-            return {
-                "domain": domain,
-                "skipped": True,
-                "reason": "no_learnable_evidence_after_cleaning",
-                "total_evidence": len(raw_records),
-                "rejected_non_learnable": len(rejected),
-            }
-        raise ValueError(f"No evidence records found for domain {domain}")
-
-    evidence_ids = [str(r["id"]) for r in records]
-    meta_extra: dict[str, Any] = {
-        "total_evidence": len(raw_records),
-        "rejected_non_learnable": len(rejected),
-        "used_evidence": len(records),
-        "truncated_count": max(0, len(all_records) - len(records)),
-    }
-
-    if input_json is not None:
-        synthesized = common.load_json(input_json)
-        meta_extra["source"] = f"agent_json:{input_json.name}"
-    else:
-        dom_tag = domain.split("_")[0].upper()[:4]
-        mining_ctx = _load_mining_context(kdir, domain)
-        if batch_size > 0 and len(records) > batch_size:
-            partials: list[dict[str, Any]] = []
-            total_cost = 0.0
-            total_duration = 0
-            for start in range(0, len(records), batch_size):
-                chunk = records[start : start + batch_size]
-                prompt = SYNTHESIS_PROMPT_TEMPLATE.format(
-                    domain=domain,
-                    count=len(chunk),
-                    dom_tag=dom_tag,
-                    records_block=mining_ctx + format_evidence_for_synthesis(chunk),
-                )
-                env = common.invoke_llm(prompt, runner=runner, model=model, timeout_sec=300, max_turns=1)
-                partials.append(common.extract_json_object(env["result"]))
-                total_cost += env["total_cost_usd"]
-                total_duration += env["duration_ms"]
-            merge_prompt = MERGE_BATCHES_PROMPT_TEMPLATE.format(
-                domain=domain,
-                batch_count=len(partials),
-                total_count=len(records),
-                dom_tag=dom_tag,
-                packs_block=mining_ctx + json.dumps(partials, ensure_ascii=False, indent=2),
-            )
-            env = common.invoke_llm(merge_prompt, runner=runner, model=model, timeout_sec=300, max_turns=1)
-            synthesized = common.extract_json_object(env["result"])
-            meta_extra.update({
-                "source": f"llm_runner_batched:{runner or 'default'}",
-                "batch_size": batch_size,
-                "batch_count": len(partials),
-                "duration_ms": total_duration + env["duration_ms"],
-                "total_cost_usd": round(total_cost + env["total_cost_usd"], 6),
-                "usage": env["usage"],
-                "model_usage": env["model_usage"],
-            })
-        else:
-            prompt = SYNTHESIS_PROMPT_TEMPLATE.format(
-                domain=domain,
-                count=len(records),
-                dom_tag=dom_tag,
-                records_block=mining_ctx + format_evidence_for_synthesis(records),
-            )
-            env = common.invoke_llm(prompt, runner=runner, model=model, timeout_sec=300, max_turns=1)
-            synthesized = common.extract_json_object(env["result"])
-            meta_extra.update({
-                "source": f"llm_runner:{runner or 'default'}",
-                "duration_ms": env["duration_ms"],
-                "total_cost_usd": env["total_cost_usd"],
-                "usage": env["usage"],
-                "model_usage": env["model_usage"],
-            })
-
-    rep = persist_synthesized_pack(
-        domain=domain,
-        synthesized=synthesized,
-        repo=repo,
-        knowledge_dir=kdir,
-        evidence_ids=evidence_ids,
-        meta_extra=meta_extra,
-        min_evidence=min_evidence,
-    )
-    rep["total_evidence"] = meta_extra["total_evidence"]
-    rep["rejected_non_learnable"] = meta_extra["rejected_non_learnable"]
-    rep["used_evidence"] = meta_extra["used_evidence"]
-    rep["truncated_count"] = meta_extra["truncated_count"]
-    return rep
+    if input_json is None:
+        import learn
+        return learn.run(repo=repo, knowledge_dir=kdir, domain=domain, execute=True,
+                         runner=runner, model=model, min_evidence=max(2, min_evidence),
+                         max_samples=max(2, batch_size or min(12, max_records or 12)))
+    if any(okf.resolve_pack_path(d) for d in (kdir / "global", kdir / "domains" / domain)):
+        raise ValueError("Whole-pack imports cannot replace a published knowledge base")
+    rows = extract.load_evidence(kdir / "evidence" / f"{domain}.jsonl")
+    if filter_learnable:
+        rows, _ = clean.filter_evidence_records(rows)
+    if max_records > 0:
+        rows = rows[:max_records]
+    return persist_synthesized_pack(domain=domain, synthesized=common.load_json(input_json), repo=repo,
+                                    knowledge_dir=kdir, evidence_ids=[r["id"] for r in rows],
+                                    min_evidence=min_evidence)
 
 
-def persist_promoted_l1(
-    *,
-    synthesized_l1: list[dict[str, Any]],
-    repo: Path,
-    knowledge_dir: Path | None = None,
-    allowed_evidence_ids: set[str] | None = None,
-    min_evidence: int = 2,
-) -> dict[str, Any]:
-    """Persist cross-domain auto-promoted L1 Global Knowledge as pure OKF Markdown."""
-    kdir = knowledge_dir or common.KNOWLEDGE_DIR
-    head_sha = common.run_git(repo, ["rev-parse", "--short", "HEAD"], check=False).strip()
-    enriched: list[dict[str, Any]] = []
-    dropped_overfit: list[str] = []
-
-    for raw in synthesized_l1:
-        it = dict(raw)
-        refs = list(it.get("evidence") or [])
-        if allowed_evidence_ids is not None:
-            unknown = sorted(set(refs) - allowed_evidence_ids)
-            if unknown:
-                raise ValueError(f"Unknown evidence for {it.get('id')}: {unknown}")
-        if len(set(refs)) < min_evidence:
-            dropped_overfit.append(str(it.get("id") or "UNKNOWN"))
-            continue
-        raw_paths = [p.replace("\\", "/").lstrip("./") for p in (it.get("paths") or [])]
-        it["paths"] = [p for p in raw_paths if "*" in p or (repo / p).exists()]
-        it["symbols"] = [str(s).strip() for s in (it.get("symbols") or []) if str(s).strip()]
-        if not it.get("witness"):
-            w = find_witness_in_repo(repo, it["paths"], it["symbols"])
-            if w:
-                it["witness"] = w
-        it["last_verified"] = head_sha
-        enriched.append(it)
-
-    g_dir = kdir / "global"
-    doc = {
-        "schema_version": 2,
-        "tier": "L1_global",
-        "last_verified": head_sha,
-        "items": enriched,
-        "exclusions": [],
-        "content_sha256": common.sha256_text(json.dumps(enriched, sort_keys=True, ensure_ascii=False)),
-    }
-    okf.write_okf_pack(g_dir / "knowledge.md", doc)
-    (g_dir / "knowledge.json").unlink(missing_ok=True)
-    (g_dir / "README.md").unlink(missing_ok=True)
-    okf.rebuild_okf_indexes(kdir)
-    return {
-        "L1_global_total": len(enriched),
-        "dropped_overfit_ids": dropped_overfit,
-    }
-
-
-def synthesize_promoted_l1(
-    *,
-    repo: Path,
-    knowledge_dir: Path | None = None,
-    config_dir: Path | None = None,
-    model: str | None = None,
-    runner: str | None = None,
-    input_json: Path | None = None,
-    max_per_cluster: int = 8,
-) -> dict[str, Any]:
-    """Synthesize cross-domain L1 Global Knowledge from auto-promoted clusters."""
-    kdir = knowledge_dir or common.KNOWLEDGE_DIR
-    clusters_doc, _ = cluster.build_clusters(knowledge_dir=kdir, config_dir=config_dir)
-    promoted = list(clusters_doc.get("promoted_L1") or [])
-    if not promoted:
-        return {"L1_global_total": 0, "note": "No cross-domain clusters qualified for L1 promotion"}
-
-    ev_index: dict[str, dict[str, Any]] = {}
-    for p in sorted((kdir / "evidence").glob("*.jsonl")):
-        for row in extract.load_evidence(p):
-            ev_index[str(row["id"])] = row
-
-    if input_json is not None:
-        parsed = common.load_json(input_json)
-        l1_items = list(parsed.get("L1_global") or [])
-    else:
-        blocks: list[str] = []
-        for c in promoted[:6]:
-            # Pick balanced samples across all contributing domains in this cluster
-            picked: list[dict[str, Any]] = []
-            by_dom: dict[str, list[dict[str, Any]]] = {}
-            for m in c["members"]:
-                by_dom.setdefault(m["domain"], []).append(m)
-            while len(picked) < max_per_cluster and any(by_dom.values()):
-                for dom in sorted(by_dom.keys()):
-                    if by_dom[dom] and len(picked) < max_per_cluster:
-                        m = by_dom[dom].pop(0)
-                        if m["id"] in ev_index:
-                            picked.append(ev_index[m["id"]])
-            blocks.append(
-                f"### CLUSTER `{c['pattern_key']}` — {c['name']}\n"
-                f"Contributing domains: {', '.join(c['domains'])} | Support: {c['support_count']} independent commits\n"
-                f"Pattern description: {c['description']}\n"
-                + format_evidence_for_synthesis(picked)
-            )
-        prompt = PROMOTED_L1_PROMPT_TEMPLATE.format(
-            cluster_count=len(blocks),
-            clusters_block="\n\n".join(blocks),
-        )
-        env = common.invoke_llm(prompt, runner=runner, model=model, timeout_sec=300, max_turns=1)
-        parsed = common.extract_json_object(env["result"])
-        l1_items = list(parsed.get("L1_global") or [])
-
-    return persist_promoted_l1(
-        synthesized_l1=l1_items,
-        repo=repo,
-        knowledge_dir=kdir,
-        allowed_evidence_ids=set(ev_index.keys()),
-        min_evidence=2,
-    )
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Batch-synthesize domain evidence into L1/L2/L3 OKF knowledge.")
-    parser.add_argument("--domain", default="", help="Responsibility domain (required unless --promoted-l1)")
-    parser.add_argument("--promoted-l1", action="store_true", default=False,
-                        help="Synthesize cross-domain L1 Global Knowledge from clusters.json promoted_L1")
-    parser.add_argument("--repo", type=Path, default=None, help="Target repo path (required unless --export-prompt)")
-    parser.add_argument("--knowledge-dir", type=Path, default=None)
-    parser.add_argument("--model", default=None)
-    parser.add_argument("--runner", default=None, help="Optional pluggable LLM CLI command (or set DTS_KB_LLM_CMD)")
-    parser.add_argument("--export-prompt", type=Path, default=None,
-                        help="Agent-agnostic mode: write synthesis prompt to file (0 LLM calls) for the host agent to run")
-    parser.add_argument("--input-json", type=Path, default=None,
-                        help="Agent-agnostic mode: apply synthesized JSON produced by the host agent and anchor witnesses")
-    parser.add_argument("--max-records", type=int, default=20, help="Max evidence records to synthesize (0 = all)")
-    parser.add_argument("--batch-size", type=int, default=0, help="Optional map-reduce batch size when evidence is large (0 = single call)")
-    parser.add_argument("--min-evidence", type=int, default=1, help="Drop any rule with fewer than N distinct evidence IDs (use 2 for strict anti-overfit)")
-    parser.add_argument("--no-clean", action="store_true", default=False, help="Skip automatic pre-synthesis cleaning of typo/trivial commits")
-    args = parser.parse_args(argv)
-
-    if args.promoted_l1:
-        if args.repo is None:
-            parser.error("--repo is required with --promoted-l1")
-        rep = synthesize_promoted_l1(
-            repo=args.repo,
-            knowledge_dir=args.knowledge_dir,
-            model=args.model,
-            runner=args.runner,
-            input_json=args.input_json,
-        )
-        print(json.dumps(rep, ensure_ascii=False, indent=2))
-        return 0
-
-    if not args.domain:
-        parser.error("--domain is required unless --promoted-l1 is set")
-
-    if args.export_prompt is not None:
-        pack = build_synthesis_prompt(
-            domain=args.domain,
-            knowledge_dir=args.knowledge_dir,
-            max_records=args.max_records,
-            filter_learnable=not args.no_clean,
-        )
-        common.atomic_write_text(args.export_prompt, pack["prompt"])
-        print(json.dumps({
-            "exported_prompt": str(args.export_prompt),
-            "domain": pack["domain"],
-            "total_evidence": pack["total_evidence"],
-            "rejected_non_learnable": pack["rejected_non_learnable"],
-            "used_evidence": pack["used_evidence"],
-            "truncated_count": pack["truncated_count"],
-        }, ensure_ascii=False, indent=2))
-        return 0
-
-    if args.repo is None:
-        parser.error("--repo is required unless --export-prompt is used")
-
-    rep = synthesize_domain(
-        domain=args.domain,
-        repo=args.repo,
-        knowledge_dir=args.knowledge_dir,
-        model=args.model,
-        runner=args.runner,
-        input_json=args.input_json,
-        max_records=args.max_records,
-        batch_size=args.batch_size,
-        filter_learnable=not args.no_clean,
-        min_evidence=args.min_evidence,
-    )
-    print(json.dumps(rep, ensure_ascii=False, indent=2))
+def main(argv=None):
+    """Keep the legacy preview command. All public writes use the reviewed planner."""
+    raw = list(argv if argv is not None else sys.argv[1:])
+    if "--export-prompt" not in raw:
+        import learn
+        if "--promoted-l1" in raw:
+            raw.remove("--promoted-l1")
+            raw.extend(["--domain", "__global__"])
+        if "--input-json" in raw:
+            raise ValueError("Whole-pack imports are retired. Use learn.py --work-dir for reviewed proposals.")
+        return learn.main(raw)
+    parser = argparse.ArgumentParser(description="Preview domain evidence. Use learn.py to publish.")
+    parser.add_argument("--domain", required=True)
+    parser.add_argument("--knowledge-dir", type=Path)
+    parser.add_argument("--export-prompt", type=Path, required=True)
+    parser.add_argument("--max-records", type=int, default=20)
+    parser.add_argument("--repo", type=Path)
+    args = parser.parse_args(raw)
+    pack = build_synthesis_prompt(domain=args.domain, knowledge_dir=args.knowledge_dir, max_records=args.max_records)
+    common.atomic_write_text(args.export_prompt, pack.pop("prompt"))
+    print(json.dumps({"exported_prompt": str(args.export_prompt), **pack}, ensure_ascii=False))
     return 0
 
 

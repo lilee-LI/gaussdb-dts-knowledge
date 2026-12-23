@@ -46,6 +46,13 @@ def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def patch_identity(diff: str) -> str:
+    """Match exact edits even when the commit hash or hunk positions differ."""
+    delta = [s for s in diff.splitlines()
+             if s.startswith(("+", "-")) and not s.startswith(("+++", "---"))]
+    return sha256_text("\n".join(delta)) if delta else ""
+
+
 def load_domains_config(config_dir: Path | None = None) -> dict[str, Any]:
     cfg = (config_dir or CONFIG_DIR) / "domains.json"
     return load_json(cfg)

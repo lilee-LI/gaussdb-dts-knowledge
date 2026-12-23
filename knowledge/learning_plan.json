@@ -1,0 +1,1124 @@
+{
+  "mode": "historical",
+  "tasks": [
+    {
+      "id": "__global__--discovered_013d18479e0f3e3c",
+      "name": "sshandlestartupwhenreformstart × reform",
+      "domain": "__global__",
+      "support": 3,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-f8c51c94bd",
+        "DTS-DMS_ONDEMAND-5219061b2b",
+        "DTS-THREADPOOL-57e758a4b2"
+      ],
+      "signature": "03accef9b3edfd8004fc5017017cf425f7d3ac9fe9569736a641eb524c7d37e7"
+    },
+    {
+      "id": "threadpool--discovered_fc1c82b6cb08a0d0",
+      "name": "errcode × parameter",
+      "domain": "threadpool",
+      "support": 3,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-38a7680cf9",
+        "DTS-THREADPOOL-eada31bc13",
+        "DTS-THREADPOOL-47c7468376"
+      ],
+      "signature": "0a8532135a4d74b2c161e78e19bd73142c4cf188a82c2dae43c104d16f067d2e"
+    },
+    {
+      "id": "__global__--discovered_18d5260d8662238a",
+      "name": "disaster_cluster_promoting × ss_disaster_standby_cluster",
+      "domain": "__global__",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-147691ea9c",
+        "DTS-THREADPOOL-8be04df6ab"
+      ],
+      "signature": "bb751227b2e21fd6142daebbcfeadff189a062ab822669aa0b6cc4481b0a449f"
+    },
+    {
+      "id": "__global__--discovered_82a7b6c6b5ce1f72",
+      "name": "recoveryinprogress × 双集",
+      "domain": "__global__",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-f2e9811864",
+        "DTS-DMS_ONDEMAND-147691ea9c"
+      ],
+      "signature": "c631edc0525541a4db1c7feda3a64a5da62981fc09fee2a640e0665b9cb2528d"
+    },
+    {
+      "id": "__global__--discovered_8d4f0eff12efd307",
+      "name": "pg_usleep × reform_wait_time",
+      "domain": "__global__",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-7ff21cd4b0",
+        "DTS-THREADPOOL-b0a69f6e9f"
+      ],
+      "signature": "ae7d42d371147fae865ddafc91ea126edda7acdd7d721e2c33cb7f889a229a0b"
+    },
+    {
+      "id": "__global__--discovered_8db249c8bbaa8192",
+      "name": "sshandlestartupwhenreformstart × sswaitstartupexit",
+      "domain": "__global__",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-57e758a4b2",
+        "DTS-DMS_ONDEMAND-7119d44e32"
+      ],
+      "signature": "b6c94c88f4623003d16405bce2eb481da502b1906a83cc394b0ef48e37eed381"
+    },
+    {
+      "id": "__global__--discovered_ca258ebbd95d59ae",
+      "name": "pagemanagerproclsnforwarder × hashmap",
+      "domain": "__global__",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-184c1cb677",
+        "DTS-THREADPOOL-3651349b69"
+      ],
+      "signature": "6771ba1fcbbcd6cfe680b1cb9d421d774ccbd474ce6729d9beee0a7e1485e9b4"
+    },
+    {
+      "id": "dms_ondemand--discovered_013d18479e0f3e3c",
+      "name": "sshandlestartupwhenreformstart × reform",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-f8c51c94bd",
+        "DTS-DMS_ONDEMAND-5219061b2b"
+      ],
+      "signature": "f692d8ded1374ab82422641ab32bbf0e8c3795a9269fe73319aa64d85f2c6ab2"
+    },
+    {
+      "id": "dms_ondemand--discovered_01817553f309b4d2",
+      "name": "ss_in_ondemand_recovery × redo",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-00e3773aef",
+        "DTS-DMS_ONDEMAND-5219061b2b"
+      ],
+      "signature": "bcf8f0eb6282ef8760943a1215cf46465f36dbb83a206b591837d7d2c6c80029"
+    },
+    {
+      "id": "dms_ondemand--discovered_04f8188b6a5bf868",
+      "name": "blocksegfullsyncrec × prtrackremoveentry",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-4da11ac9fb",
+        "DTS-DMS_ONDEMAND-3a1bd80a5b"
+      ],
+      "signature": "21ae286c949c4044ff01d54a528877e0fc97bbe8bf5fab988c1dc3d0085b516e"
+    },
+    {
+      "id": "dms_ondemand--discovered_08b63072b34f188e",
+      "name": "pagemanagerpruneifrealtimebuildfailover × 不足",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-6d30346834",
+        "DTS-DMS_ONDEMAND-6bcb754afd"
+      ],
+      "signature": "4aef9f4fdefc4b6c6979cf7c3f5e89eb20fb9e7b43d1481d1c2965684b73bdc5"
+    },
+    {
+      "id": "dms_ondemand--discovered_207028f81826328a",
+      "name": "buffer_lock_exclusive × redo",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-00e3773aef",
+        "DTS-DMS_ONDEMAND-c36364b1ba"
+      ],
+      "signature": "9587732c2ff3feb570168200b52e19a5a3b60f862850caf05ca459f7dd42d118"
+    },
+    {
+      "id": "dms_ondemand--discovered_2c90a4cd41e94956",
+      "name": "construct_hashmap × query_node_reform_info",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-5d03dacca1",
+        "DTS-DMS_ONDEMAND-2267325740"
+      ],
+      "signature": "7c6e368c27f967bcca11337e3d07197dd0d29e3ba36ca4cf9fadb4d69754eba8"
+    },
+    {
+      "id": "dms_ondemand--discovered_5067282f0446b37f",
+      "name": "pagemanagerpruneifrealtimebuildfailover × 放下",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-6bcb754afd",
+        "DTS-DMS_ONDEMAND-4da11ac9fb"
+      ],
+      "signature": "0496aed1ea50b807a19801ab6e22c756bc4fd0cf1d0229e2acbcb6c641c7204a"
+    },
+    {
+      "id": "dms_ondemand--discovered_5bec3b417742ebf5",
+      "name": "ss_ondemand_realtime_build_normal × record",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-edd95fc5bd",
+        "DTS-DMS_ONDEMAND-4e9893f926"
+      ],
+      "signature": "2f3952f307610d0f16aea6e5dea6ed3b7919a9a2fdf8e22b4776057641411972"
+    },
+    {
+      "id": "dms_ondemand--discovered_65ee5a61cc3d5c1f",
+      "name": "ondemand_extreme_rto × redo",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-3355d58398",
+        "DTS-DMS_ONDEMAND-47dcde3ed7"
+      ],
+      "signature": "431391660b4a808ddb9498cb61474e5effebb3d7fbd1295f02d6f6c39f70a54d"
+    },
+    {
+      "id": "dms_ondemand--discovered_6b2ad1010d07348e",
+      "name": "pagemanagerpruneifrealtimebuildfailover × failover",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-f62961f260",
+        "DTS-DMS_ONDEMAND-6d30346834"
+      ],
+      "signature": "af6d6298b5069cae205b5da6053fbe1e9fcfc9b9e8b04123ce45172658cf2cf3"
+    },
+    {
+      "id": "dms_ondemand--discovered_85ab770e79179259",
+      "name": "g_ondemandxlogparsememfullvalue × ss_ondemand_realtime_build_normal",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-edd95fc5bd",
+        "DTS-DMS_ONDEMAND-6d30346834"
+      ],
+      "signature": "11aeb25aa9d40fd4ea2548436f26d588a6d30013d4f64a7d23b4d40e0e3e16db"
+    },
+    {
+      "id": "dms_ondemand--discovered_a4574096e19f25c2",
+      "name": "pg_atomic_read_u32 × pg_atomic_read_u64",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-4cfcf03287",
+        "DTS-DMS_ONDEMAND-f62961f260"
+      ],
+      "signature": "16a6904a6064b5348caed9afbe0fafbcdcea6ed6ddb7c21de86180af382271c2"
+    },
+    {
+      "id": "dms_ondemand--discovered_aef082226e54f29e",
+      "name": "nexthtabctrlfree × ondemand_htab_ctrl_t",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-ec7c7ce04a",
+        "DTS-DMS_ONDEMAND-8f1e170229"
+      ],
+      "signature": "bf4fdf8b30b6e622714bd1f40b60da9d15a022b7ec305c5f19a2485b0754e076"
+    },
+    {
+      "id": "dms_ondemand--discovered_ca6297ffd7db608b",
+      "name": "dmsdrccontext × 内存",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-c8dd02ac48",
+        "DTS-DMS_ONDEMAND-ccbe80f44a"
+      ],
+      "signature": "a1647fe21c640797b36e8b98def99a9fc5b4ca47560a631f03d70539286bdac8"
+    },
+    {
+      "id": "dms_ondemand--discovered_d5c1a262570332e4",
+      "name": "redopagemanagerdistributeblockrecord × 复按",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-a7ed79f63e",
+        "DTS-DMS_ONDEMAND-3d9ec56119"
+      ],
+      "signature": "72b33b29cd62e41bca32d63a882e14fae47cf4339468b03580f76eaca933b15f"
+    },
+    {
+      "id": "dms_ondemand--discovered_e8eb96a37d20c955",
+      "name": "recentglobalxmin × transactionidisnormal",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-a50d8d4ec1",
+        "DTS-DMS_ONDEMAND-5c1506fe3e"
+      ],
+      "signature": "e15ec4ee0ed651f08ca1b4bfb6adb3e8f5e12cd43ccfe69ecda9d58ed23be0dd"
+    },
+    {
+      "id": "dms_ondemand--discovered_f804445abdc93a01",
+      "name": "lwlockheldbymeinmode × redo",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-00e3773aef",
+        "DTS-DMS_ONDEMAND-3355d58398"
+      ],
+      "signature": "60aef1709a353153be9d2a33891f4c00f4423a03d05a62568893d3a909d6f292"
+    },
+    {
+      "id": "dms_ondemand--discovered_fa62c93409190d8e",
+      "name": "sscanfetchlocalsnapshottxnrelatedinfo × 两阶",
+      "domain": "dms_ondemand",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-4800db1bcc",
+        "DTS-DMS_ONDEMAND-07d7a0eb5b"
+      ],
+      "signature": "cf94da344b51134021298f937e62a28ca8dec2973aee5deab06fc38caf49aa78"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_218c7f8232d318de",
+      "name": "heaptupleisvalid × 依赖",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-127eefd7cc",
+        "DTS-TABLECMDS_DDL-c945aff921"
+      ],
+      "signature": "e5d48a4eccbc3b0f4f7e1e31b4ab6b3364b1e0b816573d042e0e2c579139fab6"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_399e553dab526a93",
+      "name": "checksegmentisinlimittablespace × 有限",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-d683bcb5b4",
+        "DTS-TABLECMDS_DDL-c7608820e1"
+      ],
+      "signature": "bbe6225f5aa91b86a0ab9da2fc58d2cc73a624f9f0cf31be29e61682a7d27b6e"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_55b09b04564ddbf7",
+      "name": "validatedependview × 询视",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-127eefd7cc",
+        "DTS-TABLECMDS_DDL-36fa0a84fa"
+      ],
+      "signature": "1a2fd1af45b8483200239af6ff00455646e4b729c5e6c3310643689735202642"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_7d8861bf4f88c9dc",
+      "name": "reindex_index × reindex",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-0da2e04438",
+        "DTS-TABLECMDS_DDL-863ac3619e"
+      ],
+      "signature": "af8420d49d8a2d98b93d0e8288cec41e8e53059f2dc6a47c7319cc5755c18c63"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_8acd827b96fbdf5f",
+      "name": "isinplaceupgrade × 共享",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-c33938eeb0",
+        "DTS-TABLECMDS_DDL-1408a19b79"
+      ],
+      "signature": "ca63818cfbeedcd194a2e909313469cc1396665b45964eeefb66136d4f280438"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_972165e6f0ec83ea",
+      "name": "natts_pg_class × natts_pg_index",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-7e8f72d08c",
+        "DTS-TABLECMDS_DDL-4ebd232745"
+      ],
+      "signature": "8f0f1776cc4f08845ad031c028bcfe739980c434eafd8b2101a64b5f2d9f46d2"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_a8ab6d24e1b39cfb",
+      "name": "atexecmodifypartitionunimcstored × 列转",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-30efa49896",
+        "DTS-TABLECMDS_DDL-b1db900d11"
+      ],
+      "signature": "054c281cecb2ed38fe87af7b8c367741bba0d45a8fec4494f89e650a40b6553b"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_b0caf3516557b6ca",
+      "name": "partkeyisfunc × 区键",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-a943dd7151",
+        "DTS-TABLECMDS_DDL-d0b229ec13"
+      ],
+      "signature": "0d5a5f350fc3599f2ef3d3c7caffdbdbde0871d8db56e08a23ea4c1206b0dca0"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_b9ce62616128a83a",
+      "name": "relpersistence_permanent × enable_recyclebin",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-8eeec8f530",
+        "DTS-TABLECMDS_DDL-d36f56fc40"
+      ],
+      "signature": "db343c765f4756afae5715f7782ff38ea9b5c4d493bab846c5b01d76eb62ef88"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_ba40033beee8114e",
+      "name": "attisdropped × attrnumber",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+        "DTS-TABLECMDS_DDL-36fa0a84fa"
+      ],
+      "signature": "5d56ee2c8b117cde1b2a288c4be8ea01d8a7a636e2fbae473dcf812f4e328f6b"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_bace869e601fd51b",
+      "name": "relationisindex × 分区",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-cdc368587d",
+        "DTS-TABLECMDS_DDL-10d71a23e4"
+      ],
+      "signature": "ed2b71fe94ac1ab66cafa02b6a0236c7d1a93bfae74f289af60ae6277e492c7c"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_bb509a6d235d54ae",
+      "name": "accessmethod × relationispartitioned",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-661811eb6c",
+        "DTS-TABLECMDS_DDL-2fc65f0f11"
+      ],
+      "signature": "681723e3b6b787599edfbed554fc1afadd2a0c72bd3419ce060711a650516218"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_c3ea868c5ddad63d",
+      "name": "indisunique × rd_index",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-1d06e514e5",
+        "DTS-TABLECMDS_DDL-8299f58521"
+      ],
+      "signature": "6d75f10be61939e2ad0be613de17cb9e99b75c4971710074046ec9874295932e"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_c5470a6fd0b0403a",
+      "name": "reindexrelation × reindex",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-1d06e514e5",
+        "DTS-TABLECMDS_DDL-863ac3619e"
+      ],
+      "signature": "0ad8329746719f3a2eefa5aae5acc8c303bccf2653bb6adb548ca97999a5f624"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_c8ca7439a8484908",
+      "name": "compress_type_none × 压缩",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-6e8f02f3cc",
+        "DTS-TABLECMDS_DDL-19e3f4caba"
+      ],
+      "signature": "fc69f98381512536bc00b1680d45113b7aae8fc210d5cd94c060ade16b007cde"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_e6990302135400be",
+      "name": "accesssharelock × heaptupleisvalid",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-127eefd7cc",
+        "DTS-TABLECMDS_DDL-ed85fbe832"
+      ],
+      "signature": "7fec5544f71323194a2ec99276713b57387dd87e53eb582b2cdc721d8553a6b2"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_f3f1a9baf69012c1",
+      "name": "conflict × errcode",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-2bc1b621c3",
+        "DTS-TABLECMDS_DDL-eef59c0735"
+      ],
+      "signature": "b7ff1dd835109a190777bb779f405376558872be88e6dd82384c3ad44ee71a46"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_f90e21c51538b631",
+      "name": "attrnumber × invalidoid",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+        "DTS-TABLECMDS_DDL-54a66623d6"
+      ],
+      "signature": "b163b75081b430e857d4449d788965c3d6b01c490792b3ea5f72e25438d3fd88"
+    },
+    {
+      "id": "tablecmds_ddl--discovered_f95456e61efad30a",
+      "name": "errcode_cache_lookup_failed × heaptupleisvalid",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-70be0dddf2",
+        "DTS-TABLECMDS_DDL-ed85fbe832"
+      ],
+      "signature": "a00e7782f8f64060737f346e380949b038cb879db25c7cea38b266d04a31d5a9"
+    },
+    {
+      "id": "threadpool--discovered_013d18479e0f3e3c",
+      "name": "sshandlestartupwhenreformstart × reform",
+      "domain": "threadpool",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-f8c51c94bd",
+        "DTS-THREADPOOL-57e758a4b2"
+      ],
+      "signature": "22759665f6562d652465d0ba78f4da446eb28df1a4745355c61f5ab8bee157b5"
+    },
+    {
+      "id": "threadpool--discovered_0f2e71139b9da0a2",
+      "name": "direction × 扫描",
+      "domain": "threadpool",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-d1fae9abb0",
+        "DTS-THREADPOOL-cee1cfe056"
+      ],
+      "signature": "01459dd593e720b241454610507ae7ff1763676a5812b4ab313a7c65d9e0bacc"
+    },
+    {
+      "id": "threadpool--discovered_6c7fe28b8b2f8b25",
+      "name": "initconfigurenamesint × 参数",
+      "domain": "threadpool",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-823c7bb891",
+        "DTS-THREADPOOL-584e63c382"
+      ],
+      "signature": "ccd22efd3765583d975c30263ff89d157777108e5ac36f86d5150b873e7d0595"
+    },
+    {
+      "id": "threadpool--discovered_912ab79d8d75dfe1",
+      "name": "beginreportinggucoptions × 连接",
+      "domain": "threadpool",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-88b2c2d648",
+        "DTS-THREADPOOL-826fa98ecd"
+      ],
+      "signature": "bc2c3317dc928ac3d6094df4c5513d7b915d1a14059f66f10a492fb031dfd7eb"
+    },
+    {
+      "id": "threadpool--discovered_9eb6e16a0353221c",
+      "name": "initconfigurenamesstring × shared_preload_libraries",
+      "domain": "threadpool",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-a90117c7ff",
+        "DTS-THREADPOOL-d2394b6c8a"
+      ],
+      "signature": "8ff67633e1d7c36f63d7b695419f2c8b07159a6a10377f13f97d67d2e933c9c8"
+    },
+    {
+      "id": "threadpool--discovered_d2f7b0dd7894e187",
+      "name": "has_equal_uservar × parser_cxt",
+      "domain": "threadpool",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-46ad779db7",
+        "DTS-THREADPOOL-d65e447034"
+      ],
+      "signature": "95d3784367bc95ebf500a52daa73434bb5f07ab51adab6ddf57fc462030e6a09"
+    },
+    {
+      "id": "threadpool--discovered_d584200f210720b2",
+      "name": "replace_config_value × audit_data_format",
+      "domain": "threadpool",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-eada31bc13",
+        "DTS-THREADPOOL-47c7468376"
+      ],
+      "signature": "f8e209f4d53d51f3d3f1a8349b9253e18a4ab414a1743facdbd5cfd1c00a8eb2"
+    },
+    {
+      "id": "threadpool--discovered_e3776cd98e6da239",
+      "name": "check_variable_value_info × 定义",
+      "domain": "threadpool",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-45d580b699",
+        "DTS-THREADPOOL-cab8b1b673"
+      ],
+      "signature": "05f6cdcca913e1c904ce3b7ad0069b2c355423d8209c5b2721a04a626b3bc36a"
+    },
+    {
+      "id": "threadpool--discovered_e7826491fd472e97",
+      "name": "sshandlestartupwhenreformstart × startup",
+      "domain": "threadpool",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-f8c51c94bd",
+        "DTS-THREADPOOL-57e758a4b2"
+      ],
+      "signature": "890cb525b05511bcb92b1b99f3faab2445c2080c3ac4a3db58b3f1eb2d65cbc5"
+    },
+    {
+      "id": "__global__--knl_context_init_and_session_isolation",
+      "name": "内核全局/线程/会话上下文初始化与复用隔离",
+      "domain": "__global__",
+      "support": 99,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-8e552868a4",
+        "DTS-THREADPOOL-570ba68b98",
+        "DTS-THREADPOOL-7df7d95e84",
+        "DTS-TABLECMDS_DDL-6391850ad2",
+        "DTS-DMS_ONDEMAND-0bc08be2ea",
+        "DTS-THREADPOOL-afa989e2d0",
+        "DTS-TABLECMDS_DDL-c33938eeb0",
+        "DTS-TABLECMDS_DDL-2a7d236a84",
+        "DTS-THREADPOOL-ec6f1aa2d5",
+        "DTS-THREADPOOL-a90117c7ff",
+        "DTS-THREADPOOL-f2ece59e68",
+        "DTS-THREADPOOL-5507d96ecd"
+      ],
+      "signature": "b3e8b34e4f92b5b7340c4feecaac6cae547c3c8314cf8d825cf191e004649d49"
+    },
+    {
+      "id": "__global__--dms_reform_failover_lifecycle",
+      "name": "资源池化 DMS Reform/Failover/Switchover 状态机与早退门控",
+      "domain": "__global__",
+      "support": 63,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-8e552868a4",
+        "DTS-THREADPOOL-37a0727e6e",
+        "DTS-TABLECMDS_DDL-1408a19b79",
+        "DTS-DMS_ONDEMAND-da29dc8618",
+        "DTS-DMS_ONDEMAND-0bc08be2ea",
+        "DTS-DMS_ONDEMAND-8a0af607ab",
+        "DTS-DMS_ONDEMAND-6db85b0a50",
+        "DTS-DMS_ONDEMAND-00e3773aef",
+        "DTS-THREADPOOL-a17d25668d",
+        "DTS-DMS_ONDEMAND-941ba20134",
+        "DTS-DMS_ONDEMAND-bcad338108",
+        "DTS-DMS_ONDEMAND-a7ed79f63e"
+      ],
+      "signature": "14f9cd7724b85eab82e6b6ca84d7295c933f0b0408e87176c5e1053c6713808c"
+    },
+    {
+      "id": "__global__--lock_and_resource_cleanup_on_exit",
+      "name": "异常退出/并发路径下的锁与内存资源释放及防重入",
+      "domain": "__global__",
+      "support": 56,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-2fa1ec6adb",
+        "DTS-THREADPOOL-570ba68b98",
+        "DTS-TABLECMDS_DDL-e3d4a7464e",
+        "DTS-DMS_ONDEMAND-fd8849bc9e",
+        "DTS-DMS_ONDEMAND-da29dc8618",
+        "DTS-DMS_ONDEMAND-0bc08be2ea",
+        "DTS-TABLECMDS_DDL-f719cef962",
+        "DTS-THREADPOOL-ec6f1aa2d5",
+        "DTS-THREADPOOL-5507d96ecd",
+        "DTS-THREADPOOL-37a0727e6e",
+        "DTS-TABLECMDS_DDL-6e8f02f3cc",
+        "DTS-THREADPOOL-46ad779db7"
+      ],
+      "signature": "603f55edccbcc0c6ce9b13be991a577ac055065130b20f2d72480619989633d6"
+    },
+    {
+      "id": "dms_ondemand--dms_reform_failover_lifecycle",
+      "name": "资源池化 DMS Reform/Failover/Switchover 状态机与早退门控",
+      "domain": "dms_ondemand",
+      "support": 54,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-8e552868a4",
+        "DTS-DMS_ONDEMAND-f8c51c94bd",
+        "DTS-DMS_ONDEMAND-da29dc8618",
+        "DTS-DMS_ONDEMAND-0bc08be2ea",
+        "DTS-DMS_ONDEMAND-37a0727e6e",
+        "DTS-DMS_ONDEMAND-8a0af607ab",
+        "DTS-DMS_ONDEMAND-6db85b0a50",
+        "DTS-DMS_ONDEMAND-00e3773aef",
+        "DTS-DMS_ONDEMAND-a17d25668d",
+        "DTS-DMS_ONDEMAND-941ba20134",
+        "DTS-DMS_ONDEMAND-bcad338108",
+        "DTS-DMS_ONDEMAND-a7ed79f63e"
+      ],
+      "signature": "1a027805b4615a5656621f5bd539632ca471d413d90c58b71e1f099fa8148986"
+    },
+    {
+      "id": "threadpool--knl_context_init_and_session_isolation",
+      "name": "内核全局/线程/会话上下文初始化与复用隔离",
+      "domain": "threadpool",
+      "support": 48,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-570ba68b98",
+        "DTS-THREADPOOL-7df7d95e84",
+        "DTS-THREADPOOL-afa989e2d0",
+        "DTS-THREADPOOL-ec6f1aa2d5",
+        "DTS-THREADPOOL-a90117c7ff",
+        "DTS-THREADPOOL-f2ece59e68",
+        "DTS-THREADPOOL-5507d96ecd",
+        "DTS-THREADPOOL-37a0727e6e",
+        "DTS-THREADPOOL-88b2c2d648",
+        "DTS-THREADPOOL-46ad779db7",
+        "DTS-THREADPOOL-38a7680cf9",
+        "DTS-THREADPOOL-d65e447034"
+      ],
+      "signature": "f06e36eec80565dcff9a3ca629b674e4ebfaf85b1b29af1659031b5bb3a8e098"
+    },
+    {
+      "id": "dms_ondemand--knl_context_init_and_session_isolation",
+      "name": "内核全局/线程/会话上下文初始化与复用隔离",
+      "domain": "dms_ondemand",
+      "support": 35,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-8e552868a4",
+        "DTS-DMS_ONDEMAND-f8c51c94bd",
+        "DTS-DMS_ONDEMAND-0bc08be2ea",
+        "DTS-DMS_ONDEMAND-37a0727e6e",
+        "DTS-DMS_ONDEMAND-8a0af607ab",
+        "DTS-DMS_ONDEMAND-a17d25668d",
+        "DTS-DMS_ONDEMAND-a50d8d4ec1",
+        "DTS-DMS_ONDEMAND-5d03dacca1",
+        "DTS-DMS_ONDEMAND-4a73c44359",
+        "DTS-DMS_ONDEMAND-3355d58398",
+        "DTS-DMS_ONDEMAND-2267325740",
+        "DTS-DMS_ONDEMAND-7ab22b602c"
+      ],
+      "signature": "289922cfea06f2d7c72da03ac692738c2d7573e19afca30c71d8e5ae0f2a345c"
+    },
+    {
+      "id": "threadpool--lock_and_resource_cleanup_on_exit",
+      "name": "异常退出/并发路径下的锁与内存资源释放及防重入",
+      "domain": "threadpool",
+      "support": 24,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-570ba68b98",
+        "DTS-THREADPOOL-c1a393d612",
+        "DTS-THREADPOOL-ec6f1aa2d5",
+        "DTS-THREADPOOL-5507d96ecd",
+        "DTS-THREADPOOL-37a0727e6e",
+        "DTS-THREADPOOL-46ad779db7",
+        "DTS-THREADPOOL-294812d0ea",
+        "DTS-THREADPOOL-45d580b699",
+        "DTS-THREADPOOL-b649bc8191",
+        "DTS-THREADPOOL-12f4b8ecdd",
+        "DTS-THREADPOOL-f2e9811864",
+        "DTS-THREADPOOL-57e758a4b2"
+      ],
+      "signature": "e75a2e33e60648176523d9bc3a1e7e5adc0892187ad0a0c1b417dbea5faeadea"
+    },
+    {
+      "id": "__global__--partition_and_storage_variant_dispatch",
+      "name": "分区/二级分区/段页式/列存多存储形态分支覆盖",
+      "domain": "__global__",
+      "support": 23,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-380abb0dea",
+        "DTS-THREADPOOL-37a0727e6e",
+        "DTS-TABLECMDS_DDL-1408a19b79",
+        "DTS-TABLECMDS_DDL-2fa1ec6adb",
+        "DTS-TABLECMDS_DDL-1d06e514e5",
+        "DTS-THREADPOOL-d65e447034",
+        "DTS-THREADPOOL-c7a059f94f",
+        "DTS-TABLECMDS_DDL-70be0dddf2",
+        "DTS-TABLECMDS_DDL-30efa49896",
+        "DTS-TABLECMDS_DDL-b1db900d11",
+        "DTS-TABLECMDS_DDL-54a66623d6",
+        "DTS-THREADPOOL-b649bc8191"
+      ],
+      "signature": "3b4bb53c23cfaf49557c033b9bdb1ea470eeb8a364d47fbddfad19f01ca25cfc"
+    },
+    {
+      "id": "dms_ondemand--lock_and_resource_cleanup_on_exit",
+      "name": "异常退出/并发路径下的锁与内存资源释放及防重入",
+      "domain": "dms_ondemand",
+      "support": 21,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-fd8849bc9e",
+        "DTS-DMS_ONDEMAND-ec7c7ce04a",
+        "DTS-DMS_ONDEMAND-da29dc8618",
+        "DTS-DMS_ONDEMAND-0bc08be2ea",
+        "DTS-DMS_ONDEMAND-37a0727e6e",
+        "DTS-DMS_ONDEMAND-c8dd02ac48",
+        "DTS-DMS_ONDEMAND-00e3773aef",
+        "DTS-DMS_ONDEMAND-298f2f656c",
+        "DTS-DMS_ONDEMAND-3355d58398",
+        "DTS-DMS_ONDEMAND-7ab22b602c",
+        "DTS-DMS_ONDEMAND-c36364b1ba",
+        "DTS-DMS_ONDEMAND-4e9893f926"
+      ],
+      "signature": "8f66d88ccf355a130a023f8c02d3481fd9a7955e26271dc0bf1228afde0b6f29"
+    },
+    {
+      "id": "tablecmds_ddl--knl_context_init_and_session_isolation",
+      "name": "内核全局/线程/会话上下文初始化与复用隔离",
+      "domain": "tablecmds_ddl",
+      "support": 21,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-6391850ad2",
+        "DTS-TABLECMDS_DDL-1408a19b79",
+        "DTS-TABLECMDS_DDL-c33938eeb0",
+        "DTS-TABLECMDS_DDL-2a7d236a84",
+        "DTS-TABLECMDS_DDL-661811eb6c",
+        "DTS-TABLECMDS_DDL-2fc65f0f11",
+        "DTS-TABLECMDS_DDL-30efa49896",
+        "DTS-TABLECMDS_DDL-b1db900d11",
+        "DTS-TABLECMDS_DDL-54a66623d6",
+        "DTS-TABLECMDS_DDL-e0a4925a79",
+        "DTS-TABLECMDS_DDL-8eeec8f530",
+        "DTS-TABLECMDS_DDL-b372df81e4"
+      ],
+      "signature": "1fc9ef76ed2090f8000e5529f7e5a93eb6d9d4764e2dae4e09a053f1b108a6c0"
+    },
+    {
+      "id": "__global__--compat_mode_semantic_branch",
+      "name": "A/B/D 兼容模式语义与初始化分支契约",
+      "domain": "__global__",
+      "support": 20,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-380abb0dea",
+        "DTS-THREADPOOL-570ba68b98",
+        "DTS-TABLECMDS_DDL-d0b229ec13",
+        "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+        "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+        "DTS-THREADPOOL-88b2c2d648",
+        "DTS-THREADPOOL-46ad779db7",
+        "DTS-THREADPOOL-c7a059f94f",
+        "DTS-TABLECMDS_DDL-7436e1cbef",
+        "DTS-TABLECMDS_DDL-7e8f72d08c",
+        "DTS-THREADPOOL-afacd6c03a",
+        "DTS-THREADPOOL-12f4b8ecdd"
+      ],
+      "signature": "37b472dabdde948f95c606fea8eadbcc8f44896b09e8da1450c4c894093d48ae"
+    },
+    {
+      "id": "__global__--catalog_metadata_and_cache_sync",
+      "name": "系统表元组修改、元数据重排与 Relcache/GSC 失效联动",
+      "domain": "__global__",
+      "support": 19,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+        "DTS-THREADPOOL-c7a059f94f",
+        "DTS-TABLECMDS_DDL-10d71a23e4",
+        "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+        "DTS-TABLECMDS_DDL-7436e1cbef",
+        "DTS-TABLECMDS_DDL-623efdb73e",
+        "DTS-TABLECMDS_DDL-127eefd7cc",
+        "DTS-TABLECMDS_DDL-54a66623d6",
+        "DTS-THREADPOOL-e6fa13aeb0",
+        "DTS-TABLECMDS_DDL-7e8f72d08c",
+        "DTS-TABLECMDS_DDL-4ebd232745",
+        "DTS-TABLECMDS_DDL-e0a4925a79"
+      ],
+      "signature": "70b3cdcc2a8d4b49cf0b5ee3a84bea131a01e8aed9ee773d51dd0facfd463668"
+    },
+    {
+      "id": "tablecmds_ddl--partition_and_storage_variant_dispatch",
+      "name": "分区/二级分区/段页式/列存多存储形态分支覆盖",
+      "domain": "tablecmds_ddl",
+      "support": 19,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-380abb0dea",
+        "DTS-TABLECMDS_DDL-1408a19b79",
+        "DTS-TABLECMDS_DDL-2fa1ec6adb",
+        "DTS-TABLECMDS_DDL-1d06e514e5",
+        "DTS-TABLECMDS_DDL-70be0dddf2",
+        "DTS-TABLECMDS_DDL-30efa49896",
+        "DTS-TABLECMDS_DDL-b1db900d11",
+        "DTS-TABLECMDS_DDL-54a66623d6",
+        "DTS-TABLECMDS_DDL-8eeec8f530",
+        "DTS-TABLECMDS_DDL-2bc1b621c3",
+        "DTS-TABLECMDS_DDL-19e3f4caba",
+        "DTS-TABLECMDS_DDL-3b19b4076c"
+      ],
+      "signature": "f863fffb3d49dd9d1cc805ac57c3095cd915f4354e52ee000b6e55d38721f03d"
+    },
+    {
+      "id": "threadpool--guc_callback_and_config_safety",
+      "name": "GUC 校验/赋值回调与配置文件更新安全",
+      "domain": "threadpool",
+      "support": 18,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-570ba68b98",
+        "DTS-THREADPOOL-7df7d95e84",
+        "DTS-THREADPOOL-a90117c7ff",
+        "DTS-THREADPOOL-f2ece59e68",
+        "DTS-THREADPOOL-88b2c2d648",
+        "DTS-THREADPOOL-38a7680cf9",
+        "DTS-THREADPOOL-d65e447034",
+        "DTS-THREADPOOL-294812d0ea",
+        "DTS-THREADPOOL-afacd6c03a",
+        "DTS-THREADPOOL-12f4b8ecdd",
+        "DTS-THREADPOOL-1bc47d2d91",
+        "DTS-THREADPOOL-823c7bb891"
+      ],
+      "signature": "16942f7b5e1ec658ed2ffb9fa302cb4fb614ea61c0db2abe2d21eaeae227391f"
+    },
+    {
+      "id": "tablecmds_ddl--catalog_metadata_and_cache_sync",
+      "name": "系统表元组修改、元数据重排与 Relcache/GSC 失效联动",
+      "domain": "tablecmds_ddl",
+      "support": 16,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+        "DTS-TABLECMDS_DDL-10d71a23e4",
+        "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+        "DTS-TABLECMDS_DDL-7436e1cbef",
+        "DTS-TABLECMDS_DDL-623efdb73e",
+        "DTS-TABLECMDS_DDL-127eefd7cc",
+        "DTS-TABLECMDS_DDL-54a66623d6",
+        "DTS-TABLECMDS_DDL-7e8f72d08c",
+        "DTS-TABLECMDS_DDL-4ebd232745",
+        "DTS-TABLECMDS_DDL-e0a4925a79",
+        "DTS-TABLECMDS_DDL-863ac3619e",
+        "DTS-TABLECMDS_DDL-7914224bb1"
+      ],
+      "signature": "7b427b907b978b698151944a77874eeca5fb4e0d94601d5cb6f62689ffaffc9c"
+    },
+    {
+      "id": "tablecmds_ddl--lock_and_resource_cleanup_on_exit",
+      "name": "异常退出/并发路径下的锁与内存资源释放及防重入",
+      "domain": "tablecmds_ddl",
+      "support": 12,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-2fa1ec6adb",
+        "DTS-TABLECMDS_DDL-e3d4a7464e",
+        "DTS-TABLECMDS_DDL-f719cef962",
+        "DTS-TABLECMDS_DDL-6e8f02f3cc",
+        "DTS-TABLECMDS_DDL-2fc65f0f11",
+        "DTS-TABLECMDS_DDL-30efa49896",
+        "DTS-TABLECMDS_DDL-127eefd7cc",
+        "DTS-TABLECMDS_DDL-c327145822",
+        "DTS-TABLECMDS_DDL-a943dd7151",
+        "DTS-TABLECMDS_DDL-ecfc504975",
+        "DTS-TABLECMDS_DDL-36fa0a84fa",
+        "DTS-TABLECMDS_DDL-cdc368587d"
+      ],
+      "signature": "7bde394cacc30b650daef3733948b9d22c61d7448dce8e405d604181c0539d54"
+    },
+    {
+      "id": "threadpool--compat_mode_semantic_branch",
+      "name": "A/B/D 兼容模式语义与初始化分支契约",
+      "domain": "threadpool",
+      "support": 12,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-570ba68b98",
+        "DTS-THREADPOOL-c1a393d612",
+        "DTS-THREADPOOL-88b2c2d648",
+        "DTS-THREADPOOL-46ad779db7",
+        "DTS-THREADPOOL-c7a059f94f",
+        "DTS-THREADPOOL-afacd6c03a",
+        "DTS-THREADPOOL-12f4b8ecdd",
+        "DTS-THREADPOOL-078cd82511",
+        "DTS-THREADPOOL-656e011efd",
+        "DTS-THREADPOOL-eada31bc13",
+        "DTS-THREADPOOL-5680cf8431",
+        "DTS-THREADPOOL-47c7468376"
+      ],
+      "signature": "e3ddcceda438d9567bde7449548fbd6420775df5705e3c567523b8e37e20b458"
+    },
+    {
+      "id": "threadpool--dms_reform_failover_lifecycle",
+      "name": "资源池化 DMS Reform/Failover/Switchover 状态机与早退门控",
+      "domain": "threadpool",
+      "support": 12,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-37a0727e6e",
+        "DTS-THREADPOOL-b0a69f6e9f",
+        "DTS-THREADPOOL-a17d25668d",
+        "DTS-THREADPOOL-4a73c44359",
+        "DTS-THREADPOOL-5160109b25",
+        "DTS-THREADPOOL-e0bf2f88f7",
+        "DTS-THREADPOOL-f8c51c94bd",
+        "DTS-THREADPOOL-65afd2923a",
+        "DTS-THREADPOOL-57e758a4b2",
+        "DTS-THREADPOOL-8be04df6ab",
+        "DTS-THREADPOOL-3651349b69",
+        "DTS-THREADPOOL-88d8d07346"
+      ],
+      "signature": "0f35c830ffaa540b66b2e8b4023d93647b11c4df6c0aaef24e2c7bbbc4b2b7c8"
+    },
+    {
+      "id": "tablecmds_ddl--compat_mode_semantic_branch",
+      "name": "A/B/D 兼容模式语义与初始化分支契约",
+      "domain": "tablecmds_ddl",
+      "support": 8,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-380abb0dea",
+        "DTS-TABLECMDS_DDL-d0b229ec13",
+        "DTS-TABLECMDS_DDL-ec4ebc1d2c",
+        "DTS-TABLECMDS_DDL-f6e7cfe2e9",
+        "DTS-TABLECMDS_DDL-7436e1cbef",
+        "DTS-TABLECMDS_DDL-7e8f72d08c",
+        "DTS-TABLECMDS_DDL-e0a4925a79",
+        "DTS-TABLECMDS_DDL-315df77d06"
+      ],
+      "signature": "d1682a8b16071b55252de14d9f99648d4ec15ffbe9dfba91203dbc78e51e5b78"
+    },
+    {
+      "id": "dms_ondemand--xlog_redo_block_coverage",
+      "name": "XLOG 与 Redo 块级解析覆盖",
+      "domain": "dms_ondemand",
+      "support": 7,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-DMS_ONDEMAND-a7ed79f63e",
+        "DTS-DMS_ONDEMAND-e1212c6170",
+        "DTS-DMS_ONDEMAND-3d9ec56119",
+        "DTS-DMS_ONDEMAND-41ca29ebd3",
+        "DTS-DMS_ONDEMAND-6bcb754afd",
+        "DTS-DMS_ONDEMAND-4da11ac9fb",
+        "DTS-DMS_ONDEMAND-3a1bd80a5b"
+      ],
+      "signature": "0dea2740cde143f9c6868967d3b32f186907dc4e60521916172a0aeb6a59733d"
+    },
+    {
+      "id": "threadpool--partition_and_storage_variant_dispatch",
+      "name": "分区/二级分区/段页式/列存多存储形态分支覆盖",
+      "domain": "threadpool",
+      "support": 4,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-37a0727e6e",
+        "DTS-THREADPOOL-b649bc8191",
+        "DTS-THREADPOOL-d65e447034",
+        "DTS-THREADPOOL-c7a059f94f"
+      ],
+      "signature": "db55fcaf52ea999f29b0cd39330297ac37292fdcd059612d83ee2d36798a7b5c"
+    },
+    {
+      "id": "tablecmds_ddl--dms_reform_failover_lifecycle",
+      "name": "资源池化 DMS Reform/Failover/Switchover 状态机与早退门控",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-c7608820e1",
+        "DTS-TABLECMDS_DDL-1408a19b79"
+      ],
+      "signature": "5fa2f5116419be3a3c2d93b9f81c4dad08ff10b78e97c386a55792a447576477"
+    },
+    {
+      "id": "tablecmds_ddl--expression_index_evaluation",
+      "name": "表达式索引的求值上下文",
+      "domain": "tablecmds_ddl",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-TABLECMDS_DDL-f719cef962",
+        "DTS-TABLECMDS_DDL-f6e7cfe2e9"
+      ],
+      "signature": "5b75541a864fd7b472e74d8775dc2a4bb35359b3e8cb30f946399a5518ed60cd"
+    },
+    {
+      "id": "threadpool--catalog_metadata_and_cache_sync",
+      "name": "系统表元组修改、元数据重排与 Relcache/GSC 失效联动",
+      "domain": "threadpool",
+      "support": 2,
+      "delta": 0,
+      "representative_ids": [
+        "DTS-THREADPOOL-c7a059f94f",
+        "DTS-THREADPOOL-e6fa13aeb0"
+      ],
+      "signature": "f5409a62e2f8c3a75fc6704c52295643a8e178c87f618deac1a2f6862d462ccc"
+    }
+  ]
+}

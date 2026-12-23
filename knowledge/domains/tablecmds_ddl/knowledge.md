@@ -1,65 +1,67 @@
 ---
 type: "DomainKnowledge"
 title: "L2 责任田知识 · tablecmds_ddl"
-description: "tablecmds_ddl 责任田知识（5 条约束，5 条测试配方，3 条误报豁免）。"
+description: "tablecmds_ddl 责任田知识（6 条约束，5 条测试配方，2 条误报豁免）。"
 tags:
   - "gaussdb"
   - "tier/l2-domain"
   - "domain/tablecmds_ddl"
-timestamp: "2026-12-23T08:07:30+00:00"
-schema_version: 1
+timestamp: "2026-12-23T09:13:42+00:00"
+schema_version: 5
 tier: "L2_domain"
 domain: "tablecmds_ddl"
-last_verified: "ed99bbde53"
-content_sha256: "c6e75b4898975185b3416457cc31f75f3fff9e7e89c6d30731a860f2732fc03c"
+last_verified: "ed99bbde5308942d4eb062e7a851bdb85dda902f"
+content_sha256: "83219d99e8cf6174ea6edee738d986731fe499c9f2b9bc6f8356f5289bf922fa"
 evidence_ids:
-  - "DTS-TABLECMDS_DDL-380abb0dea"
-  - "DTS-TABLECMDS_DDL-2fa1ec6adb"
-  - "DTS-TABLECMDS_DDL-6391850ad2"
-  - "DTS-TABLECMDS_DDL-ec4ebc1d2c"
-  - "DTS-TABLECMDS_DDL-f719cef962"
-  - "DTS-TABLECMDS_DDL-c33938eeb0"
-  - "DTS-TABLECMDS_DDL-2a7d236a84"
-  - "DTS-TABLECMDS_DDL-f6e7cfe2e9"
-  - "DTS-TABLECMDS_DDL-6e8f02f3cc"
-  - "DTS-TABLECMDS_DDL-1d06e514e5"
-  - "DTS-TABLECMDS_DDL-2fc65f0f11"
-  - "DTS-TABLECMDS_DDL-661811eb6c"
-  - "DTS-TABLECMDS_DDL-7436e1cbef"
-  - "DTS-TABLECMDS_DDL-70be0dddf2"
-  - "DTS-TABLECMDS_DDL-623efdb73e"
-  - "DTS-TABLECMDS_DDL-30efa49896"
-  - "DTS-TABLECMDS_DDL-b1db900d11"
-  - "DTS-TABLECMDS_DDL-127eefd7cc"
-  - "DTS-TABLECMDS_DDL-c327145822"
-  - "DTS-TABLECMDS_DDL-a943dd7151"
-  - "DTS-TABLECMDS_DDL-54a66623d6"
-  - "DTS-TABLECMDS_DDL-7e8f72d08c"
-  - "DTS-TABLECMDS_DDL-4ebd232745"
-  - "DTS-TABLECMDS_DDL-e0a4925a79"
-  - "DTS-TABLECMDS_DDL-8eeec8f530"
-  - "DTS-TABLECMDS_DDL-b372df81e4"
-  - "DTS-TABLECMDS_DDL-315df77d06"
-  - "DTS-TABLECMDS_DDL-2bc1b621c3"
-  - "DTS-TABLECMDS_DDL-d36f56fc40"
-  - "DTS-TABLECMDS_DDL-ecfc504975"
-  - "DTS-TABLECMDS_DDL-7914224bb1"
-  - "DTS-TABLECMDS_DDL-19e3f4caba"
-  - "DTS-TABLECMDS_DDL-863ac3619e"
-  - "DTS-TABLECMDS_DDL-d962c4bdb2"
-  - "DTS-TABLECMDS_DDL-3b19b4076c"
-  - "DTS-TABLECMDS_DDL-d683bcb5b4"
-  - "DTS-TABLECMDS_DDL-c7608820e1"
-  - "DTS-TABLECMDS_DDL-97e9e6ae66"
-  - "DTS-TABLECMDS_DDL-36fa0a84fa"
-  - "DTS-TABLECMDS_DDL-cdc368587d"
-  - "DTS-TABLECMDS_DDL-10d71a23e4"
-  - "DTS-TABLECMDS_DDL-8aa54693d5"
   - "DTS-TABLECMDS_DDL-084dc95144"
-  - "DTS-TABLECMDS_DDL-e3d4a7464e"
+  - "DTS-TABLECMDS_DDL-0da2e04438"
+  - "DTS-TABLECMDS_DDL-10d71a23e4"
+  - "DTS-TABLECMDS_DDL-127eefd7cc"
   - "DTS-TABLECMDS_DDL-1408a19b79"
+  - "DTS-TABLECMDS_DDL-19e3f4caba"
+  - "DTS-TABLECMDS_DDL-1d06e514e5"
+  - "DTS-TABLECMDS_DDL-2a7d236a84"
+  - "DTS-TABLECMDS_DDL-2bc1b621c3"
+  - "DTS-TABLECMDS_DDL-2fa1ec6adb"
+  - "DTS-TABLECMDS_DDL-2fc65f0f11"
+  - "DTS-TABLECMDS_DDL-30efa49896"
+  - "DTS-TABLECMDS_DDL-315df77d06"
+  - "DTS-TABLECMDS_DDL-36fa0a84fa"
+  - "DTS-TABLECMDS_DDL-380abb0dea"
+  - "DTS-TABLECMDS_DDL-3b19b4076c"
+  - "DTS-TABLECMDS_DDL-4ebd232745"
+  - "DTS-TABLECMDS_DDL-54a66623d6"
+  - "DTS-TABLECMDS_DDL-623efdb73e"
+  - "DTS-TABLECMDS_DDL-6391850ad2"
+  - "DTS-TABLECMDS_DDL-661811eb6c"
+  - "DTS-TABLECMDS_DDL-6e8f02f3cc"
+  - "DTS-TABLECMDS_DDL-70be0dddf2"
+  - "DTS-TABLECMDS_DDL-7436e1cbef"
+  - "DTS-TABLECMDS_DDL-7914224bb1"
+  - "DTS-TABLECMDS_DDL-7e8f72d08c"
+  - "DTS-TABLECMDS_DDL-863ac3619e"
+  - "DTS-TABLECMDS_DDL-8919fa77c6"
+  - "DTS-TABLECMDS_DDL-8aa54693d5"
+  - "DTS-TABLECMDS_DDL-8eeec8f530"
+  - "DTS-TABLECMDS_DDL-97e9e6ae66"
+  - "DTS-TABLECMDS_DDL-a943dd7151"
+  - "DTS-TABLECMDS_DDL-b1db900d11"
+  - "DTS-TABLECMDS_DDL-b372df81e4"
+  - "DTS-TABLECMDS_DDL-c327145822"
+  - "DTS-TABLECMDS_DDL-c33938eeb0"
+  - "DTS-TABLECMDS_DDL-c7608820e1"
+  - "DTS-TABLECMDS_DDL-cdc368587d"
   - "DTS-TABLECMDS_DDL-d0b229ec13"
-synthesis_meta: {"batch_count": 3, "batch_size": 20, "duration_ms": 316858, "model_usage": {"deepseek-v4.1-flash[1m]": {"cacheCreationInputTokens": 0, "cacheReadInputTokens": 384, "canonicalModel": "deepseek-v4.1-flash[1m]", "contextWindow": 1000000, "costBasis": "unknown", "costUSD": 0.33918700000000007, "inputTokens": 14214, "maxOutputTokens": 32000, "outputTokens": 10717, "provider": "firstParty", "thinkingTokens": 0, "webSearchRequests": 0}}, "rejected_non_learnable": 14, "source": "llm_runner_batched:default", "total_cost_usd": 1.841307, "total_evidence": 60, "truncated_count": 0, "usage": {"cache_creation": {"ephemeral_1h_input_tokens": 0, "ephemeral_5m_input_tokens": 0}, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 384, "fallback_credit": null, "inference_geo": "", "input_tokens": 14214, "iterations": [], "output_tokens": 10717, "output_tokens_details": {"thinking_tokens": 0}, "server_tool_use": {"web_fetch_requests": 0, "web_search_requests": 0}, "service_tier": "standard", "speed": "standard"}, "used_evidence": 46}
+  - "DTS-TABLECMDS_DDL-d36f56fc40"
+  - "DTS-TABLECMDS_DDL-d683bcb5b4"
+  - "DTS-TABLECMDS_DDL-d962c4bdb2"
+  - "DTS-TABLECMDS_DDL-e0a4925a79"
+  - "DTS-TABLECMDS_DDL-e3d4a7464e"
+  - "DTS-TABLECMDS_DDL-ec4ebc1d2c"
+  - "DTS-TABLECMDS_DDL-ecfc504975"
+  - "DTS-TABLECMDS_DDL-f6e7cfe2e9"
+  - "DTS-TABLECMDS_DDL-f719cef962"
+synthesis_meta: {"batch_count": 3, "batch_size": 20, "duration_ms": 316858, "evidence_hashes": {"DTS-TABLECMDS_DDL-0da2e04438": "19632b25960b2dab04d675bd4dd3915b74a28b1024267ab9f3065e73bd8ca769", "DTS-TABLECMDS_DDL-8919fa77c6": "5b56e62336983ab5ca48f1a73c68be2e80356848e608093f97a25158050c0799"}, "latest_update": "reviewed_pattern", "model_usage": {"deepseek-v4.1-flash[1m]": {"cacheCreationInputTokens": 0, "cacheReadInputTokens": 384, "canonicalModel": "deepseek-v4.1-flash[1m]", "contextWindow": 1000000, "costBasis": "unknown", "costUSD": 0.33918700000000007, "inputTokens": 14214, "maxOutputTokens": 32000, "outputTokens": 10717, "provider": "firstParty", "thinkingTokens": 0, "webSearchRequests": 0}}, "rejected_non_learnable": 14, "source": "llm_runner_batched:default", "total_cost_usd": 1.841307, "total_evidence": 60, "truncated_count": 0, "usage": {"cache_creation": {"ephemeral_1h_input_tokens": 0, "ephemeral_5m_input_tokens": 0}, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 384, "fallback_credit": null, "inference_geo": "", "input_tokens": 14214, "iterations": [], "output_tokens": 10717, "output_tokens_details": {"thinking_tokens": 0}, "server_tool_use": {"web_fetch_requests": 0, "web_search_requests": 0}, "service_tier": "standard", "speed": "standard"}, "used_evidence": 46}
 ---
 
 # L2 责任田知识 · tablecmds_ddl
@@ -130,6 +132,18 @@ synthesis_meta: {"batch_count": 3, "batch_size": 20, "duration_ms": 316858, "mod
 - **见证**：`src/common/backend/catalog/index.cpp:5368 reindex_index`
 - **证据**：DTS-TABLECMDS_DDL-ecfc504975, DTS-TABLECMDS_DDL-863ac3619e, DTS-TABLECMDS_DDL-8aa54693d5, DTS-TABLECMDS_DDL-e3d4a7464e
 
+### [DOM-50b23be649942e] 分区索引重建与交换需要分别核对锁对象和锁模式
+- **模式键**：`discovered_476eec42f59dbbc2`
+- **路径**：`src/common/backend/catalog/index.cpp`
+- **符号**：`index_concurrently_part_swap, reindex_index`
+- **改动触发点**：修改按分区重建索引的入口，或调整并发重建中新旧索引分区的交换过程。
+- **联动/约束**：按分区重建时，父表和目标索引都要防止与并发删除发生冲突。并发重建的交换阶段还要同时保护新旧父索引及各自的索引分区，直到交换所需的目录操作受锁保护。
+- **自检清单**：检查 reindex_index 中 indexPartId 有效时父表和目标索引均使用 ShareUpdateExclusiveLock。检查 index_concurrently_part_swap 在交换前对新旧父索引和新旧索引分区都取得 AccessExclusiveLock。改动锁模式时分别验证并发删除和写入。
+- **豁免/边界（防误报）**：普通整索引重建、临时表并行截断有独立的锁分支。交换阶段的排他锁要求不适用于并发重建的所有阶段。
+- **历史佐证（仅作示例）**：历史修复分别涉及分区重建与并发删除交错，以及新旧分区交换与 INSERT 交错。
+- **见证**：`src/common/backend/catalog/index.cpp:2007 index_concurrently_part_swap`
+- **证据**：DTS-TABLECMDS_DDL-0da2e04438, DTS-TABLECMDS_DDL-8919fa77c6
+
 ## 高危自测/回归场景清单（Test / Self-Check）
 
 ### [TST-TABL-001] segment_page + enable_recyclebin + limited tablespace + compression + interval/range/list partition
@@ -138,13 +152,6 @@ synthesis_meta: {"batch_count": 3, "batch_size": 20, "duration_ms": 316858, "mod
 - **边界构造**：astore 永久行存表、带 compresstype 的段页式表、默认表空间与各分区显式有限表空间、ALTER SET TABLESPACE 到有限/无限表空间。
 - **判定预言机 (`oracle`)**：非法组合在元数据写入/数据拷贝前报错且无残留；允许组合创建成功，分区与主表 storage_type/表空间一致，无 core。
 - **证据**：DTS-TABLECMDS_DDL-8eeec8f530, DTS-TABLECMDS_DDL-d36f56fc40, DTS-TABLECMDS_DDL-19e3f4caba, DTS-TABLECMDS_DDL-3b19b4076c, DTS-TABLECMDS_DDL-d683bcb5b4, DTS-TABLECMDS_DDL-c7608820e1, DTS-TABLECMDS_DDL-2bc1b621c3
-
-### [TST-TABL-002] ha:dms_shared_storage × storage:segment_page × inplace_upgrade/initdb
-- **通道 (`runtime_lane`)**：`单节点 + DMS 共享存储 + 就地升级/initdb 重建系统表`
-- **前置条件**：开启 ENABLE_DMS 与 EnableInitDBSegment，分别处于 initdb 与 IsInplaceUpgrade 会话态，准备普通表、UNLOGGED 表、分区表与系统表重建。
-- **边界构造**：relpersistence=unlogged/permanent；storage_type 显式指定与默认；分区/子分区建表；升级模式下 DMS 强校验触发边界。
-- **判定预言机 (`oracle`)**：initdb 与升级场景均落为段页式持久化存储且不报“不支持 segment storage”；普通模式仍严格执行 DMS 存储类型校验。
-- **证据**：DTS-TABLECMDS_DDL-1408a19b79, DTS-TABLECMDS_DDL-d0b229ec13
 
 ### [TST-TABL-003] column FIRST/AFTER + dropped column + view join + statistics + trigger/RLS + rewrite error/SPI recovery
 - **通道 (`runtime_lane`)**：`普通 DDL 与视图/规则解析路径（含 dolphin 兼容开关），以及正常与注入错误的重写/SPI 路径`
@@ -167,11 +174,17 @@ synthesis_meta: {"batch_count": 3, "batch_size": 20, "duration_ms": 316858, "mod
 - **判定预言机 (`oracle`)**：ADD PARTITION 成功且 pg_get_tabledef 返回可重新执行的完整定义，不出现未知错误；反解析不崩溃，auto_explain 输出脱敏后的分隔符，视图定义可重新执行。
 - **证据**：DTS-TABLECMDS_DDL-d0b229ec13, DTS-TABLECMDS_DDL-8aa54693d5
 
+### [TST-f0524b57a49b35] 分区索引重建 × 并发删除或写入
+- **通道 (`runtime_lane`)**：`双会话，带本地索引的分区表`
+- **前置条件**：使用支持对应并发操作的版本。准备两份相同的单层分区表和可用的本地索引，记录已有数据。
+- **边界构造**：第一组交错执行 REINDEX INDEX PARTITION 和 DROP INDEX CONCURRENTLY。第二组在 REINDEX CONCURRENTLY 交换索引分区前后向目标分区 INSERT 并提交。保留串行执行作为对照。
+- **判定预言机 (`oracle`)**：两组均不得导致进程异常退出。允许符合锁语义的等待或报错。事务结束后目录中不得出现悬空索引引用。写入组确认执行计划实际使用目标索引，再比较索引扫描与顺序扫描的已提交行。
+- **模式键**：`discovered_476eec42f59dbbc2`
+- **证据**：DTS-TABLECMDS_DDL-0da2e04438, DTS-TABLECMDS_DDL-8919fa77c6
+
 ## 反直觉禁忌 & 不可动设计（Why-Not / Exclusions）
 
 - **[EXC-TABL-001] Why-Not：不得清除 dropped 列占位或让规则反解析拒绝 dropped 列**：删除列后 pg_attribute 仍保留 attisdropped 占位以维持后续 attnum 稳定，视图/规则可能仍引用旧 attnum；ruleutils/parse_relation 通过 allowDropped 读取占位名是避免依赖查询 core 的必要设计，重构时不能把 dropped 列当作无效元数据删除或一律拒绝。
   - **证据**：DTS-TABLECMDS_DDL-36fa0a84fa, DTS-TABLECMDS_DDL-97e9e6ae66
 - **[EXC-TABL-002] Why-Not：pg_index 元组改写不得复用 pg_class 的 Natts/数组布局**：pg_index 与 pg_class 是不同宽度的系统目录，Datum/null/replaces 数组必须与目标目录 Natts 对齐；把 pg_class 布局复用到 pg_index 的索引状态更新（replica identity、visible）会造成栈写坏或断言，不能因字段相似而共用模板。
   - **证据**：DTS-TABLECMDS_DDL-7e8f72d08c, DTS-TABLECMDS_DDL-4ebd232745
-- **[EXC-TABL-003] Why-Not：就地升级期间不得对 DMS 走普通建表的存储强校验**：共享存储升级重建系统表时必须允许持久化段页式对象并绕过常规 DMS 行列存限制；把该豁免当作临时补丁删除会导致升级重建直接失败，看起来“不一致”的豁免实际是升级状态机的必要分支。
-  - **证据**：DTS-TABLECMDS_DDL-1408a19b79, DTS-TABLECMDS_DDL-d0b229ec13

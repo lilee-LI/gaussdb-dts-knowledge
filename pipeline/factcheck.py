@@ -101,7 +101,7 @@ def build_factcheck_bundle(
     """Build a self-contained Skeptic fact-check prompt with real diffs + HEAD source windows."""
     kdir = knowledge_dir or common.KNOWLEDGE_DIR
     doc = okf.load_knowledge_pack(pack_path)
-    items = list(doc.get("items") or [])
+    items = [it for section in ("items", "test_recipes", "exclusions") for it in doc.get(section, [])]
     ev_index = _load_all_evidence_index(kdir)
 
     blocks: list[str] = []
@@ -129,6 +129,7 @@ def build_factcheck_bundle(
         head_ctx = _read_head_window(repo, str(it.get("witness") or ""))
         blocks.append(
             f"### RULE [{rid}] {it.get('title', '')}\n"
+            f"- recipe_or_exclusion: {json.dumps({k: it[k] for k in ('feature_combo','preconditions','runtime_lane','boundary_inputs','oracle','rationale') if k in it}, ensure_ascii=False)}\n"
             f"- category: {it.get('category', '')}\n"
             f"- pattern_key: {it.get('pattern_key', '')}\n"
             f"- paths: {', '.join(it.get('paths') or [])}\n"
@@ -167,7 +168,7 @@ def apply_factcheck_verdicts(
     """Evaluate Skeptic verdicts against a pack and optionally prune REJECTed rules."""
     kdir = knowledge_dir or common.KNOWLEDGE_DIR
     doc = okf.load_knowledge_pack(pack_path)
-    items = list(doc.get("items") or [])
+    items = [it for section in ("items", "test_recipes", "exclusions") for it in doc.get(section, [])]
     by_id: dict[str, dict[str, Any]] = {}
     for v in verdicts_doc.get("verdicts") or []:
         if isinstance(v, dict) and v.get("id"):
@@ -197,7 +198,9 @@ def apply_factcheck_verdicts(
         rej_set = {r["id"] for r in rejected}
         kept = [it for it in items if str(it.get("id") or "") not in rej_set]
         pruned_ids = sorted(rej_set)
-        doc["items"] = kept
+        for section in ("items", "test_recipes", "exclusions"):
+            if section in doc:
+                doc[section] = [it for it in doc[section] if it["id"] not in rej_set]
         doc["content_sha256"] = common.sha256_text(json.dumps(kept, sort_keys=True, ensure_ascii=False))
         okf.write_okf_pack(pack_path, doc)
         okf.rebuild_okf_indexes(kdir)

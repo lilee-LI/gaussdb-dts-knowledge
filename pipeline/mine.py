@@ -1,15 +1,4 @@
-#!/usr/bin/env python3
-"""Big-Data Statistical Mining Engine for Historical DTS Cold-Start (0 LLM calls).
-
-Designed to scale to 20,000+ historical DTS tickets without dumping raw records
-into an LLM context window. Computes four objective statistical structures from
-cleaned, learnable incidents:
-1. File/directory co-change coupling graph (Support & directional Confidence).
-2. File & function defect hotspot rankings (objectively selects L3 core files).
-3. Orthogonal Feature x Feature failure co-occurrence matrix (self-test radar).
-4. Per-pattern clusters with representative A-grade sampling for targeted synthesis.
-"""
-
+"""Incident-level statistics. Co-occurrence suggests investigation, never causation."""
 from __future__ import annotations
 
 import argparse
@@ -22,10 +11,9 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import clean  # noqa: E402
 import cluster  # noqa: E402
 import common  # noqa: E402
-import extract  # noqa: E402
+import incidents  # noqa: E402
 
 FEATURE_TAG_PATTERNS: dict[str, list[str]] = {
     "compat:B_format": [r"\bB_FORMAT\b", r"b_format", r"dolphin", r"B库", r"B 模式", r"mysql"],
@@ -48,301 +36,248 @@ FEATURE_TAG_PATTERNS: dict[str, list[str]] = {
 }
 
 
-def extract_feature_tags(record: dict[str, Any]) -> list[str]:
-    hay = "\n".join([
-        str(record.get("title") or ""),
-        str(record.get("symptom") or ""),
-        str(record.get("trigger_conditions") or ""),
-        str(record.get("dev_rca") or ""),
-        " ".join(record.get("files") or []),
-        " ".join(record.get("functions") or []),
-        " ".join(record.get("symbols") or []),
-    ])
-    tags: list[str] = []
-    for tag, pats in FEATURE_TAG_PATTERNS.items():
-        if any(re.search(p, hay, re.IGNORECASE) for p in pats):
-            tags.append(tag)
-    return sorted(tags)
+
+_TAGS = {t: re.compile("|".join(ps), re.I) for t, ps in FEATURE_TAG_PATTERNS.items()}
 
 
-def sample_representatives(
-    records: list[dict[str, Any]],
-    *,
-    max_samples: int = 12,
-) -> list[dict[str, Any]]:
-    """Select diverse, high-signal representative incidents from a large cluster.
+def feature_sources(record):
+    """Separate explicit scenario descriptions, code markers and path-only hints."""
+    sources = {
+        "scenario": " ".join(str(record.get(k) or "") for k in
+                             ("title", "ticket_title", "symptom", "trigger_conditions", "repro", "dev_rca", "mechanism")),
+        "code": " ".join((record.get("functions") or []) + (record.get("symbols") or [])),
+        "path": " ".join(record.get("files") or []),
+    }
+    return {src: {tag for tag, regex in _TAGS.items() if regex.search(text)}
+            for src, text in sources.items()}
 
-    Priority:
-    1. A-grade `ticket_enriched` records over `commit_only`.
-    2. Maximize distinct touched functions (avoid picking 10 commits on the same function).
-    3. Spread chronologically (newest + earliest + middle).
-    """
-    if len(records) <= max_samples:
-        return list(records)
 
-    ranked = sorted(
-        records,
-        key=lambda r: (
-            0 if r.get("source_quality") == "ticket_enriched" else 1,
-            str(r.get("commit_date") or ""),
-            str(r.get("id") or ""),
-        ),
-    )
-    picked: list[dict[str, Any]] = []
-    picked_ids: set[str] = set()
-    seen_funcs: set[str] = set()
+def extract_feature_tags(record):
+    return sorted(feature_sources(record)["scenario"])
 
-    # Pass 1: pick records introducing unseen functions
-    for r in ranked:
-        if len(picked) >= max_samples:
-            break
-        rfuncs = {fn.lower() for fn in (r.get("functions") or []) if fn}
-        if not rfuncs or not (rfuncs <= seen_funcs):
+
+def sample_representatives(records, *, max_samples=12, priority=()):
+    """Sample independent cases, covering new evidence, dates and different contexts."""
+    if max_samples < 1:
+        return []
+    priority = set(priority)
+    if any("incident_id" not in r for r in records):
+        records = incidents.annotate(records)
+    def quality(r):
+        return (r["incident_id"] in priority, bool(r.get("dev_rca")),
+                r.get("source_quality") == "ticket_enriched", bool(r.get("diff_excerpt")),
+                r.get("commit_date") or "", r["id"])
+    ranked = sorted(records, key=quality, reverse=True)
+    picked, ids, covered = [], set(), set()
+    def facets(r):
+        return {("domain", r.get("domain")), ("version", r.get("version")),
+                ("year", (r.get("commit_date") or "")[:4]), ("severity", r.get("severity")),
+                ("test_gap", r.get("test_gap")), ("mechanism", r.get("mechanism")),
+                *(("function", f) for f in (r.get("functions") or []))}
+    def take(r):
+        if len(picked) < max_samples and r["incident_id"] not in ids:
             picked.append(r)
-            picked_ids.add(str(r["id"]))
-            seen_funcs |= rfuncs
-
-    # Pass 2: fill remaining slots evenly across remaining records
-    remaining = [r for r in ranked if str(r["id"]) not in picked_ids]
-    if remaining and len(picked) < max_samples:
-        need = max_samples - len(picked)
-        step = max(1, len(remaining) // need)
-        for r in remaining[::step]:
-            if len(picked) >= max_samples:
+            ids.add(r["incident_id"])
+            covered.update(facets(r))
+    if ranked:
+        take(ranked[0])
+        # Reserve a slot for a different domain on cross-domain candidates.
+        for r in ranked:
+            if r.get("domain") != ranked[0].get("domain") and r["incident_id"] not in ids:
+                take(r)
                 break
-            picked.append(r)
-            picked_ids.add(str(r["id"]))
-
+        for r in ranked:
+            if r["incident_id"] in priority and len(picked) < max(1, max_samples // 2):
+                take(r)
+        dated = [r for r in ranked if r.get("commit_date")]
+        if dated:
+            take(max(dated, key=lambda r: r["commit_date"]))
+            take(min(dated, key=lambda r: r["commit_date"]))
+    for r in ranked:
+        if len(picked) == max_samples:
+            break
+        if facets(r) - covered:
+            take(r)
+    for r in ranked:
+        if len(picked) == max_samples:
+            break
+        take(r)
     return picked
 
 
-def mine_statistics(
-    *,
-    knowledge_dir: Path | None = None,
-    config_dir: Path | None = None,
-    min_cochange_support: int = 2,
-    min_hotspot_count: int = 3,
-    min_feature_pair_support: int = 3,
-    max_samples_per_cluster: int = 12,
-) -> dict[str, Any]:
-    """Run full statistical mining over all cleaned, learnable evidence records (0 LLM calls)."""
+def ticket_profile(groups):
+    """Count explicit facts once per incident per value. No inferred RCA or outcome."""
+    fields = ("version", "severity", "trigger_conditions", "repro", "dev_rca", "mechanism",
+              "fix_shape", "test_gap", "expected_result", "actual_result")
+    populated = dict.fromkeys(fields, 0)
+    frequencies = {key: collections.Counter() for key in fields}
+    for rows in groups.values():
+        for key in fields:
+            values = {" ".join(str(r[key]).split()) for r in rows if r.get(key)}
+            values.discard("")
+            if values:
+                populated[key] += 1
+                frequencies[key].update(sorted(values))
+    repeated = {k: [{"value": val[:180], "incidents": count}
+                    for val, count in sorted(c.items(), key=lambda p: (-p[1], p[0]))[:10] if count >= 2]
+                for k, c in frequencies.items()}
+    return {"with_field": populated, "repeated_values": repeated}
+
+
+def _scope(rows, support, feature_min, hotspot_min, scope):
+    """Use the same population for both numerators and denominators."""
+    groups = incidents.group(rows)
+    files, functions, pairs, features, combos = (collections.Counter() for _ in range(5))
+    domains, pair_domains, combo_domains = (collections.defaultdict(set) for _ in range(3))
+    code_tags, path_tags = collections.Counter(), collections.Counter()
+    oversized = 0
+    for cases in groups.values():
+        touched, cochanged, funcs, tags, together, code, paths = (set() for _ in range(7))
+        for r in cases:
+            dom = r["domain"]
+            fs = {p.replace("\\", "/").lstrip("./") for p in r.get("files", []) if p}
+            touched.update(fs)
+            for f in fs:
+                domains[f].add(dom)
+            if len(fs) <= 64:
+                for pair in itertools.combinations(sorted(fs), 2):
+                    cochanged.add(pair)
+                    pair_domains[pair].add(dom)
+            else:
+                oversized += 1
+            funcs.update(r.get("functions") or [])
+            src = r["_features"]
+            tags.update(src["scenario"])
+            code.update(src["code"])
+            paths.update(src["path"])
+            for pair in itertools.combinations(sorted(src["scenario"]), 2):
+                if pair[0].split(":")[0] != pair[1].split(":")[0]:
+                    together.add(pair)
+                    combo_domains[pair].add(dom)
+        files.update(sorted(touched))
+        functions.update(sorted(funcs))
+        pairs.update(sorted(cochanged))
+        features.update(sorted(tags))
+        combos.update(sorted(together))
+        code_tags.update(sorted(code - tags))
+        path_tags.update(sorted(paths - code - tags))
+
+    def ranked(counter):
+        return sorted(counter.items(), key=lambda item: (-item[1], item[0]))
+
+    couplings = [{"file_a": a, "file_b": b, "support": n,
+                  "a_count": files[a], "b_count": files[b],
+                  "conf_a_to_b": round(n / files[a], 3), "conf_b_to_a": round(n / files[b], 3),
+                  "lift": round(n * len(groups) / (files[a] * files[b]), 3),
+                  "domains": sorted(pair_domains[(a, b)])}
+                 for (a, b), n in ranked(pairs) if n >= support]
+    matrix = [{"feature_a": a, "feature_b": b, "support": n,
+               "domains": sorted(combo_domains[(a, b)]),
+               "lift": round(n * len(groups) / (features[a] * features[b]), 3)}
+              for (a, b), n in ranked(combos) if n >= feature_min]
+    return {"scope": scope, "independent_incidents": len(groups), "oversized_rows_excluded_from_pairs": oversized,
+            "ticket_profile": ticket_profile(groups),
+            "co_change_couplings": couplings, "feature_matrix": matrix,
+            "code_only_signals": dict(code_tags), "path_only_signals": dict(path_tags),
+            "file_hotspots": [{"file": f, "dts_count": n, "domains": sorted(domains[f]),
+                               "l3_candidate": n >= hotspot_min} for f, n in ranked(files)[:25]],
+            "function_hotspots": [{"function": f, "dts_count": n} for f, n in ranked(functions)[:25]]}
+
+
+def mine_statistics(*, knowledge_dir=None, config_dir=None, min_cochange_support=2, min_hotspot_count=3,
+                    min_feature_pair_support=3, max_samples_per_cluster=12, pool=None, clusters_doc=None):
     kdir = knowledge_dir or common.KNOWLEDGE_DIR
-    ev_dir = kdir / "evidence"
+    pool = pool if pool is not None else cluster.load_pool(kdir, config_dir)
+    raw, kept, rejected = pool
+    if clusters_doc is None:
+        clusters_doc, _ = cluster.build_clusters(knowledge_dir=kdir, config_dir=config_dir, pool=pool)
+    by_domain = collections.defaultdict(list)
+    index = {}
+    for r in kept:
+        index[r["id"]] = r
+        by_domain[r["domain"]].append(dict(r, _features=feature_sources(r)))
 
-    raw_total = 0
-    rejected_total = 0
-    learnable_by_commit: dict[str, dict[str, Any]] = {}
-    learnable_by_domain: dict[str, list[dict[str, Any]]] = {}
+    def stats(rows, name):
+        return _scope(rows, min_cochange_support, min_feature_pair_support, min_hotspot_count, name)
+    local = {d: stats(rows, d) for d, rows in by_domain.items()}
+    overall = stats([r for group in by_domain.values() for r in group], "all")
+    enriched = {r["incident_id"] for r in kept if r.get("source_quality") == "ticket_enriched"}
 
-    if ev_dir.is_dir():
-        for ep in sorted(ev_dir.glob("*.jsonl")):
-            rows = extract.load_evidence(ep)
-            raw_total += len(rows)
-            kept, rej = clean.filter_evidence_records(rows, config_dir=config_dir)
-            rejected_total += len(rej)
-            learnable_by_domain[ep.stem] = kept
-            for r in kept:
-                sha = (r.get("commits") or [str(r.get("id"))])[0][:10].lower()
-                if sha not in learnable_by_commit or r.get("source_quality") == "ticket_enriched":
-                    rec_copy = dict(r)
-                    rec_copy.setdefault("domain", ep.stem)
-                    learnable_by_commit[sha] = rec_copy
-
-    unique_records = list(learnable_by_commit.values())
-    grade_a = sum(1 for r in unique_records if r.get("source_quality") == "ticket_enriched")
-
-    # 1. File co-change coupling graph (Support & directional Confidence)
-    file_counts: collections.Counter[str] = collections.Counter()
-    pair_counts: collections.Counter[tuple[str, str]] = collections.Counter()
-    func_counts: collections.Counter[str] = collections.Counter()
-    file_domains: dict[str, set[str]] = collections.defaultdict(set)
-
-    for r in unique_records:
-        dom = str(r.get("domain") or "")
-        files = sorted({f.replace("\\", "/").lstrip("./") for f in (r.get("files") or []) if f})
-        for f in files:
-            file_counts[f] += 1
-            if dom:
-                file_domains[f].add(dom)
-        for a, b in itertools.combinations(files, 2):
-            pair_counts[(a, b)] += 1
-        for fn in sorted({str(x).strip() for x in (r.get("functions") or []) if str(x).strip()}):
-            func_counts[fn] += 1
-
-    couplings: list[dict[str, Any]] = []
-    for (fa, fb), sup in pair_counts.most_common():
-        if sup < min_cochange_support:
-            continue
-        conf_a_to_b = round(sup / max(1, file_counts[fa]), 3)
-        conf_b_to_a = round(sup / max(1, file_counts[fb]), 3)
-        couplings.append({
-            "file_a": fa,
-            "file_b": fb,
-            "support": sup,
-            "conf_a_to_b": conf_a_to_b,
-            "conf_b_to_a": conf_b_to_a,
-            "domains": sorted(file_domains[fa] | file_domains[fb]),
-        })
-
-    # 2. File & function defect hotspot rankings (objectively nominates L3 core files)
-    file_hotspots = [
-        {
-            "file": f,
-            "dts_count": cnt,
-            "domains": sorted(file_domains[f]),
-            "l3_candidate": cnt >= min_hotspot_count,
-        }
-        for f, cnt in file_counts.most_common(25)
-    ]
-    func_hotspots = [
-        {"function": fn, "dts_count": cnt}
-        for fn, cnt in func_counts.most_common(25)
-    ]
-
-    # 3. Orthogonal Feature x Feature co-occurrence matrix
-    feat_counts: collections.Counter[str] = collections.Counter()
-    feat_pair_counts: collections.Counter[tuple[str, str]] = collections.Counter()
-    feat_pair_domains: dict[tuple[str, str], set[str]] = collections.defaultdict(set)
-    for r in unique_records:
-        tags = extract_feature_tags(r)
-        dom = str(r.get("domain") or "")
-        for t in tags:
-            feat_counts[t] += 1
-        for ta, tb in itertools.combinations(tags, 2):
-            # Prefer cross-dimension combinations (e.g. compat x storage, storage x ha)
-            if ta.split(":")[0] == tb.split(":")[0]:
-                continue
-            feat_pair_counts[(ta, tb)] += 1
-            if dom:
-                feat_pair_domains[(ta, tb)].add(dom)
-
-    feature_matrix = [
-        {
-            "feature_a": ta,
-            "feature_b": tb,
-            "support": sup,
-            "domains": sorted(feat_pair_domains[(ta, tb)]),
-        }
-        for (ta, tb), sup in feat_pair_counts.most_common(30)
-        if sup >= min_feature_pair_support
-    ]
-
-    # 4. Per-domain mining summary & representative cluster sampling
-    clusters_doc, _ = cluster.build_clusters(knowledge_dir=kdir, config_dir=config_dir)
-    ev_index = {str(r["id"]): r for rows in learnable_by_domain.values() for r in rows}
-
-    def _enrich_cluster_samples(cobj: dict[str, Any]) -> dict[str, Any]:
-        recs = [ev_index[eid] for eid in cobj.get("incident_ids", []) if eid in ev_index]
-        reps = sample_representatives(recs, max_samples=max_samples_per_cluster)
-        return {
-            "pattern_key": cobj["pattern_key"],
-            "name": cobj["name"],
-            "domains": cobj["domains"],
-            "support_count": cobj["support_count"],
-            "representative_ids": [str(r["id"]) for r in reps],
-            "representative_count": len(reps),
-        }
-
-    sampled_l1 = [_enrich_cluster_samples(c) for c in clusters_doc.get("promoted_L1") or []]
-    sampled_l2 = {
-        dom: [_enrich_cluster_samples(c) for c in clist]
-        for dom, clist in (clusters_doc.get("qualified_L2") or {}).items()
-    }
-
-    per_domain_couplings: dict[str, list[dict[str, Any]]] = {}
-    for dom in sorted(learnable_by_domain.keys()):
-        per_domain_couplings[dom] = [c for c in couplings if dom in c["domains"]][:8]
-
-    return {
-        "schema_version": 2,
-        "summary": {
-            "raw_evidence_scanned": raw_total,
-            "rejected_non_learnable": rejected_total,
-            "unique_learnable_commits": len(unique_records),
-            "grade_a_ticket_enriched": grade_a,
-            "grade_b_commit_only": len(unique_records) - grade_a,
-            "co_change_coupling_pairs": len(couplings),
-            "l3_hotspot_candidates": sum(1 for h in file_hotspots if h["l3_candidate"]),
-            "feature_matrix_combos": len(feature_matrix),
-        },
-        "co_change_couplings": couplings[:30],
-        "per_domain_couplings": per_domain_couplings,
-        "file_hotspots": file_hotspots,
-        "function_hotspots": func_hotspots,
-        "feature_matrix": feature_matrix,
-        "sampled_clusters": {
-            "promoted_L1": sampled_l1,
-            "qualified_L2": sampled_l2,
-        },
-    }
+    def sample(g):
+        reps = sample_representatives([index[e] for e in g["incident_ids"]], max_samples=max_samples_per_cluster)
+        return {**{k: g[k] for k in ("pattern_key", "name", "origin", "domains", "support_count")},
+                "representative_ids": [r["id"] for r in reps], "representative_count": len(reps)}
+    candidates = {"promoted_L1": [sample(g) for g in clusters_doc["promoted_L1"]],
+                  "qualified_L2": {d: [sample(g) for g in groups] for d, groups in clusters_doc["qualified_L2"].items()}}
+    return {"schema_version": 5,
+            "summary": {"raw_evidence_scanned": len(raw), "rejected_non_learnable": len(rejected),
+                        "unique_learnable_commits": len({c for r in kept for c in r.get("commits", [])}),
+                        "independent_incidents": overall["independent_incidents"],
+                        "grade_a_ticket_enriched": len(enriched),
+                        "grade_b_commit_only": overall["independent_incidents"] - len(enriched),
+                        "co_change_coupling_pairs": len(overall["co_change_couplings"]),
+                        "l3_hotspot_candidates": sum(h["l3_candidate"] for h in overall["file_hotspots"]),
+                        "feature_matrix_combos": len(overall["feature_matrix"]),
+                        **{k: clusters_doc["summary"][k] for k in ("discovery_rows", "discovered_patterns", "unmatched_rows")}},
+            **overall, "per_domain": local,
+            "per_domain_couplings": {d: v["co_change_couplings"][:8] for d, v in local.items()},
+            "sampled_clusters": candidates}
 
 
-def render_mining_report_md(report: dict[str, Any]) -> str:
+def render_mining_report_md(report):
     s = report["summary"]
-    lines = [
-        "# 历史 DTS 大数据统计挖掘报告（0 LLM）",
-        "",
-        f"- 扫描原始记录：**{s['raw_evidence_scanned']}** 条（清洗剔除 **{s['rejected_non_learnable']}** 条笔误/低级编码/无信号噪声）",
-        f"- 唯一有效可学 Commit：**{s['unique_learnable_commits']}** 条（A 级工单增强：{s['grade_a_ticket_enriched']}，B 级 commit_only：{s['grade_b_commit_only']}）",
-        f"- 发现共变耦合文件对：**{s['co_change_coupling_pairs']}** 对 | 高危特性正交组合：**{s['feature_matrix_combos']}** 组 | L3 核心大文件候选：**{s['l3_hotspot_candidates']}** 个",
-        "",
-        "## 1. 高频共变耦合文件对（变更联动矩阵统计骨架）",
-        "",
-        "| 文件 A | 文件 B | 共变次数 | P(B\\|A) | P(A\\|B) | 涉及模块 |",
-        "|---|---|---:|---:|---:|---|",
-    ]
+    lines = ["# 历史 DTS 事故分析", "",
+             f"扫描 {s['raw_evidence_scanned']} 条记录，过滤 {s['rejected_non_learnable']} 条明确噪声，"
+             f"合并后有 **{s['independent_incidents']} 个独立事故**。其中 {s['grade_a_ticket_enriched']} 个有工单信息，"
+             f"{s['grade_b_commit_only']} 个仅有提交记录。",
+             f"未命中预设标签的记录有 {s['discovery_rows']} 条。共发现 {s['discovered_patterns']} 个重复信号组合，"
+             f"仍有 {s['unmatched_rows']} 条记录未获得其他事故印证。", "",
+             "共变频率基于入库事故，不能推算产品故障率。特性组合只统计场景文本共现。"
+             "文件路径与代码标识符仅供检索。候选模式需要核对独立事故、反例和源码。", "",
+             "## 工单信息覆盖", ""]
+    profile = report["ticket_profile"]
+    fields = profile["with_field"]
+    lines += [f"有明确根因的事故 {fields['dev_rca']} 个，提供触发条件的 {fields['trigger_conditions']} 个，"
+              f"有复现步骤的 {fields['repro']} 个，记录修复方式的 {fields['fix_shape']} 个，"
+              f"说明测试缺口的 {fields['test_gap']} 个。"]
+    for key, name in (("mechanism", "机制"), ("dev_rca", "根因"), ("fix_shape", "修复方式"), ("test_gap", "测试缺口")):
+        top = profile["repeated_values"][key]
+        if top:
+            lines += ["", f"### 重复出现的{name}（按原文归并）", ""]
+            lines.extend(f"- {r['incidents']} 个事故 · {r['value']}" for r in top)
+    lines += ["", "## 文件共变", "", "| 文件 A | 文件 B | 独立事故 | 同改 B 占改 A 的比例 | 提升度 |",
+             "|---|---|---:|---:|---:|"]
     for c in report["co_change_couplings"][:15]:
-        lines.append(
-            f"| `{c['file_a']}` | `{c['file_b']}` | {c['support']} | {c['conf_a_to_b']:.0%} | {c['conf_b_to_a']:.0%} | {', '.join(c['domains'])} |"
-        )
-    lines.extend([
-        "",
-        "## 2. 核心文件雷区热力榜（客观决定 L3 归属）",
-        "",
-        "| 源码文件 | 有效 DTS 数 | 所属模块 | 推荐单建 L3 |",
-        "|---|---:|---|---|",
-    ])
-    for h in report["file_hotspots"][:12]:
-        lines.append(
-            f"| `{h['file']}` | {h['dts_count']} | {', '.join(h['domains'])} | {'是' if h['l3_candidate'] else '否'} |"
-        )
-    lines.extend([
-        "",
-        "## 3. 特性 × 特性正交爆雷矩阵（高危自测权威排名）",
-        "",
-        "| 特性维度 A | 特性维度 B | 历史爆雷次数 | 涉及模块 |",
-        "|---|---|---:|---|",
-    ])
-    for fm in report["feature_matrix"][:15]:
-        lines.append(
-            f"| `{fm['feature_a']}` | `{fm['feature_b']}` | {fm['support']} | {', '.join(fm['domains'])} |"
-        )
-    lines.append("")
-    return "\n".join(lines)
+        lines.append(f"| {c['file_a']} | {c['file_b']} | {c['support']} | {c['conf_a_to_b']:.0%} | {c['lift']} |")
+    lines += ["", "## 场景文本中的特性组合", "", "| 特性 A | 特性 B | 独立事故 | 提升度 |", "|---|---|---:|---:|"]
+    for c in report["feature_matrix"][:15]:
+        lines.append(f"| {c['feature_a']} | {c['feature_b']} | {c['support']} | {c['lift']} |")
+    if not report["feature_matrix"]:
+        lines.append("| 未达到支持度门槛 | | | |")
+    for dom, groups in report["sampled_clusters"]["qualified_L2"].items():
+        lines += ["", "## " + dom, "", "| 候选模式 | 来源 | 独立事故 | 代表证据（最多三条） |", "|---|---|---:|---|"]
+        for g in sorted(groups, key=lambda x: -x["support_count"]):
+            name = g["name"].replace("|", "/").replace("\n", " ")
+            lines.append(f"| {name} | {g['origin']} | {g['support_count']} | " +
+                         ", ".join(g["representative_ids"][:3]) + " |")
+    return "\n".join(lines) + "\n"
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run 0-LLM big-data statistical mining on DTS evidence.")
-    parser.add_argument("--knowledge-dir", type=Path, default=None)
-    parser.add_argument("--config-dir", type=Path, default=None)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--knowledge-dir", type=Path, default=common.KNOWLEDGE_DIR)
+    parser.add_argument("--config-dir", type=Path)
     parser.add_argument("--min-cochange", type=int, default=2)
     parser.add_argument("--min-hotspot", type=int, default=3)
     parser.add_argument("--min-feature-pair", type=int, default=3)
     parser.add_argument("--max-samples", type=int, default=12)
     args = parser.parse_args(argv)
-
-    kdir = args.knowledge_dir or common.KNOWLEDGE_DIR
-    rep = mine_statistics(
-        knowledge_dir=kdir,
-        config_dir=args.config_dir,
-        min_cochange_support=args.min_cochange,
-        min_hotspot_count=args.min_hotspot,
-        min_feature_pair_support=args.min_feature_pair,
-        max_samples_per_cluster=args.max_samples,
-    )
-    common.atomic_write_json(kdir / "mining_report.json", rep)
-    common.atomic_write_text(kdir / "mining_report.md", render_mining_report_md(rep))
-    print(json.dumps(rep["summary"], ensure_ascii=False, indent=2))
+    rep = mine_statistics(knowledge_dir=args.knowledge_dir, config_dir=args.config_dir,
+                          min_cochange_support=args.min_cochange, min_hotspot_count=args.min_hotspot,
+                          min_feature_pair_support=args.min_feature_pair, max_samples_per_cluster=args.max_samples)
+    common.atomic_write_json(args.knowledge_dir / "mining_report.json", rep)
+    common.atomic_write_text(args.knowledge_dir / "mining_report.md", render_mining_report_md(rep))
+    print(json.dumps(rep["summary"], indent=2))
     return 0
 
 
